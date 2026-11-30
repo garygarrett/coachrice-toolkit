@@ -124,6 +124,8 @@ export default function SessionObservation() {
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [draftId, setDraftId] = useState(null)
+  // Reporting AI evidence that looks wrong: { id, behaviorId, reason, note, sending, error } for the item being reported.
+  const [report, setReport] = useState(null)
   // "What would you like to create?": the bottom half of the start screen is either the Session Observation Form
   // or the Competency Review Form, on this same page. ?form=review (the old Competency Review link) starts on the review.
   const [tour, setTour] = useState(null) // 'home' | 'form' | null: the guided tour that is open
@@ -377,7 +379,7 @@ export default function SessionObservation() {
           if (!turn) continue
           let quote = String(item.quote || '').trim()
           if (!quote || !turn.text.includes(quote)) quote = trim(turn.text, 220) // never keep a quote that is not in the transcript
-          evidence[b.id].push({ id: nextId++, turn: turn.id, quote, text: evidenceLine(turn, roles, quote) })
+          evidence[b.id].push({ id: nextId++, turn: turn.id, quote, text: evidenceLine(turn, roles, quote), source: 'ai' })
         }
         evidence[b.id].sort((a, c) => a.turn - c.turn)
       })
@@ -404,6 +406,27 @@ export default function SessionObservation() {
   }
   function editEvidence(behaviorId, id, text) {
     setForm((f) => ({ ...f, evidence: { ...f.evidence, [behaviorId]: (f.evidence[behaviorId] || []).map((e) => (e.id === id ? { ...e, text } : e)) } }))
+  }
+  async function sendReport() {
+    if (!report || !report.reason) return
+    setReport((r) => ({ ...r, sending: true, error: '' }))
+    const item = (form.evidence[report.behaviorId] || []).find((e) => e.id === report.id)
+    try {
+      const res = await authFetch('/api/user-actions?action=evidence-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          draftId, behaviorId: report.behaviorId, reason: report.reason, note: report.note || '',
+          aiQuote: item?.quote || '', evidenceText: item?.text || '',
+        }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body.error || 'The report could not be sent.')
+      setForm((f) => ({ ...f, evidence: { ...f.evidence, [report.behaviorId]: (f.evidence[report.behaviorId] || []).map((e) => (e.id === report.id ? { ...e, reported: true } : e)) } }))
+      setReport(null)
+    } catch (e) {
+      setReport((r) => ({ ...r, sending: false, error: e.message || 'The report could not be sent.' }))
+    }
   }
   function toggleTurn(turn) {
     const list = form.evidence[active] || []
@@ -1266,16 +1289,62 @@ export default function SessionObservation() {
                     )}
                     <div style={{ ...label, marginTop: 12 }}>Evidence of Behavior</div>
                     {items.length === 0 && <div style={small}>No evidence yet. {isActive ? 'Use the + buttons in the transcript.' : 'Select this behavior, then use the + buttons in the transcript.'}</div>}
-                    {items.map((e) => (
-                      <div key={e.id} style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-                        <textarea style={{ ...input, minHeight: 54, resize: 'vertical' }} value={e.text} onChange={(ev) => editEvidence(b.id, e.id, ev.target.value)} />
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <a href={`#turn-${e.turn}`} title="Show in transcript" style={{ fontSize: 11, color: C.navy, fontWeight: 700, textAlign: 'center' }}>view</a>
-                          <button title="Remove" onClick={(ev) => { ev.stopPropagation(); removeEvidence(b.id, e.id) }}
-                            style={{ border: `1px solid ${C.border}`, background: C.white, borderRadius: 6, cursor: 'pointer', width: 24, height: 24 }}>&times;</button>
+                    {items.map((e) => {
+                      const reporting = report && report.id === e.id && report.behaviorId === b.id
+                      return (
+                        <div key={e.id} style={{ marginBottom: 6 }}>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <textarea style={{ ...input, minHeight: 54, resize: 'vertical' }} value={e.text} onChange={(ev) => editEvidence(b.id, e.id, ev.target.value)} />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                              <a href={`#turn-${e.turn}`} title="Show in transcript" style={{ fontSize: 11, color: C.navy, fontWeight: 700, textAlign: 'center' }}>view</a>
+                              <button title="Remove" onClick={(ev) => { ev.stopPropagation(); removeEvidence(b.id, e.id) }}
+                                style={{ border: `1px solid ${C.border}`, background: C.white, borderRadius: 6, cursor: 'pointer', width: 24, height: 24 }}>&times;</button>
+                              {e.source === 'ai' && (
+                                <button
+                                  title={e.reported ? 'Reported. Thank you for helping us improve.' : 'Report inaccurate evidence'}
+                                  aria-label={e.reported ? 'Reported. Thank you for helping us improve.' : 'Report inaccurate evidence'}
+                                  disabled={!!e.reported}
+                                  onClick={(ev) => { ev.stopPropagation(); setReport(reporting ? null : { id: e.id, behaviorId: b.id, reason: '', note: '' }) }}
+                                  style={{ border: `1px solid ${e.reported || reporting ? C.navy : C.border}`, background: e.reported ? C.navy : C.white, color: e.reported ? C.white : C.navy, borderRadius: 6, cursor: e.reported ? 'default' : 'pointer', width: 24, height: 24, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill={e.reported ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3H10z M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
+                                  </svg>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          {e.source === 'ai' && (
+                            <div style={{ marginTop: 3 }}>
+                              {reporting && (
+                                <div onClick={(ev) => ev.stopPropagation()} style={{ background: C.soft, borderRadius: 8, padding: 12, marginTop: 4 }}>
+                                  <label style={label} htmlFor={`report-reason-${e.id}`}>What looks wrong with this evidence?</label>
+                                  <select id={`report-reason-${e.id}`} style={input} value={report.reason} onChange={(ev) => setReport((r) => ({ ...r, reason: ev.target.value }))}>
+                                    <option value="">Choose a reason</option>
+                                    <option value="not_evidence">It does not show this behavior</option>
+                                    <option value="wrong_behavior">It fits a different behavior</option>
+                                    <option value="wrong_speaker">It is from the wrong speaker</option>
+                                    <option value="quote_inaccurate">The quote does not match the transcript</option>
+                                    <option value="other">Something else</option>
+                                  </select>
+                                  <textarea style={{ ...input, minHeight: 44, resize: 'vertical', marginTop: 8 }} placeholder="Add a note (optional). Please leave out names."
+                                    maxLength={1000} value={report.note} onChange={(ev) => setReport((r) => ({ ...r, note: ev.target.value }))} />
+                                  <div style={{ ...small, marginTop: 6 }}>
+                                    This sends the evidence text above and your note to the CoachRICE team. It does not send the transcript, and it does not change your form.
+                                  </div>
+                                  {report.error && <div role="alert" style={{ ...small, color: '#9a3412', marginTop: 6 }}>{report.error}</div>}
+                                  <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                                    <button style={btn(true, !report.reason || report.sending)} disabled={!report.reason || report.sending} onClick={sendReport}>
+                                      {report.sending ? 'Sending…' : 'Send report'}
+                                    </button>
+                                    <button style={btn(false)} onClick={() => setReport(null)}>Cancel</button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                     <textarea style={{ ...input, minHeight: 40, resize: 'vertical', marginTop: 4 }} placeholder="Add your own notes (optional)"
                       value={form.evidenceNotes[b.id] || ''} onChange={(e) => set({ evidenceNotes: { ...form.evidenceNotes, [b.id]: e.target.value } })} />
                   </div>
