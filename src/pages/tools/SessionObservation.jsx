@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { announceParticipantsChanged } from '../../lib/useMentorParticipants'
 import CompetencyReview from './CompetencyReview'
 import GuidedTour from '../../components/GuidedTour'
@@ -150,6 +150,8 @@ export default function SessionObservation() {
   const [relinking, setRelinking] = useState(false)
   const [viewPersonId, setViewPersonId] = useState(() => new URLSearchParams(window.location.search).get('person') || '') // participant chosen in the "By participant" dropdown (?person= from the Workbench sidebar)
   const location = useLocation()
+  const navigate = useNavigate()
+  const [focusStart, setFocusStart] = useState(false) // participant view: the SOF start card is showing
   const personParam = new URLSearchParams(location.search).get('person')
   const startCardRef = useRef(null)
   // Picking a participant in the Workbench sidebar while already on this page: show their forms under "By participant".
@@ -157,6 +159,7 @@ export default function SessionObservation() {
     if (!personParam) return
     setViewPersonId(personParam)
     setCohortFilter('')
+    setFocusStart(false)
     if (stage === 'form') goBack() // saves unsaved changes first, then returns to the start screen
     else if (mode === 'review' && crfStage !== 'form') setMode('sof')
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -240,16 +243,16 @@ export default function SessionObservation() {
   // The "?" help menu's Tour bubble starts this page's tour: the form tour on an open form, the home tour on the start screen.
   // The competency review form has no tour yet, so the menu hides the Tour bubble there.
   usePageTour(
-    stage === 'form' ? () => setTour('form') : stage === 'input' && !(mode === 'review' && crfStage === 'form') ? startHomeTour : null,
+    stage === 'form' ? () => setTour('form') : stage === 'input' && !personParam && !(mode === 'review' && crfStage === 'form') ? startHomeTour : null,
     !!tour,
   )
   useEffect(() => {
     if (!profile?.id || (profile.role !== 'mentor' && profile.role !== 'admin_tools')) return undefined
-    const which = stage === 'input' && mode === 'sof' && listsLoaded.drafts && listsLoaded.cohorts ? 'home' : stage === 'form' ? 'form' : null
+    const which = stage === 'input' && mode === 'sof' && !personParam && listsLoaded.drafts && listsLoaded.cohorts ? 'home' : stage === 'form' ? 'form' : null
     if (!which || tour || tourSeen(profile.id, which)) return undefined
     const t = setTimeout(() => setTour(which), 700)
     return () => clearTimeout(t)
-  }, [profile?.id, profile?.role, stage, mode, listsLoaded, tour])
+  }, [profile?.id, profile?.role, stage, mode, listsLoaded, tour, personParam])
   // A link like /tools/session-observation?tour=home (used by FAQ / Guide) opens the home tour.
   useEffect(() => {
     if (profile?.id && listsLoaded.drafts && listsLoaded.cohorts && new URLSearchParams(window.location.search).get('tour') === 'home') {
@@ -266,6 +269,9 @@ export default function SessionObservation() {
 
   // "Participant and form" panel on the form screen: change who a saved observation is for.
   const allPeople = cohorts.flatMap((c) => c.participants.map((p) => ({ ...p, cohortId: c.id })))
+  // Workbench sidebar: ?person=<id> shows only that participant's four forms (SOF #1, #2, #3 and the CRF).
+  const focusPerson = personParam ? allPeople.find((p) => p.id === personParam) || null : null
+  const focusLoading = !!personParam && !listsLoaded.cohorts
   const peopleAZ = allPeople.filter((p) => !cohortFilter || p.cohortId === cohortFilter).sort(az) // participants in the chosen cohort(s), A to Z
   const viewPerson = peopleAZ.find((p) => p.id === viewPersonId) || null
   const relinkPerson = allPeople.find((p) => p.id === relink.participantId)
@@ -718,7 +724,56 @@ export default function SessionObservation() {
       <Layout active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : 'Session Observation Form Mentor Coaching'}>
         {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
         <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
-          {!crfForm && (<>
+          {!crfForm && (focusPerson || focusLoading) && (
+            <div style={card}>
+              {focusLoading ? <div style={small}>Loading…</div> : (<>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, color: C.gray }}>PARTICIPANT</div>
+                    <h2 style={{ ...h2, fontSize: 22, margin: '2px 0 0' }}>{focusPerson.name}</h2>
+                    {cohorts.length > 1 && <div style={small}>{cohorts.find((c) => c.id === focusPerson.cohortId)?.name}</div>}
+                  </div>
+                  <button style={{ ...btn(false), padding: '7px 14px' }} onClick={() => navigate('/tools/session-observation')}>See all my forms</button>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                  {[1, 2, 3, 'crf'].map((n) => {
+                    const isCrf = n === 'crf'
+                    const mine = isCrf ? reviews.find((r) => r.participant_id === focusPerson.id)
+                      : drafts.find((d) => d.participant_id === focusPerson.id && d.form_number === n)
+                    const elsewhere = !mine && (isCrf ? !!focusPerson.review : focusPerson.forms.some((f) => f.formNumber === n))
+                    const done = mine ? (isCrf ? missingReviewItems({ ...emptyReview(), ...(mine.review || {}) }).length === 0 : isCompleteDraft(mine)) : false
+                    const status = mine ? (done ? 'Complete' : 'In progress') : elsewhere ? 'Saved by another mentor coach' : 'Not started'
+                    const dot = mine ? (done ? C.navy : C.orange) : '#9AA3B5'
+                    const active = isCrf ? mode === 'review' : mode === 'sof' && focusStart && pick.formNumber === n
+                    const go = () => {
+                      if (isCrf) { setFocusStart(false); setMode('review'); setCrfRequest(mine ? { id: mine.id, n: Date.now() } : { participantId: focusPerson.id, n: Date.now() }); return }
+                      if (mine) { openDraft(mine.id); return }
+                      setMode('sof')
+                      setPick({ cohortId: focusPerson.cohortId, participantId: focusPerson.id, formNumber: n })
+                      setFocusStart(true)
+                      setTimeout(() => startCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+                    }
+                    return (
+                      <div key={n} style={{ flex: '1 1 190px', border: `${active ? 2 : 1}px solid ${active ? C.navy : C.border}`, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, color: C.gray }}>{isCrf ? 'COMPETENCY REVIEW FORM' : `SOF #${n}`}</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: C.navy }}>
+                          <span style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box', background: mine ? dot : '#fff', border: `2px solid ${dot}` }} />
+                          {status}
+                        </div>
+                        {mine && <div style={small}>Last saved {new Date(mine.updated_at).toLocaleString()}</div>}
+                        {!elsewhere && (
+                          <button style={{ ...btn(!mine), padding: '8px 14px', alignSelf: 'flex-start' }} onClick={go}>
+                            {mine ? (done ? 'Open' : 'Continue') : 'Start'}
+                          </button>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </>)}
+            </div>
+          )}
+          {!crfForm && !personParam && (<>
           {cohorts.length > 1 && (
             <div data-tour="home-cohort" style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <label style={{ ...label, margin: 0, fontSize: 14 }} htmlFor="obs-cohort">Cohort</label>
@@ -853,7 +908,7 @@ export default function SessionObservation() {
             <button style={btn(mode === 'review')} aria-pressed={mode === 'review'} onClick={() => setMode('review')}>Competency Review Form</button>
           </div>
           </>)}
-          <div ref={startCardRef}>
+          <div ref={startCardRef} style={personParam && !crfForm && !(mode === 'sof' && focusStart && pick.formNumber > 0) ? { display: 'none' } : undefined}>
           {mode === 'review' ? (
             <CompetencyReview request={crfRequest} onStageChange={setCrfStage} onChanged={() => { loadDrafts(); loadCohorts() }} />
           ) : (
@@ -865,7 +920,12 @@ export default function SessionObservation() {
             </p>
             <div style={{ height: 14 }} />
 
-            {cohorts.length > 0 && (
+            {focusPerson && (
+              <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 12, marginBottom: 18, background: C.soft, fontSize: 14, fontWeight: 700, color: C.navy }}>
+                SOF #{pick.formNumber} for {focusPerson.name}
+              </div>
+            )}
+            {cohorts.length > 0 && !focusPerson && (
               <div data-tour="home-who" style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 16, marginBottom: 18, background: C.soft }}>
                 <div style={{ fontWeight: 800, color: C.navy, fontSize: 14, marginBottom: 12 }}>Who is this observation for?{pickRequired ? ' *' : ''}</div>
                 <div>
