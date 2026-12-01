@@ -5,6 +5,7 @@ import { useVisibility } from '../context/VisibilityContext'
 import { isToolOnlyRole } from '../lib/roles'
 import { useGuideAvailable } from '../lib/guideAvailability'
 import HelpMenu from './HelpMenu'
+import logo from '../CoachRICE_Navy.png'
 import { useMentorParticipants, STEP_LABELS, STATUS_TEXT, initials, avatarColor } from '../lib/useMentorParticipants'
 
 const COLORS = {
@@ -212,10 +213,8 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
       <div style={styles.shell}>
         <nav style={styles.sidebar} aria-label="Main">
           <div style={styles.brand}>
-            <div style={styles.brandMark}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill={COLORS.teal} aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" /></svg>
-            </div>
-            <span style={styles.brandText}>CoachRICE</span>
+            <img src={logo} alt="CoachRICE" style={styles.brandLogo} />
+            <span style={styles.brandText}>Toolkit</span>
           </div>
 
           <div style={styles.navScroll}>
@@ -330,7 +329,7 @@ const styles = {
     borderRight: `1px solid ${COLORS.border}`, padding: '22px 14px 14px',
   },
   brand: { display: 'flex', alignItems: 'center', gap: 12, padding: '0 8px 16px' },
-  brandMark: { width: 40, height: 40, borderRadius: 12, background: COLORS.navy, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  brandLogo: { height: 52, width: 'auto', flexShrink: 0, display: 'block' },
   brandText: { fontSize: 20, fontWeight: 700, letterSpacing: '-0.2px', color: COLORS.navy },
   navScroll: { flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 3, paddingRight: 2 },
   navLabel: { fontSize: 11, fontWeight: 600, letterSpacing: '1.2px', textTransform: 'uppercase', color: COLORS.muted, padding: '16px 10px 6px' },
