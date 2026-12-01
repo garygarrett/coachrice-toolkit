@@ -158,7 +158,7 @@ export default function SessionObservation() {
   const startCardRef = useRef(null)
   // Picking a participant in the Workbench sidebar while already on this page: show their forms under "By participant".
   useEffect(() => {
-    if (!personParam) return
+    if (!personParam) { setViewPersonId(''); return } // "All SOF/CRF forms": By participant starts closed
     setViewPersonId(personParam)
     setCohortFilter('')
     setFocusStart(false)
@@ -762,6 +762,33 @@ export default function SessionObservation() {
     </div>
   )
 
+  // "Still blank on the form": each item links to the part of the form it is about.
+  // Ratings / Evidence lists link to each behavior. The "at least 2 areas" items stay plain text:
+  // those boxes sit under every competency, so there is no single place to send the coach.
+  function jumpTo(id, behaviorId) {
+    if (behaviorId) setActive(behaviorId)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const linkStyle = { border: 'none', background: 'none', padding: 0, color: C.navy, fontFamily: font, fontSize: 'inherit', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }
+  function missingLink(m) {
+    const many = m.match(/^(Ratings|Evidence) for (.+)$/)
+    if (many) {
+      return (
+        <>
+          {many[1]} for{' '}
+          {many[2].split(', ').map((id, i) => (
+            <span key={id}>{i > 0 && ', '}<button type="button" style={linkStyle} onClick={() => jumpTo(`beh-${id}`, id)}>{id}</button></span>
+          ))}
+        </>
+      )
+    }
+    if (/^At least 2 areas/.test(m)) return m
+    const target = /^(Qualifier|Competency 1 comments)/.test(m) ? 'sec-c1'
+      : /^(Signature|Printed name|Date signed)/.test(m) ? 'sec-sign'
+      : 'sec-info'
+    return <button type="button" style={linkStyle} onClick={() => jumpTo(target)}>{m}</button>
+  }
+
   // ---------- Screens ----------
   if (stage === 'input') {
     const ready = (manual || file || pasted.trim().length > 20) && pickReady
@@ -845,7 +872,7 @@ export default function SessionObservation() {
               <h2 style={h2}>Your Saved Forms</h2>
               {error && <div style={{ color: '#b42318', fontSize: 13, margin: '8px 0' }}>{error}</div>}
               {[
-                { key: 'progress', label: 'In progress', rows: savedInProgress, open: true, color: C.orange },
+                { key: 'progress', label: 'In progress', rows: savedInProgress, open: false, color: C.orange }, // every list starts closed
                 { key: 'complete', label: 'Completed', rows: savedCompleted, open: false, color: '#7a8a16' },
               ].map((group) => (
                 <details key={group.key} open={group.open} style={{ borderTop: `1px solid ${C.border}`, padding: '4px 0' }}>
@@ -1353,8 +1380,8 @@ export default function SessionObservation() {
                 const s = ai?.behaviors?.[b.id]
                 const items = form.evidence[b.id] || []
                 return (
-                  <div key={b.id} onClick={() => setActive(b.id)}
-                    style={{ border: `2px solid ${isActive ? C.sky : C.border}`, borderRadius: 10, padding: 14, marginTop: 14, background: isActive ? '#f7fcfe' : C.white }}>
+                  <div key={b.id} id={`beh-${b.id}`} onClick={() => setActive(b.id)}
+                    style={{ border: `2px solid ${isActive ? C.sky : C.border}`, borderRadius: 10, padding: 14, marginTop: 14, background: isActive ? '#f7fcfe' : C.white, scrollMarginTop: 100 }}>
                     <div style={{ fontWeight: 700, color: C.navy, fontSize: 13.5, marginBottom: 8 }}>{b.id} {b.text}</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
                       {RATINGS.map((r) => radio(form.ratings[b.id] === r.id, () => set({ ratings: { ...form.ratings, [b.id]: r.id } }), <span title={r.hint}>{r.label}</span>, r.id))}
@@ -1481,7 +1508,7 @@ export default function SessionObservation() {
             {missing.length > 0 ? (
               <div style={{ fontSize: 13, lineHeight: 1.55, marginBottom: 12 }}>
                 <strong>Still blank on the form ({missing.length}):</strong>
-                <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+                <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>{missing.map((m) => <li key={m}>{missingLink(m)}</li>)}</ul>
                 <div style={small}>You can save now and finish the form later in Word. The saved file keeps what you entered.</div>
               </div>
             ) : (
