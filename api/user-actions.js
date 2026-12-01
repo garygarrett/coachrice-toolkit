@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
 import { requireAdmin, requireUser, requireCaller, lookupCode } from '../server/auth.js'
+import { sendAdminEmail, feedbackEmail } from '../server/notify.js'
 
 const API_KEY_NAMES = [
   'api_key_chatbot',
@@ -551,6 +552,11 @@ export default async function handler(req, res) {
       user_agent: clip(req.headers['user-agent'], 300),
     })
     if (error) return res.status(500).json({ error: error.message })
+    // Tell an admin by email (only when the email settings exist; a failure never affects the saved report).
+    // It is awaited because the serverless function can stop as soon as it responds.
+    const { data: sender } = await supabase.from('users').select('full_name, email, role').eq('id', auth.owner.value).maybeSingle()
+    const host = req.headers['x-forwarded-host'] || req.headers.host
+    await sendAdminEmail(feedbackEmail({ kind, message: text, pagePath: clip(pagePath, 200), sender, adminUrl: host ? `https://${host}/admin/history` : '' }))
     return res.status(200).json({ success: true })
   }
 
