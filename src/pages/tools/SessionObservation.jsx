@@ -151,7 +151,9 @@ export default function SessionObservation() {
   const [viewPersonId, setViewPersonId] = useState(() => new URLSearchParams(window.location.search).get('person') || '') // participant chosen in the "By participant" dropdown (?person= from the Workbench sidebar)
   const location = useLocation()
   const navigate = useNavigate()
-  const [focusStart, setFocusStart] = useState(false) // participant view: the SOF start card is showing
+  const [focusStart, setFocusStart] = useState(false) // the SOF start card is showing for the chosen participant and form number
+  const [startPersonId, setStartPersonId] = useState('') // "Which participant would you like to start a form for?" ('none' = not for a cohort participant)
+  const [manual, setManual] = useState(false) // "I do not want to upload a transcript or recording, I'll input evidence manually."
   const personParam = new URLSearchParams(location.search).get('person')
   const startCardRef = useRef(null)
   // Picking a participant in the Workbench sidebar while already on this page: show their forms under "By participant".
@@ -160,6 +162,7 @@ export default function SessionObservation() {
     setViewPersonId(personParam)
     setCohortFilter('')
     setFocusStart(false)
+    setManual(false)
     if (stage === 'form') goBack() // saves unsaved changes first, then returns to the start screen
     else if (mode === 'review' && crfStage !== 'form') setMode('sof')
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -272,6 +275,20 @@ export default function SessionObservation() {
   // Workbench sidebar: ?person=<id> shows only that participant's four forms (SOF #1, #2, #3 and the CRF).
   const focusPerson = personParam ? allPeople.find((p) => p.id === personParam) || null : null
   const focusLoading = !!personParam && !listsLoaded.cohorts
+  // Full page: the participant chosen in "Which participant would you like to start a form for?".
+  const unlinkedOk = !pickRequired // admins, and accounts with no cohort, may start an SOF that is not for a participant
+  const listPerson = !personParam && startPersonId && startPersonId !== 'none' ? allPeople.find((p) => p.id === startPersonId) || null : null
+  const selPerson = focusPerson || listPerson
+  const unlinked = !personParam && unlinkedOk && (startPersonId === 'none' || allPeople.length === 0)
+  const showSofStart = mode === 'sof' && ((selPerson && focusStart && pick.formNumber > 0) || unlinked)
+  function pickStartPerson(id) {
+    const person = allPeople.find((x) => x.id === id)
+    setStartPersonId(id)
+    setFocusStart(false)
+    setManual(false)
+    setMode('sof')
+    setPick({ cohortId: person?.cohortId || '', participantId: person ? id : '', formNumber: 0 })
+  }
   const peopleAZ = allPeople.filter((p) => !cohortFilter || p.cohortId === cohortFilter).sort(az) // participants in the chosen cohort(s), A to Z
   const viewPerson = peopleAZ.find((p) => p.id === viewPersonId) || null
   const relinkPerson = allPeople.find((p) => p.id === relink.participantId)
@@ -747,38 +764,25 @@ export default function SessionObservation() {
 
   // ---------- Screens ----------
   if (stage === 'input') {
-    const ready = (file || pasted.trim().length > 20) && pickReady
+    const ready = (manual || file || pasted.trim().length > 20) && pickReady
     const crfForm = mode === 'review' && crfStage === 'form' // an open review takes over the page, like an open observation
-    return (
-      <Layout active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : 'Session Observation Form Mentor Coaching'}>
-        {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
-        <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
-          {!crfForm && (focusPerson || focusLoading) && (
-            <div style={card}>
-              {focusLoading ? <div style={small}>Loading…</div> : (<>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, color: C.gray }}>PARTICIPANT</div>
-                    <h2 style={{ ...h2, fontSize: 22, margin: '2px 0 0' }}>{focusPerson.name}</h2>
-                    {cohorts.length > 1 && <div style={small}>{cohorts.find((c) => c.id === focusPerson.cohortId)?.name}</div>}
-                  </div>
-                  <button style={{ ...btn(false), padding: '7px 14px' }} onClick={() => navigate('/tools/session-observation')}>See all my forms</button>
-                </div>
+    // The four forms for one participant in a row: SOF #1, #2, #3 and the Competency Review Form, each with Start / Continue / Open.
+    const formCards = (person) => (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                   {[1, 2, 3, 'crf'].map((n) => {
                     const isCrf = n === 'crf'
-                    const mine = isCrf ? reviews.find((r) => r.participant_id === focusPerson.id)
-                      : drafts.find((d) => d.participant_id === focusPerson.id && d.form_number === n)
-                    const elsewhere = !mine && (isCrf ? !!focusPerson.review : focusPerson.forms.some((f) => f.formNumber === n))
+                    const mine = isCrf ? reviews.find((r) => r.participant_id === person.id)
+                      : drafts.find((d) => d.participant_id === person.id && d.form_number === n)
+                    const elsewhere = !mine && (isCrf ? !!person.review : person.forms.some((f) => f.formNumber === n))
                     const done = mine ? (isCrf ? missingReviewItems({ ...emptyReview(), ...(mine.review || {}) }).length === 0 : isCompleteDraft(mine)) : false
                     const status = mine ? (done ? 'Complete' : 'In progress') : elsewhere ? 'Saved by another mentor coach' : 'Not started'
                     const dot = mine ? (done ? C.navy : C.orange) : '#9AA3B5'
                     const active = isCrf ? mode === 'review' : mode === 'sof' && focusStart && pick.formNumber === n
                     const go = () => {
-                      if (isCrf) { setFocusStart(false); setMode('review'); setCrfRequest(mine ? { id: mine.id, n: Date.now() } : { participantId: focusPerson.id, n: Date.now() }); return }
+                      if (isCrf) { setFocusStart(false); setMode('review'); setCrfRequest(mine ? { id: mine.id, n: Date.now() } : { participantId: person.id, n: Date.now() }); return }
                       if (mine) { openDraft(mine.id); return }
                       setMode('sof')
-                      setPick({ cohortId: focusPerson.cohortId, participantId: focusPerson.id, formNumber: n })
+                      setPick({ cohortId: person.cohortId, participantId: person.id, formNumber: n })
                       setFocusStart(true)
                       setTimeout(() => startCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
                     }
@@ -799,6 +803,23 @@ export default function SessionObservation() {
                     )
                   })}
                 </div>
+    )
+    return (
+      <Layout active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : 'Session Observation Form Mentor Coaching'}>
+        {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
+        <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
+          {!crfForm && (focusPerson || focusLoading) && (
+            <div style={card}>
+              {focusLoading ? <div style={small}>Loading…</div> : (<>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, color: C.gray }}>PARTICIPANT</div>
+                    <h2 style={{ ...h2, fontSize: 22, margin: '2px 0 0' }}>{focusPerson.name}</h2>
+                    {cohorts.length > 1 && <div style={small}>{cohorts.find((c) => c.id === focusPerson.cohortId)?.name}</div>}
+                  </div>
+                  <button style={{ ...btn(false), padding: '7px 14px' }} onClick={() => navigate('/tools/session-observation')}>See all my forms</button>
+                </div>
+                {formCards(focusPerson)}
               </>)}
             </div>
           )}
@@ -929,95 +950,40 @@ export default function SessionObservation() {
               )}
             </div>
           )}
-          <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }} data-testid="form-choice" data-tour="home-choice">
-            <div style={{ flex: 1, minWidth: 240 }}>
-              <div style={{ fontWeight: 800, color: C.navy, fontSize: 14 }}>What would you like to create?</div>
+          {allPeople.length > 0 && (
+            <div style={card} data-tour="home-who">
+              <label style={{ ...h2, display: 'block', marginBottom: 10 }} htmlFor="obs-start-person">Which participant would you like to start a form for?</label>
+              <select id="obs-start-person" style={{ ...input, maxWidth: 420 }} value={startPersonId} onChange={(e) => pickStartPerson(e.target.value)}>
+                <option value="">Choose a participant…</option>
+                {unlinkedOk && <option value="none">Not for a cohort participant (Session Observation Form only)</option>}
+                {shownCohorts.length === 1
+                  ? shownCohorts[0].participants.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)
+                  : shownCohorts.map((c) => (
+                    <optgroup key={c.id} label={c.name}>
+                      {c.participants.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </optgroup>
+                  ))}
+              </select>
+              {listPerson && <div style={{ marginTop: 16 }}>{formCards(listPerson)}</div>}
             </div>
-            <button style={btn(mode === 'sof')} aria-pressed={mode === 'sof'} onClick={() => setMode('sof')}>Session Observation Form</button>
-            <button style={btn(mode === 'review')} aria-pressed={mode === 'review'} onClick={() => setMode('review')}>Competency Review Form</button>
-          </div>
+          )}
           </>)}
-          <div ref={startCardRef} style={personParam && !crfForm && !(mode === 'sof' && focusStart && pick.formNumber > 0) ? { display: 'none' } : undefined}>
+          <div ref={startCardRef} style={!crfForm && !showSofStart ? { display: 'none' } : undefined}>
           {mode === 'review' ? (
             <CompetencyReview request={crfRequest} onStageChange={setCrfStage} onChanged={() => { loadDrafts(); loadCohorts() }} />
           ) : (
           <div style={card}>
-            <h2 style={h2}>Start a Session Observation Form</h2>
+            <h2 style={h2}>{selPerson && pick.formNumber ? `Start SOF #${pick.formNumber} for ${selPerson.name}` : 'Start a Session Observation Form'}</h2>
             <p style={small}>
-              Add the participant&rsquo;s coaching session as a transcript. The tool finds evidence for each ICF behavior
+              Add the participant&rsquo;s coaching session as a transcript, and a recording if you have one. The tool finds evidence for each ICF behavior
               and highlights it in the transcript. You edit the evidence, choose every rating, and save the completed ICF form.
             </p>
-            <div style={{ height: 14 }} />
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '16px 0 18px', padding: '12px 14px', border: `1px solid ${manual ? C.navy : C.border}`, borderRadius: 10, background: manual ? '#eef3fb' : C.white, cursor: 'pointer', fontSize: 13.5, fontWeight: 600, color: C.navy }}>
+              <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} style={{ marginTop: 2, width: 16, height: 16 }} />
+              <span>I do not want to upload a transcript or recording. I&rsquo;ll input evidence manually.</span>
+            </label>
 
-            {focusPerson && (
-              <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 12, marginBottom: 18, background: C.soft, fontSize: 14, fontWeight: 700, color: C.navy }}>
-                SOF #{pick.formNumber} for {focusPerson.name}
-              </div>
-            )}
-            {cohorts.length > 0 && !focusPerson && (
-              <div data-tour="home-who" style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 16, marginBottom: 18, background: C.soft }}>
-                <div style={{ fontWeight: 800, color: C.navy, fontSize: 14, marginBottom: 12 }}>Who is this observation for?{pickRequired ? ' *' : ''}</div>
-                <div>
-                  <label style={label} htmlFor="obs-participant">Participant{shownCohorts.length === 1 ? ` (${shownCohorts[0].name})` : ''}</label>
-                  <select id="obs-participant" style={{ ...input, maxWidth: 420 }} value={pick.participantId}
-                    onChange={(e) => {
-                      const person = allPeople.find((x) => x.id === e.target.value)
-                      setPick({ cohortId: person?.cohortId || '', participantId: e.target.value, formNumber: 0 })
-                    }}>
-                    <option value="">{isAdmin ? 'Not for a cohort participant' : 'Choose a participant…'}</option>
-                    {shownCohorts.length === 1
-                      ? shownCohorts[0].participants.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)
-                      : shownCohorts.map((c) => (
-                        <optgroup key={c.id} label={c.name}>
-                          {c.participants.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                        </optgroup>
-                      ))}
-                  </select>
-                </div>
-                {shownCohorts.length > 0 && shownCohorts.every((c) => c.participants.length === 0) && (
-                  <div style={{ ...small, marginTop: 8 }}>No participants are assigned to you yet. Ask an admin to assign participants to you in Users / Access Codes &gt; Cohorts.</div>
-                )}
-                {pickPerson && (
-                  <div style={{ marginTop: 14 }}>
-                    <div style={label}>Session Observation Form</div>
-                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                      {[1, 2, 3].map((n) => {
-                        const existing = pickPerson.forms.find((f) => f.formNumber === n)
-                        const chosen = pick.formNumber === n
-                        return (
-                          <button key={n} type="button" onClick={() => setPick((p) => ({ ...p, formNumber: n }))} aria-pressed={chosen}
-                            style={{
-                              fontFamily: font, fontWeight: 800, fontSize: 14, padding: '10px 22px', borderRadius: 10, cursor: 'pointer', minWidth: 150, textAlign: 'center',
-                              border: `2px solid ${chosen ? (existing ? C.orange : C.navy) : C.border}`, background: chosen ? (existing ? '#fff7ed' : C.navy) : C.white,
-                              color: chosen ? (existing ? '#9a3412' : C.white) : C.navy,
-                            }}>
-                            SOF #{n}
-                            <span style={{ display: 'block', fontSize: 11, fontWeight: 600, marginTop: 2, color: chosen && !existing ? '#dbe4f5' : C.muted }}>
-                              {existing ? 'Already saved' : 'Not started'}
-                            </span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                    {pickTaken && (
-                      <div role="alert" style={{ marginTop: 12, border: `1px solid ${C.orange}`, background: '#fff7ed', color: '#9a3412', borderRadius: 10, padding: '12px 14px', fontSize: 13.5, lineHeight: 1.5 }}>
-                        <strong>SOF #{pick.formNumber} for {pickPerson.name} has already been saved</strong>
-                        {pickTaken.mine ? ' by you.' : ' by another mentor coach.'} A participant can have only one of each form, so you cannot start another SOF #{pick.formNumber}.
-                        {pickTaken.mine
-                          ? ' Open the saved one to keep working on it, or choose a different form number.'
-                          : ' Choose a different form number, or ask an admin if this one needs to be redone.'}
-                        {pickTaken.mine && (
-                          <div style={{ marginTop: 8 }}>
-                            <button style={{ ...btn(false), padding: '6px 12px', fontSize: 12 }} onClick={() => openDraft(pickTaken.id)}>Open saved SOF #{pick.formNumber}</button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
+            {!manual && (<>
             <div style={{ fontWeight: 800, color: C.navy, fontSize: 14, marginBottom: 8 }}>Transcript</div>
             <div
               data-tour="home-transcript"
@@ -1053,16 +1019,14 @@ export default function SessionObservation() {
               </>
             )}
 
-            <p style={{ ...small, marginTop: 14 }}>
+            </>)}
+
+            {!manual && <p style={{ ...small, marginTop: 14 }}>
               The transcript text is sent to Claude (Anthropic) to find evidence. Recordings are never stored. If you press Save progress, CoachRICE keeps the transcript text and your answers so you can finish later.
-            </p>
+            </p>}
             {error && <div style={{ color: '#b42318', fontSize: 13, margin: '12px 0' }}>{error}</div>}
             <div style={{ marginTop: 16 }} data-tour="home-continue">
-              <button style={btn(true, !ready)} disabled={!ready} onClick={loadTranscript}>Continue</button>
-              <button style={{ ...btn(false, !pickReady), marginLeft: 10 }} disabled={!pickReady} onClick={startWithoutTranscript}
-                title="Open the form without a transcript. You type the evidence yourself; nothing is sent to the AI.">
-                Start without a transcript
-              </button>
+              <button style={btn(true, !ready)} disabled={!ready} onClick={manual ? startWithoutTranscript : loadTranscript}>Continue</button>
               {!pickReady && (
                 <span style={{ ...small, marginLeft: 12 }}>
                   {pickTaken ? `SOF #${pick.formNumber} is already saved. Choose a different form to continue.` : pickPerson ? 'Choose SOF #1, #2, or #3 to continue.' : 'Choose a participant and form to continue.'}

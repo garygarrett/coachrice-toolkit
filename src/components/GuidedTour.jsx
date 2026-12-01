@@ -8,7 +8,8 @@ const BUBBLE_W = 360
 // Step-by-step pop-ups. Each step is { target?: 'css selector', title, body }.
 // A step with no target shows in the middle of the screen. A step whose target is not on the page is skipped.
 export default function GuidedTour({ steps, onClose, font = 'Montserrat, sans-serif' }) {
-  const [list] = useState(() => steps.filter((s) => !s.target || document.querySelector(s.target)))
+  // Hidden items (display: none, so no box on screen) count as not on the page.
+  const [list] = useState(() => steps.filter((s) => { if (!s.target) return true; const el = document.querySelector(s.target); return !!el && el.getClientRects().length > 0 }))
   const [i, setI] = useState(0)
   const [rect, setRect] = useState(null)
   const nextBtn = useRef(null)

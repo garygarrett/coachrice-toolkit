@@ -23,19 +23,14 @@ export const HOME_TOUR = [
     body: 'Open By participant and choose a name. You will see their SOF #1, #2, and #3 and their Competency Review Form, with the status of each. Select Start next to the one you want to begin.',
   },
   {
-    target: '[data-tour="home-choice"]',
-    title: 'Choose what to create',
-    body: 'Use these two buttons to switch between a Session Observation Form (one coaching session) and a Competency Review Form (the summary of a participant’s three forms). The page below changes, and you stay where you are.',
-  },
-  {
     target: '[data-tour="home-who"]',
-    title: 'Who is this observation for?',
-    body: 'Choose the participant, then choose SOF #1, #2, or #3. The participant’s name fills in on the ICF form for you. A form number that is already saved cannot be started twice.',
+    title: 'Choose a participant',
+    body: 'Pick the participant you want to start a form for. Their SOF #1, #2, #3 and Competency Review Form appear in a row with the status of each. Select Start to begin one, or Continue to keep working on a saved one. You can also pick a name in the sidebar.',
   },
   {
     target: '[data-tour="home-transcript"]',
     title: 'Add the transcript',
-    body: 'Choose a .txt or .pdf file, drop one here, or paste the text into the box below. You can also add a recording to listen along. The recording stays on your computer and is never uploaded.',
+    body: 'After you select Start on an SOF, choose a .txt or .pdf file, drop one here, or paste the text. You can also add a recording to listen along; it stays on your computer and is never uploaded. If you have no transcript, tick "I\u2019ll input evidence manually" instead and type the evidence under each behavior.',
   },
   {
     target: '[data-tour="home-continue"]',
