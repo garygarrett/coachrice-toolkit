@@ -57,9 +57,9 @@ export default function ReviewFields({ review, setReview, readOnly = false, sofs
   const setFeedback = (kind, i, k, v) => up({ [kind]: r[kind].map((f, x) => (x === i ? { ...f, [k]: v } : f)) })
 
   const text = (id, lab, value, onChange, opts = {}) => (
-    <div key={id}>
+    <div key={id} style={{ display: 'flex', flexDirection: 'column' }}>
       <label style={label} htmlFor={id}>{lab}</label>
-      <input id={id} style={input} value={value} disabled={lock} onChange={(e) => onChange(e.target.value)} {...opts} />
+      <input id={id} style={{ ...input, marginTop: 'auto' }} value={value} disabled={lock} onChange={(e) => onChange(e.target.value)} {...opts} />
     </div>
   )
 
@@ -81,9 +81,9 @@ export default function ReviewFields({ review, setReview, readOnly = false, sofs
         <div style={{ ...grid, marginTop: 14 }}>
           {text('crf-hours-i', 'Total individual hours with client', r.individualHours, (v) => up({ individualHours: v }), { inputMode: 'decimal' })}
           {text('crf-hours-g', 'Total group hours with client', r.groupHours, (v) => up({ groupHours: v }), { inputMode: 'decimal' })}
-          <div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
             <label style={label} htmlFor="crf-hours-t">7. Total hours with the client (adds up on its own)</label>
-            <input id="crf-hours-t" style={{ ...input, background: C.soft }} value={totalHours(r)} readOnly />
+            <input id="crf-hours-t" style={{ ...input, background: C.soft, marginTop: 'auto' }} value={totalHours(r)} readOnly />
           </div>
           {text('crf-observed', '8. Observed coaching sessions reviewed individually with the client', r.observedSessions, (v) => up({ observedSessions: v }), { inputMode: 'numeric' })}
         </div>

@@ -709,10 +709,11 @@ export default function SessionObservation() {
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={{ marginTop: 3 }} /> <span>{text}</span>
     </label>
   )
+  // Label on top, box pushed to the bottom: boxes in a row line up even when one label wraps to two lines.
   const field = (text, value, onChange, props = {}) => (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
       <label style={label}>{text}</label>
-      <input style={input} value={value} onChange={(e) => onChange(e.target.value)} {...props} />
+      <input style={{ ...input, marginTop: 'auto' }} value={value} onChange={(e) => onChange(e.target.value)} {...props} />
     </div>
   )
 
