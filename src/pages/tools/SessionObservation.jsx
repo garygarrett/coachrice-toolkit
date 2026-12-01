@@ -366,6 +366,27 @@ export default function SessionObservation() {
     setStage('setup')
   }
 
+  // "Start without a transcript": go straight to the form with no transcript and no AI step.
+  // The coach types the evidence under each behavior ("Type evidence"). Exports skip transcript parts.
+  function startWithoutTranscript() {
+    setError('')
+    const evidence = Object.fromEntries(BEHAVIORS.map((b) => [b.id, []]))
+    setTurns([])
+    setRoles({})
+    setAi(null)
+    if (audioUrl) URL.revokeObjectURL(audioUrl)
+    setAudioUrl(playFile ? URL.createObjectURL(playFile) : '')
+    if (pickPerson && pick.formNumber) {
+      setLink({ cohortId: pickPerson.cohortId, participantId: pickPerson.id, formNumber: pick.formNumber, participantName: pickPerson.name })
+      setForm((f) => ({ ...f, evidence, noTimestamps: true, admin: { ...f.admin, clientName: f.admin.clientName || pickPerson.name } }))
+    } else {
+      setLink(null)
+      setForm((f) => ({ ...f, evidence, noTimestamps: true }))
+    }
+    setActive('A3.1')
+    setStage('form')
+  }
+
   async function loadTranscript() {
     setError('')
     try {
@@ -424,6 +445,13 @@ export default function SessionObservation() {
       const id = Math.max(0, ...Object.values(f.evidence).flat().map((e) => e.id)) + 1
       const q = trim(quote, 400)
       return { ...f, evidence: { ...f.evidence, [behaviorId]: [...list, { id, turn: turn.id, quote: q, text: evidenceLine(turn, roles, q) }].sort((a, b) => a.turn - b.turn) } }
+    })
+  }
+  // Evidence the coach types in (no transcript turn behind it).
+  function addTypedEvidence(behaviorId) {
+    setForm((f) => {
+      const id = Math.max(0, ...Object.values(f.evidence).flat().map((e) => e.id)) + 1
+      return { ...f, evidence: { ...f.evidence, [behaviorId]: [...(f.evidence[behaviorId] || []), { id, turn: null, quote: '', text: '' }] } }
     })
   }
   function removeEvidence(behaviorId, id) {
@@ -1031,6 +1059,10 @@ export default function SessionObservation() {
             {error && <div style={{ color: '#b42318', fontSize: 13, margin: '12px 0' }}>{error}</div>}
             <div style={{ marginTop: 16 }} data-tour="home-continue">
               <button style={btn(true, !ready)} disabled={!ready} onClick={loadTranscript}>Continue</button>
+              <button style={{ ...btn(false, !pickReady), marginLeft: 10 }} disabled={!pickReady} onClick={startWithoutTranscript}
+                title="Open the form without a transcript. You type the evidence yourself; nothing is sent to the AI.">
+                Start without a transcript
+              </button>
               {!pickReady && (
                 <span style={{ ...small, marginLeft: 12 }}>
                   {pickTaken ? `SOF #${pick.formNumber} is already saved. Choose a different form to continue.` : pickPerson ? 'Choose SOF #1, #2, or #3 to continue.' : 'Choose a participant and form to continue.'}
@@ -1180,7 +1212,7 @@ export default function SessionObservation() {
         <button style={btn(false, savingDraft)} disabled={savingDraft} onClick={goBack}>&larr; Back to my observations</button>
         <button style={btn(true, savingDraft)} disabled={savingDraft} onClick={() => saveDraft(false)}>{savingDraft ? 'Saving…' : 'Save progress'}</button>
         <button style={btn(false, saving)} disabled={saving} onClick={save}>{saving ? 'Building form…' : 'Download form (.docx)'}</button>
-        <button style={btn(false, exporting)} disabled={exporting} onClick={downloadAnnotated}>{exporting ? 'Making PDF…' : 'Download annotated transcript (PDF)'}</button>
+        {turns.length > 0 && <button style={btn(false, exporting)} disabled={exporting} onClick={downloadAnnotated}>{exporting ? 'Making PDF…' : 'Download annotated transcript (PDF)'}</button>}
         <span style={{ fontSize: 12, color: dirty ? C.orange : C.gray, fontWeight: 600 }}>
           {savingDraft ? 'Saving…' : dirty ? (draftId ? 'Unsaved changes (saves itself every 30 seconds)' : 'Saving soon…') : savedAt ? `Saved ${savedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}
         </span>
@@ -1192,9 +1224,15 @@ export default function SessionObservation() {
         <div data-tour="form-transcript" style={{ ...card, padding: 0, position: 'sticky', top: 74, maxHeight: 'calc(100vh - 150px)', display: 'flex', flexDirection: 'column', marginBottom: 0 }}>
           <div style={{ padding: '14px 16px', borderBottom: `1px solid ${C.border}` }}>
             <div style={{ fontWeight: 800, color: C.navy, fontSize: 14 }}>Transcript</div>
+            {turns.length === 0 ? (
+              <div style={{ ...small, marginTop: 4 }}>
+                This form was started without a transcript. Use <strong>Type evidence</strong> under each behavior to write what you observed.
+              </div>
+            ) : (
             <div style={{ ...small, marginTop: 4 }}>
               Evidence for <strong style={{ color: C.navy }}>{activeBehavior.id}</strong> is highlighted. Use <strong>+</strong> to add a whole turn, or select words and press the button below.
             </div>
+            )}
             {audioUrl && <audio ref={audioEl} src={audioUrl} controls style={{ width: '100%', marginTop: 10, height: 36 }} />}
             {!audioUrl && (
               <div style={{ marginTop: 10 }}>
@@ -1202,9 +1240,11 @@ export default function SessionObservation() {
                 <input ref={audioFileRef} type="file" accept="audio/*,video/mp4,video/quicktime,video/webm" hidden onChange={(e) => attachRecording(e.target.files?.[0])} />
               </div>
             )}
-            <button style={{ ...btn(true, !selection), marginTop: 10, padding: '8px 12px', fontSize: 12 }} disabled={!selection} onClick={addSelection}>
-              Add selected words to {activeBehavior.id}
-            </button>
+            {turns.length > 0 && (
+              <button style={{ ...btn(true, !selection), marginTop: 10, padding: '8px 12px', fontSize: 12 }} disabled={!selection} onClick={addSelection}>
+                Add selected words to {activeBehavior.id}
+              </button>
+            )}
           </div>
           <div style={{ overflowY: 'auto', padding: '8px 12px' }} onMouseUp={captureSelection} onKeyUp={captureSelection}>
             {turns.map((t, ti) => {
@@ -1367,7 +1407,7 @@ export default function SessionObservation() {
                       </div>
                     )}
                     <div style={{ ...label, marginTop: 12 }}>Evidence of Behavior</div>
-                    {items.length === 0 && <div style={small}>No evidence yet. {isActive ? 'Use the + buttons in the transcript.' : 'Select this behavior, then use the + buttons in the transcript.'}</div>}
+                    {items.length === 0 && <div style={small}>No evidence yet. {turns.length === 0 ? 'Use Type evidence to write what you observed.' : isActive ? 'Use the + buttons in the transcript, or Type evidence.' : 'Select this behavior, then use the + buttons in the transcript.'}</div>}
                     {items.map((e) => {
                       const reporting = report && report.id === e.id && report.behaviorId === b.id
                       return (
@@ -1375,7 +1415,7 @@ export default function SessionObservation() {
                           <div style={{ display: 'flex', gap: 6 }}>
                             <textarea style={{ ...input, minHeight: 54, resize: 'vertical' }} value={e.text} onChange={(ev) => editEvidence(b.id, e.id, ev.target.value)} />
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                              <a href={`#turn-${e.turn}`} title="Show in transcript" style={{ fontSize: 11, color: C.navy, fontWeight: 700, textAlign: 'center' }}>view</a>
+                              {e.turn != null && <a href={`#turn-${e.turn}`} title="Show in transcript" style={{ fontSize: 11, color: C.navy, fontWeight: 700, textAlign: 'center' }}>view</a>}
                               <button title="Remove" onClick={(ev) => { ev.stopPropagation(); removeEvidence(b.id, e.id) }}
                                 style={{ border: `1px solid ${C.border}`, background: C.white, borderRadius: 6, cursor: 'pointer', width: 24, height: 24 }}>&times;</button>
                               {e.source === 'ai' && (
@@ -1424,6 +1464,8 @@ export default function SessionObservation() {
                         </div>
                       )
                     })}
+                    <button onClick={(ev) => { ev.stopPropagation(); setActive(b.id); addTypedEvidence(b.id) }}
+                      style={{ ...btn(false), padding: '5px 10px', fontSize: 12, marginTop: 4 }}>+ Type evidence</button>
                     <textarea style={{ ...input, minHeight: 40, resize: 'vertical', marginTop: 4 }} placeholder="Add your own notes (optional)"
                       value={form.evidenceNotes[b.id] || ''} onChange={(e) => set({ evidenceNotes: { ...form.evidenceNotes, [b.id]: e.target.value } })} />
                   </div>
