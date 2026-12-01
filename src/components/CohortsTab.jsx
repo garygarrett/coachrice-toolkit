@@ -10,17 +10,17 @@ import { appConfirm } from '../lib/appConfirm'
 // Admin > Users / Access Codes > Cohorts.
 // An admin builds a cohort, types in the participant names (names only, no accounts), and assigns mentor
 // coaches. The table shows each participant's SOF #1, #2, and #3 and who did them.
-const C = { navy: '#00205B', gray: '#7C7E7F', border: '#e2e6ec', soft: '#f0f2f5', muted: '#6b7a99', lime: '#c9d647', orange: '#ff8200', blue: '#69cce6' }
+const C = { navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', border: 'var(--cr-border)', soft: 'var(--cr-soft)', muted: 'var(--cr-muted)', lime: 'var(--cr-lime)', orange: 'var(--cr-orange)', blue: 'var(--cr-sky)' }
 const font = 'Montserrat, sans-serif'
-const card = { background: '#fff', border: `1px solid ${C.border}`, borderRadius: 10, padding: '18px 20px', marginBottom: 16 }
+const card = { background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 10, padding: '18px 20px', marginBottom: 16 }
 const h2 = { fontSize: '1.05rem', fontWeight: 700, color: C.navy, margin: '0 0 10px', fontFamily: font }
 const small = { fontSize: 13, color: C.muted, fontFamily: font }
-const input = { padding: '0.55rem 0.75rem', border: '1px solid #d1d5db', borderRadius: 6, fontSize: '0.9rem', fontFamily: font, background: '#fff', color: '#111' }
-const primary = (off) => ({ background: off ? '#9aa6bd' : C.navy, color: '#fff', border: 'none', borderRadius: 6, padding: '0.55rem 1.2rem', fontSize: '0.9rem', fontWeight: 600, cursor: off ? 'not-allowed' : 'pointer', fontFamily: font })
-const ghost = { background: '#fff', border: '1px solid #d1d5db', borderRadius: 6, padding: '0.45rem 0.9rem', fontSize: '0.85rem', cursor: 'pointer', color: '#374151', fontFamily: font }
-const danger = { ...ghost, border: '1px solid #fca5a5', color: '#dc2626' }
-const th = { textAlign: 'left', padding: '0.7rem 0.9rem', background: '#f9fafb', color: '#6b7280', fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid #e5e7eb', fontFamily: font }
-const td = { padding: '0.7rem 0.9rem', color: '#374151', verticalAlign: 'middle', fontSize: '0.88rem', fontFamily: font, borderBottom: '1px solid #f0f2f5' }
+const input = { padding: '0.55rem 0.75rem', border: '1px solid var(--cr-border-strong)', borderRadius: 6, fontSize: '0.9rem', fontFamily: font, background: 'var(--cr-surface)', color: 'var(--cr-text)' }
+const primary = (off) => ({ background: off ? 'var(--cr-muted)' : C.navy, color: 'var(--cr-surface)', border: 'none', borderRadius: 6, padding: '0.55rem 1.2rem', fontSize: '0.9rem', fontWeight: 600, cursor: off ? 'not-allowed' : 'pointer', fontFamily: font })
+const ghost = { background: 'var(--cr-surface)', border: '1px solid var(--cr-border-strong)', borderRadius: 6, padding: '0.45rem 0.9rem', fontSize: '0.85rem', cursor: 'pointer', color: 'var(--cr-text)', fontFamily: font }
+const danger = { ...ghost, border: '1px solid var(--cr-border-red)', color: 'var(--cr-text-red)' }
+const th = { textAlign: 'left', padding: '0.7rem 0.9rem', background: 'var(--cr-soft)', color: 'var(--cr-muted)', fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid var(--cr-border)', fontFamily: font }
+const td = { padding: '0.7rem 0.9rem', color: 'var(--cr-text)', verticalAlign: 'middle', fontSize: '0.88rem', fontFamily: font, borderBottom: '1px solid var(--cr-soft)' }
 const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 const ROLE_LABEL = { mentor: 'Mentor coach', admin_tools: 'Admin (tools)', admin: 'Admin' }
 // A to Z, ignoring capital letters.
@@ -206,8 +206,8 @@ export default function CohortsTab() {
         SOF #1, #2, or #3. Participants are names only. They do not sign in.
       </p>
 
-      {error && <div style={{ background: '#fef2f2', color: '#b42318', border: '1px solid #fecaca', borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 12 }}>{error}</div>}
-      {notice && <div style={{ background: '#f0f9e8', color: '#3f6212', border: `1px solid ${C.lime}`, borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 12 }}>{notice}</div>}
+      {error && <div style={{ background: 'var(--cr-tint-red)', color: 'var(--cr-error)', border: '1px solid var(--cr-border-red)', borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 12 }}>{error}</div>}
+      {notice && <div style={{ background: 'var(--cr-tint-lime)', color: 'var(--cr-text-lime)', border: `1px solid ${C.lime}`, borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 12 }}>{notice}</div>}
       {!data && !error && <LoadingBar />}
 
       {data && (
@@ -256,7 +256,7 @@ export default function CohortsTab() {
                 {data.mentors.length === 0 && codesAZ.length === 0 && <p style={small}>No mentor coaches yet. Create a Mentor Coach access code in the Access Codes tab. You can assign participants to it right away.</p>}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 }}>
                   {mentorsAZ.map((m) => (
-                    <label key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontFamily: font, color: '#0f1c3a', border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 10px', cursor: 'pointer', background: mentorIds.includes(m.id) ? '#eef6ff' : '#fff' }}>
+                    <label key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontFamily: font, color: 'var(--cr-text)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 10px', cursor: 'pointer', background: mentorIds.includes(m.id) ? 'var(--cr-tint-blue)' : 'var(--cr-surface)' }}>
                       <input type="checkbox" checked={mentorIds.includes(m.id)}
                         onChange={(e) => setMentorIds((ids) => (e.target.checked ? [...ids, m.id] : ids.filter((x) => x !== m.id)))} />
                       <span>
@@ -275,7 +275,7 @@ export default function CohortsTab() {
                     </p>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 }}>
                       {codesAZ.map((c) => (
-                        <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontFamily: font, color: '#0f1c3a', border: `1px dashed ${C.gray}`, borderRadius: 8, padding: '8px 10px', cursor: 'pointer', background: codeIds.includes(c.id) ? '#fff7ed' : '#fff' }}>
+                        <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontFamily: font, color: 'var(--cr-text)', border: `1px dashed ${C.gray}`, borderRadius: 8, padding: '8px 10px', cursor: 'pointer', background: codeIds.includes(c.id) ? 'var(--cr-tint-orange)' : 'var(--cr-surface)' }}>
                           <input type="checkbox" checked={codeIds.includes(c.id)}
                             onChange={(e) => setCodeIds((ids) => (e.target.checked ? [...ids, c.id] : ids.filter((x) => x !== c.id)))} />
                           <span>
@@ -318,11 +318,11 @@ export default function CohortsTab() {
 
               <div style={{ marginBottom: 8, ...h2 }}>Participants and their observation forms</div>
               {unassignedCount > 0 && (
-                <div style={{ background: '#fff7ed', color: '#9a3412', border: `1px solid ${C.orange}`, borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 10 }}>
+                <div style={{ background: 'var(--cr-tint-orange)', color: 'var(--cr-text-orange)', border: `1px solid ${C.orange}`, borderRadius: 8, padding: '10px 14px', fontSize: 13, marginBottom: 10 }}>
                   {unassignedCount} participant{unassignedCount === 1 ? ' has' : 's have'} no mentor coach yet. No mentor coach can see them until you assign one in the Mentor coach column.
                 </div>
               )}
-              <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 10, overflow: 'hidden', border: '1px solid #e5e7eb' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--cr-surface)', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--cr-border)' }}>
                 <thead>
                   <tr>
                     <th style={th}>Participant</th>
@@ -349,7 +349,7 @@ export default function CohortsTab() {
                         ) : p.full_name}
                       </td>
                       <td style={td}>
-                        <select style={{ ...input, padding: '0.35rem 0.5rem', minWidth: 170, borderColor: keyOf(p) ? '#d1d5db' : C.orange }}
+                        <select style={{ ...input, padding: '0.35rem 0.5rem', minWidth: 170, borderColor: keyOf(p) ? 'var(--cr-border-strong)' : C.orange }}
                           value={keyOf(p)} disabled={busy === `mentor-${p.id}`}
                           onChange={(e) => setMentor(p, e.target.value)} aria-label={`Mentor coach for ${p.full_name}`}>
                           <option value="">Unassigned</option>
@@ -366,7 +366,7 @@ export default function CohortsTab() {
                             <button onClick={() => openObservation(o.id)} disabled={busy === `open-${o.id}`}
                               style={{ ...ghost, padding: '0.3rem 0.6rem', textAlign: 'left', borderColor: done ? C.lime : C.orange }}
                               title="Open this saved observation (read only)">
-                              <span style={{ fontWeight: 700, color: done ? '#3f6212' : '#b45309' }}>{done ? 'Complete' : 'In progress'}</span>
+                              <span style={{ fontWeight: 700, color: done ? 'var(--cr-text-lime)' : 'var(--cr-text-orange)' }}>{done ? 'Complete' : 'In progress'}</span>
                               <span style={{ display: 'block', fontSize: 11, color: C.muted }}>
                                 {mentorName[o.user_id] || 'Unknown mentor'} · {fmt(o.updated_at)}
                               </span>
@@ -383,7 +383,7 @@ export default function CohortsTab() {
                             <button onClick={() => openReview(rv.id)} disabled={busy === `open-${rv.id}`}
                               style={{ ...ghost, padding: '0.3rem 0.6rem', textAlign: 'left', borderColor: done ? C.lime : C.orange }}
                               title="Open this Competency Review Form (read only)">
-                              <span style={{ fontWeight: 700, color: done ? '#3f6212' : '#b45309' }}>{done ? 'Complete' : 'In progress'}</span>
+                              <span style={{ fontWeight: 700, color: done ? 'var(--cr-text-lime)' : 'var(--cr-text-orange)' }}>{done ? 'Complete' : 'In progress'}</span>
                               <span style={{ display: 'block', fontSize: 11, color: C.muted }}>
                                 {mentorName[rv.user_id] || 'Unknown mentor'} · {fmt(rv.updated_at)}
                               </span>
@@ -398,7 +398,7 @@ export default function CohortsTab() {
                     </tr>
                   ))}
                   {people.length === 0 && (
-                    <tr><td colSpan={7} style={{ ...td, textAlign: 'center', color: '#999' }}>No participants yet. Add names above.</td></tr>
+                    <tr><td colSpan={7} style={{ ...td, textAlign: 'center', color: 'var(--cr-muted)' }}>No participants yet. Add names above.</td></tr>
                   )}
                 </tbody>
               </table>

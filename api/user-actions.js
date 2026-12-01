@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor', 'coach'] })
     if (!auth) return
     const { firstName, lastName, fullName, newEmail, newPassword, currentPassword } = req.body || {}
-    // First and last name are kept in the auth user's metadata; users.full_name is "First Last".
+    // First and last name go to users.first_name / last_name (and the auth metadata); users.full_name is "First Last".
     const first = typeof firstName === 'string' ? firstName.trim() : undefined
     const last = typeof lastName === 'string' ? lastName.trim() : undefined
     if (first !== undefined && (!first || first.length > 60)) return res.status(400).json({ error: 'Enter a first name (up to 60 characters).' })
@@ -78,9 +78,14 @@ export default async function handler(req, res) {
     }
     const row = {}
     if (name !== undefined) row.full_name = name
+    if (first !== undefined) { row.first_name = first; row.last_name = last || null }
     if (authChanges.email) row.email = email
     if (Object.keys(row).length) {
-      const { error } = await supabase.from('users').update(row).eq('id', auth.user.id)
+      let { error } = await supabase.from('users').update(row).eq('id', auth.user.id)
+      if (error && /first_name|last_name/.test(error.message)) { // migration not run yet
+        delete row.first_name; delete row.last_name
+        ;({ error } = await supabase.from('users').update(row).eq('id', auth.user.id))
+      }
       if (error) return res.status(500).json({ error: error.message })
     }
     return res.status(200).json({ ok: true, full_name: name, email: authChanges.email ? email : undefined })
@@ -188,7 +193,9 @@ export default async function handler(req, res) {
   if (action === 'profile') {
     if (!(await requireAdmin(req, res, supabase))) return
     try {
-      const { userId, full_name, email, role, cohort_id, mentor_coach_id, is_active } = req.body
+      const { userId, email, role, cohort_id, mentor_coach_id, is_active, first_name, last_name } = req.body
+      // First / last name (Dec 2026): full_name is kept as "First Last".
+      const full_name = first_name !== undefined ? [first_name, last_name].map((x) => String(x || '').trim()).filter(Boolean).join(' ') : req.body.full_name
 
       if (!userId) {
         return res.status(400).json({ error: 'userId is required' })
@@ -203,10 +210,16 @@ export default async function handler(req, res) {
       if (mentor_coach_id !== undefined) profileUpdates.mentor_coach_id = mentor_coach_id || null
       if (is_active !== undefined) profileUpdates.is_active = is_active
 
-      const { error: profileError } = await supabase
+      if (first_name !== undefined) { profileUpdates.first_name = String(first_name).trim(); profileUpdates.last_name = String(last_name || '').trim() || null }
+      let { error: profileError } = await supabase
         .from('users')
         .update(profileUpdates)
         .eq('id', userId)
+      // Before migrations/add_user_first_last_name.sql has run, save without the two new columns.
+      if (profileError && /first_name|last_name/.test(profileError.message)) {
+        delete profileUpdates.first_name; delete profileUpdates.last_name
+        ;({ error: profileError } = await supabase.from('users').update(profileUpdates).eq('id', userId))
+      }
 
       if (profileError) {
         return res.status(400).json({ error: profileError.message })
@@ -226,6 +239,7 @@ export default async function handler(req, res) {
       if (full_name !== undefined || role !== undefined) {
         const metadata = {}
         if (full_name !== undefined) metadata.full_name = full_name
+        if (first_name !== undefined) Object.assign(metadata, { first_name: String(first_name).trim(), last_name: String(last_name || '').trim() })
         if (role !== undefined) metadata.role = role
         await supabase.auth.admin.updateUserById(userId, {
           user_metadata: metadata,

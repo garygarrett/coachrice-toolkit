@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import logoImage from '../CoachRICE_White.png'
 import { useLoginContent } from '../lib/loginContent'
+import AuthShell from '../components/AuthShell'
 
 export default function AccessCodeEntry() {
   const navigate = useNavigate()
@@ -43,18 +43,8 @@ export default function AccessCodeEntry() {
   }
 
   return (
-    <div style={s.page}>
-      <div style={s.card}>
-        {/* Header band */}
-        <div style={s.header}>
-          <img src={logoImage} alt="CoachRICE" style={s.logo} />
-          <div style={s.headerLabel}>{t('login_header_label')}</div>
-        </div>
-
-        {/* Body */}
-        <div style={s.body}>
-          <div style={s.eyebrow}>{t('login_eyebrow')}</div>
-          <h1 style={s.title}>{t('login_student_title')}</h1>
+    <AuthShell>
+      <h1 style={s.title}>{t('login_student_title')}</h1>
           <p style={s.subtitle}>{t('login_student_subtitle')}</p>
 
           <form onSubmit={handleSubmit}>
@@ -100,16 +90,14 @@ export default function AccessCodeEntry() {
               {t('login_back_link')}
             </button>
           </div>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 
 const s = {
   page: {
     minHeight: '100vh',
-    background: '#f0f2f5',
+    background: 'var(--cr-soft)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -120,13 +108,13 @@ const s = {
   card: {
     width: '100%',
     maxWidth: '440px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '14px',
     overflow: 'hidden',
     boxShadow: '0 4px 24px rgba(0,32,91,0.10)',
   },
   header: {
-    background: '#00205B',
+    background: 'var(--cr-ink)',
     padding: '24px 28px',
     display: 'flex',
     alignItems: 'center',
@@ -151,7 +139,7 @@ const s = {
   eyebrow: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#69cce6',
+    color: 'var(--cr-sky)',
     letterSpacing: '1px',
     textTransform: 'uppercase',
     marginBottom: '10px',
@@ -160,14 +148,14 @@ const s = {
   title: {
     fontSize: '22px',
     fontWeight: '800',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     margin: '0 0 10px',
     letterSpacing: '-0.3px',
     fontFamily: "'Montserrat', sans-serif",
   },
   subtitle: {
     fontSize: '12px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     lineHeight: '1.7',
     margin: '0 0 28px',
     fontFamily: "'Montserrat', sans-serif",
@@ -176,7 +164,7 @@ const s = {
     display: 'block',
     fontSize: '9px',
     fontWeight: '700',
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     letterSpacing: '0.8px',
     textTransform: 'uppercase',
     marginBottom: '6px',
@@ -186,24 +174,24 @@ const s = {
     width: '100%',
     height: '46px',
     borderRadius: '8px',
-    border: '1px solid #e2e6ec',
-    background: '#fafbfc',
+    border: '1px solid var(--cr-border)',
+    background: 'var(--cr-soft)',
     padding: '0 14px',
     fontSize: '15px',
     fontFamily: "'Montserrat', sans-serif",
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     outline: 'none',
     boxSizing: 'border-box',
     marginBottom: '16px',
     letterSpacing: '0.5px',
   },
   errorBox: {
-    background: '#fff3e6',
-    border: '1px solid #ffe0b2',
+    background: 'var(--cr-tint-orange)',
+    border: '1px solid var(--cr-border-orange)',
     borderRadius: '6px',
     padding: '10px 14px',
     fontSize: '11px',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     marginBottom: '14px',
     lineHeight: '1.5',
     fontFamily: "'Montserrat', sans-serif",
@@ -212,8 +200,8 @@ const s = {
     width: '100%',
     height: '46px',
     borderRadius: '8px',
-    background: '#00205B',
-    color: '#fff',
+    background: 'var(--cr-ink)',
+    color: 'var(--cr-surface)',
     border: 'none',
     fontSize: '13px',
     fontWeight: '700',
@@ -225,12 +213,12 @@ const s = {
   helpText: {
     textAlign: 'center',
     fontSize: '10px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     margin: 0,
     fontFamily: "'Montserrat', sans-serif",
   },
   link: {
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontWeight: '600',
     textDecoration: 'none',
   },
@@ -238,12 +226,12 @@ const s = {
     textAlign: 'center',
     marginTop: '16px',
     paddingTop: '16px',
-    borderTop: '1px solid #f0f2f5',
+    borderTop: '1px solid var(--cr-soft)',
   },
   adminLink: {
     background: 'none',
     border: 'none',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     fontSize: '10px',
     fontWeight: '600',
     fontFamily: "'Montserrat', sans-serif",

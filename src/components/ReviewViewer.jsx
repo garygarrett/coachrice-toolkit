@@ -4,9 +4,9 @@ import { emptyReview, missingReviewItems } from '../lib/crf/crfSpec'
 import { downloadCompetencyReview } from '../lib/crf/fillCrfDocx'
 
 // Read-only view of one saved Competency Review Form (for admins). Nothing here can be edited or saved.
-const C = { navy: '#00205B', gray: '#7C7E7F', border: '#e2e6ec' }
+const C = { navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', border: 'var(--cr-border)' }
 const font = "'Montserrat', sans-serif"
-const btn = { fontFamily: font, fontWeight: 700, fontSize: 12, padding: '8px 14px', borderRadius: 8, border: `1px solid ${C.navy}`, background: '#fff', color: C.navy, cursor: 'pointer' }
+const btn = { fontFamily: font, fontWeight: 700, fontSize: 12, padding: '8px 14px', borderRadius: 8, border: `1px solid ${C.navy}`, background: 'var(--cr-surface)', color: C.navy, cursor: 'pointer' }
 const fmt = (d) => (d ? new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '')
 
 export default function ReviewViewer({ record, onBack }) {
@@ -28,10 +28,10 @@ export default function ReviewViewer({ record, onBack }) {
         </button>
         <span style={{ fontSize: 12, color: C.gray }}>
           {record.title} · {record.owner?.full_name || record.owner?.email || 'Unknown mentor coach'} · last saved {fmt(record.updated_at)} ·{' '}
-          <strong style={{ color: missing.length ? '#b45f00' : '#5b6b0a' }}>{missing.length ? `In progress (${missing.length} items open)` : 'Complete'}</strong>
+          <strong style={{ color: missing.length ? 'var(--cr-text-orange)' : 'var(--cr-text-lime)' }}>{missing.length ? `In progress (${missing.length} items open)` : 'Complete'}</strong>
         </span>
       </div>
-      {err && <div role="alert" style={{ color: '#a00', fontSize: 13, marginBottom: 10 }}>{err}</div>}
+      {err && <div role="alert" style={{ color: 'var(--cr-text-red)', fontSize: 13, marginBottom: 10 }}>{err}</div>}
       <ReviewFields review={review} setReview={() => {}} readOnly />
     </div>
   )

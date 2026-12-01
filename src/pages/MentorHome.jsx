@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
 import { useAuth } from '../context/AuthContext'
+import { nameParts } from '../lib/names'
 import { useMentorParticipants, STEP_LABELS, STATUS_TEXT, initials, avatarColor } from '../lib/useMentorParticipants'
 
 // Mentor coach Home (Workbench redesign, Dec 2026): a greeting, a note on how to start, the
@@ -28,11 +29,9 @@ function greetingWord() {
 
 export default function MentorHome() {
   const navigate = useNavigate()
-  const { profile, user } = useAuth()
+  const { profile } = useAuth()
   const { people, loaded, error } = useMentorParticipants(true)
-  // First name from Settings (saved split) when it still matches the full name, else the first word of the full name.
-  const meta = user?.user_metadata || {}
-  const first = meta.first_name && (profile?.full_name || '').trim().startsWith(meta.first_name) ? meta.first_name : (profile?.full_name || '').trim().split(/\s+/)[0]
+  const first = nameParts(profile).first
   const open = (id) => navigate(`/tools/session-observation?person=${id}`)
 
   return (
@@ -95,7 +94,7 @@ export default function MentorHome() {
                     {i < STEPS.length - 1 && <span style={{ width: 2, flex: '1 1 20px', minHeight: 20, background: 'var(--cr-border-strong)' }} />}
                   </div>
                   <div style={{ paddingBottom: 18 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, lineHeight: '30px', color: C.navy }}>{st.title}</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.35, padding: '5px 0 3px', color: C.navy }}>{st.title}</div>
                     <div style={{ fontSize: 13, lineHeight: 1.5, color: C.muted }}>{st.desc}</div>
                   </div>
                 </li>

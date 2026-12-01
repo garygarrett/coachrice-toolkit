@@ -8,15 +8,15 @@ import { useMemo } from 'react'
 // All of a code's sessions are added together before the percent is worked out.
 
 const COLORS = {
-  navy: '#00205B',
-  sky: '#69cce6',
-  blue: '#78b3e0',
-  orange: '#ff8200',
-  green: '#c9d647',
-  border: '#e2e6ec',
-  muted: '#6b7a99',
-  main: '#0f1c3a',
-  soft: '#f9fafc',
+  navy: 'var(--cr-ink)',
+  sky: 'var(--cr-sky)',
+  blue: 'var(--cr-blue)',
+  orange: 'var(--cr-orange)',
+  green: 'var(--cr-lime)',
+  border: 'var(--cr-border)',
+  muted: 'var(--cr-muted)',
+  main: 'var(--cr-text)',
+  soft: 'var(--cr-soft)',
 }
 
 const COMPETENCIES = [
@@ -77,7 +77,7 @@ function barColor(pct) {
 
 function Card({ title, sessions, totals }) {
   return (
-    <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '16px 18px', background: '#fff', marginBottom: 14 }}>
+    <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '16px 18px', background: 'var(--cr-surface)', marginBottom: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
         <div style={{ fontSize: 14, fontWeight: 800, color: COLORS.navy }}>{title}</div>
         <div style={{ fontSize: 11, color: COLORS.muted }}>{sessions} session{sessions === 1 ? '' : 's'}</div>
@@ -93,7 +93,7 @@ function Card({ title, sessions, totals }) {
                 {pct === null ? 'no data' : `${pct}%  (${v.earned} of ${v.possible})`}
               </span>
             </div>
-            <div style={{ height: 9, background: '#eef1f5', borderRadius: 5, overflow: 'hidden' }}>
+            <div style={{ height: 9, background: 'var(--cr-border)', borderRadius: 5, overflow: 'hidden' }}>
               <div style={{ width: `${pct ?? 0}%`, height: '100%', background: pct === null ? 'transparent' : barColor(pct), borderRadius: 5 }} />
             </div>
           </div>

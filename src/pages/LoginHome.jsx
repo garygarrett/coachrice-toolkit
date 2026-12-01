@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import logoImage from '../CoachRICE_White.png'
 import { useLoginContent } from '../lib/loginContent'
+import AuthShell from '../components/AuthShell'
 
 // Simple line icons in Doerr navy.
-const ICON = { fill: 'none', stroke: '#00205B', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
+const ICON = { fill: 'none', stroke: 'var(--cr-ink)', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 function DoorIcon({ kind }) {
   const common = { width: 44, height: 44, viewBox: '0 0 24 24', style: ICON, 'aria-hidden': true }
   if (kind === 'student') {
@@ -41,19 +41,19 @@ const DOORS = [
     path: '/access/student',
     titleKey: 'login_door_student',
     icon: 'student',
-    accent: '#69cce6',
+    accent: 'var(--cr-sky)',
   },
   {
     path: '/access/mentor',
     titleKey: 'login_door_mentor',
     icon: 'mentor',
-    accent: '#78b3e0',
+    accent: 'var(--cr-blue)',
   },
   {
     path: '/access/admin',
     titleKey: 'login_door_admin',
     icon: 'admin',
-    accent: '#ff8200',
+    accent: 'var(--cr-orange)',
   },
 ]
 
@@ -62,16 +62,8 @@ export default function LoginHome() {
   const t = useLoginContent()
 
   return (
-    <div style={s.page}>
-      <div style={s.card}>
-        <div style={s.header}>
-          <img src={logoImage} alt="CoachRICE" style={s.logo} />
-          <div style={s.headerLabel}>{t('login_header_label')}</div>
-        </div>
-
-        <div style={s.body}>
-          <div style={s.eyebrow}>{t('login_eyebrow')}</div>
-          <h1 style={s.title}>{t('login_home_title')}</h1>
+    <AuthShell wide>
+      <h1 style={s.title}>{t('login_home_title')}</h1>
           <p style={s.subtitle}>{t('login_home_subtitle')}</p>
 
           <div style={s.doors}>
@@ -87,26 +79,23 @@ export default function LoginHome() {
             {t('login_help_prefix')}{' '}
             <a href={`mailto:${t('login_help_email')}`} style={s.link}>{t('login_help_email')}</a>
           </p>
-
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 
 const s = {
-  page: { minHeight: '100vh', background: '#f0f2f5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Montserrat', sans-serif", padding: '24px 16px', boxSizing: 'border-box' },
-  card: { width: '100%', maxWidth: '720px', background: '#fff', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,32,91,0.10)' },
-  header: { background: '#00205B', padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  page: { minHeight: '100vh', background: 'var(--cr-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Montserrat', sans-serif", padding: '24px 16px', boxSizing: 'border-box' },
+  card: { width: '100%', maxWidth: '720px', background: 'var(--cr-surface)', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,32,91,0.10)' },
+  header: { background: 'var(--cr-ink)', padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   logo: { height: '32px', width: 'auto', objectFit: 'contain' },
   headerLabel: { fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.55)', letterSpacing: '0.8px', textTransform: 'uppercase' },
   body: { padding: '32px 28px 28px' },
-  eyebrow: { fontSize: '10px', fontWeight: 700, color: '#69cce6', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '10px' },
-  title: { fontSize: '24px', fontWeight: 800, color: '#00205B', margin: '0 0 8px', letterSpacing: '-0.3px' },
-  subtitle: { fontSize: '13px', color: '#6b7a99', lineHeight: 1.7, margin: '0 0 24px' },
+  eyebrow: { fontSize: '10px', fontWeight: 700, color: 'var(--cr-sky)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '10px' },
+  title: { fontSize: '24px', fontWeight: 800, color: 'var(--cr-ink)', margin: '0 0 8px', letterSpacing: '-0.3px' },
+  subtitle: { fontSize: '13px', color: 'var(--cr-muted)', lineHeight: 1.7, margin: '0 0 24px' },
   doors: { display: 'flex', flexWrap: 'wrap', gap: '14px', marginBottom: '24px' },
-  door: { flex: '1 1 190px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: '14px', background: '#fafbfc', border: '1px solid #e2e6ec', borderTop: '4px solid #00205B', borderRadius: '10px', padding: '30px 16px', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" },
-  doorTitle: { fontSize: '16px', fontWeight: 800, color: '#00205B' },
-  helpText: { textAlign: 'center', fontSize: '10px', color: '#6b7a99', margin: 0 },
-  link: { color: '#00205B', fontWeight: 600, textDecoration: 'none' },
+  door: { flex: '1 1 190px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: '14px', background: 'var(--cr-soft)', border: '1px solid var(--cr-border)', borderTop: '4px solid var(--cr-ink)', borderRadius: '10px', padding: '30px 16px', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" },
+  doorTitle: { fontSize: '16px', fontWeight: 800, color: 'var(--cr-ink)' },
+  helpText: { textAlign: 'center', fontSize: '10px', color: 'var(--cr-muted)', margin: 0 },
+  link: { color: 'var(--cr-ink)', fontWeight: 600, textDecoration: 'none' },
 }

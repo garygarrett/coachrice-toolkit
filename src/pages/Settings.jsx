@@ -3,6 +3,7 @@ import Layout from '../components/Layout'
 import { useAuth } from '../context/AuthContext'
 import { authFetch } from '../lib/authFetch'
 import { getTheme, setTheme } from '../lib/theme'
+import { nameParts } from '../lib/names'
 
 // Settings (opened from the name in the top right). Every signed-in account can change its own
 // name, email, and password (email and password need the current password), and pick light or dark mode.
@@ -37,16 +38,11 @@ export default function Settings() {
   const [msg, setMsg] = useState({})
   const [theme, setThemeState] = useState(getTheme)
 
-  // First / last come from the account's saved split; older accounts only have a full name, split at the first space.
+  // First / last come from users.first_name / last_name; older accounts only have a full name, split at the first space.
   useEffect(() => {
-    const meta = user?.user_metadata || {}
-    if (meta.first_name && [meta.first_name, meta.last_name || ''].join(' ').trim() === (profile?.full_name || '').trim()) {
-      setFirst(meta.first_name); setLast(meta.last_name || '')
-    } else {
-      const parts = (profile?.full_name || '').trim().split(/\s+/)
-      setFirst(parts[0] || ''); setLast(parts.slice(1).join(' '))
-    }
-  }, [profile?.full_name, user])
+    const n = nameParts(profile)
+    setFirst(n.first); setLast(n.last)
+  }, [profile?.full_name, profile?.first_name, profile?.last_name])
   const fullName = [first.trim(), last.trim()].join(' ').trim()
   const currentEmail = profile?.email || user?.email || ''
 
@@ -69,7 +65,7 @@ export default function Settings() {
   async function saveName(e) {
     e.preventDefault()
     const j = await send('name', { firstName: first, lastName: last })
-    if (j) { updateProfile({ full_name: fullName }); setMsg((m) => ({ ...m, name: { ok: true, text: 'Your name was saved.' } })) }
+    if (j) { updateProfile({ full_name: fullName, first_name: first.trim(), last_name: last.trim() }); setMsg((m) => ({ ...m, name: { ok: true, text: 'Your name was saved.' } })) }
   }
   async function saveEmail(e) {
     e.preventDefault()

@@ -8,15 +8,15 @@ import { buildTranscriptPdf } from '../../lib/audioTranscriptPdf'
 import { appConfirm } from '../../lib/appConfirm'
 
 const C = {
-  navy: '#00205B',
-  gray: '#7C7E7F',
-  white: '#FFFFFF',
-  sky: '#69cce6',
-  blue: '#78b3e0',
-  orange: '#ff8200',
-  green: '#c9d647',
-  border: '#e2e6ec',
-  soft: '#f0f2f5',
+  navy: 'var(--cr-ink)',
+  gray: 'var(--cr-muted)',
+  white: 'var(--cr-surface)',
+  sky: 'var(--cr-sky)',
+  blue: 'var(--cr-blue)',
+  orange: 'var(--cr-orange)',
+  green: 'var(--cr-lime)',
+  border: 'var(--cr-border)',
+  soft: 'var(--cr-soft)',
 }
 const font = "'Montserrat', sans-serif"
 const LONG_PAUSE = 3 // seconds; pauses at least this long are counted and can be marked
@@ -489,18 +489,18 @@ export default function AudioToTranscript() {
   const sil = silenceStats()
 
   return (
-    <Layout active="audio" pageTitle="Audio to Transcript">
-      <div style={{ maxWidth: 960, margin: '0 auto', padding: 32, fontFamily: font, color: '#0f1c3a' }}>
+    <Layout themed active="audio" pageTitle="Audio to Transcript">
+      <div style={{ maxWidth: 960, margin: '0 auto', padding: 32, fontFamily: font, color: 'var(--cr-text)' }}>
         <h1 style={{ color: C.navy, fontSize: 24, margin: '0 0 6px' }}>Audio to Transcript</h1>
         <p style={{ color: C.gray, fontSize: 13, margin: '0 0 24px', lineHeight: 1.6 }}>
           Upload a recording, name the speakers, fix any mistakes, then export it or send it to the Transcript Reviewer.
         </p>
 
         {error && (
-          <div style={{ ...card, borderColor: C.orange, background: '#fff6ec', padding: 14, fontSize: 13 }}>{error}</div>
+          <div style={{ ...card, borderColor: C.orange, background: 'var(--cr-tint-orange)', padding: 14, fontSize: 13 }}>{error}</div>
         )}
         {notice && (
-          <div style={{ ...card, borderColor: C.green, background: '#f7fadc', padding: 14, fontSize: 13 }}>{notice}</div>
+          <div style={{ ...card, borderColor: C.green, background: 'var(--cr-tint-lime)', padding: 14, fontSize: 13 }}>{notice}</div>
         )}
 
         {stage === 'input' && (
