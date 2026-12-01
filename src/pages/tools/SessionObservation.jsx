@@ -828,31 +828,44 @@ export default function SessionObservation() {
                       setFocusStart(true)
                       setTimeout(() => startCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
                     }
+                    // Look per status: accent bar and icon color, plus a soft pill (green Complete, orange In progress, gray otherwise).
+                    const tone = done ? { bar: 'var(--cr-success)', tint: 'var(--cr-tint-success)', text: 'var(--cr-success)' }
+                      : mine ? { bar: C.orange, tint: 'var(--cr-tint-orange)', text: 'var(--cr-text-orange)' }
+                      : { bar: 'var(--cr-border-strong)', tint: 'var(--cr-soft)', text: 'var(--cr-muted)' }
                     return (
-                      <div key={n} style={{ flex: '1 1 190px', border: `${active ? 2 : 1}px solid ${active ? C.navy : C.border}`, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, color: C.gray }}>{isCrf ? 'COMPETENCY REVIEW FORM' : `SOF #${n}`}</div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: C.navy }}>
-                          <span style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box', background: mine ? dot : 'var(--cr-surface)', border: `2px solid ${dot}` }} />
-                          {status}
+                      <div key={n} className="sof-card" style={{
+                        position: 'relative', flex: '1 1 190px', minHeight: 230, boxSizing: 'border-box', overflow: 'hidden',
+                        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 10,
+                        padding: '30px 16px 22px', borderRadius: 16, background: 'var(--cr-surface)',
+                        border: `${active ? 2 : 1}px solid ${active ? C.navy : C.border}`,
+                      }}>
+                        <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 5, background: tone.bar }} />
+                        {mine && !elsewhere && (
+                          <button
+                            type="button"
+                            title={`Delete ${isCrf ? 'this Competency Review Form' : `SOF #${n}`}`}
+                            aria-label={`Delete ${isCrf ? 'the Competency Review Form' : `SOF #${n}`} for ${person.name}`}
+                            onClick={() => (isCrf ? deleteReview(mine.id, mine.title || `${person.name} - Competency Review Form`) : deleteDraft(mine.id, mine.title || `${person.name} - SOF #${n}`))}
+                            style={{ position: 'absolute', top: 12, right: 10, width: 32, height: 32, borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: 'var(--cr-danger)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+                          </button>
+                        )}
+                        <span aria-hidden="true" style={{ width: 46, height: 46, borderRadius: 14, background: tone.tint, color: tone.text, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {isCrf
+                            ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></svg>
+                            : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z" /><path d="M9 13l2 2 4-4" /></svg>}
+                        </span>
+                        <div>
+                          <div style={{ fontSize: 20, fontWeight: 800, color: C.navy, letterSpacing: '-0.2px' }}>{isCrf ? 'CRF' : `SOF #${n}`}</div>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--cr-muted)', marginTop: 2 }}>{isCrf ? 'Competency Review Form' : 'Session Observation Form'}</div>
                         </div>
-                        {mine && <div style={small}>Last saved {new Date(mine.updated_at).toLocaleString()}</div>}
+                        <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: tone.tint, color: tone.text }}>{status}</span>
+                        {mine && <div style={{ ...small, fontSize: 11 }}>Saved {new Date(mine.updated_at).toLocaleDateString()}</div>}
                         {!elsewhere && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <button style={{ ...btn(!mine), padding: '8px 14px' }} onClick={go}>
-                              {mine ? (done ? 'Open' : 'Continue') : 'Start'}
-                            </button>
-                            {mine && (
-                              <button
-                                type="button"
-                                title={`Delete ${isCrf ? 'this Competency Review Form' : `SOF #${n}`}`}
-                                aria-label={`Delete ${isCrf ? 'the Competency Review Form' : `SOF #${n}`} for ${person.name}`}
-                                onClick={() => (isCrf ? deleteReview(mine.id, mine.title || `${person.name} - Competency Review Form`) : deleteDraft(mine.id, mine.title || `${person.name} - SOF #${n}`))}
-                                style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: 'var(--cr-danger)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
-                              >
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
-                              </button>
-                            )}
-                          </div>
+                          <button style={{ ...btn(!mine), padding: '9px 22px', marginTop: 2 }} onClick={go}>
+                            {mine ? (done ? 'Open' : 'Continue') : 'Start'}
+                          </button>
                         )}
                       </div>
                     )

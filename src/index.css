@@ -71,3 +71,6 @@ html.dark img.theme-invert { filter: brightness(0) invert(1); }
   }
 }
 .cr-theme-toggle:focus-visible { outline: 3px solid #69cce6; outline-offset: 2px; }
+.sof-card { transition: box-shadow .15s ease, transform .15s ease; }
+.sof-card:hover { box-shadow: 0 8px 24px var(--cr-shadow); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .sof-card, .sof-card:hover { transition: none; transform: none; } }
