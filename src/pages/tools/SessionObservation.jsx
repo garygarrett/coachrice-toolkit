@@ -277,6 +277,7 @@ export default function SessionObservation() {
   // Workbench sidebar: ?person=<id> shows only that participant's four forms (SOF #1, #2, #3 and the CRF).
   const focusPerson = personParam ? allPeople.find((p) => p.id === personParam) || null : null
   const focusLoading = !!personParam && !listsLoaded.cohorts
+  const listsReady = listsLoaded.drafts && listsLoaded.cohorts
   // Full page: the participant chosen in "Which participant would you like to start a form for?".
   const unlinkedOk = !pickRequired // admins, and accounts with no cohort, may start an SOF that is not for a participant
   const listPerson = !personParam && startPersonId && startPersonId !== 'none' ? allPeople.find((p) => p.id === startPersonId) || null : null
@@ -862,7 +863,10 @@ export default function SessionObservation() {
       <Layout themed active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : focusPerson ? focusPerson.name : 'All SOF/CRF forms'}>
         {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
         <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
-          {!crfForm && (focusPerson || focusLoading) && (
+          {/* Until the saved forms and participants have loaded, show only this line. Otherwise the lists and the
+              start card flash open for a moment (with no participants loaded yet, the page looks like an unlinked start). */}
+          {!crfForm && !listsReady && <div style={{ ...card, ...small, fontSize: 14 }}>Loading your forms…</div>}
+          {listsReady && !crfForm && (focusPerson || focusLoading) && (
             <div style={card}>
               {focusLoading ? <div style={small}>Loading…</div> : (<>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -877,7 +881,7 @@ export default function SessionObservation() {
               </>)}
             </div>
           )}
-          {!crfForm && !personParam && (<>
+          {listsReady && !crfForm && !personParam && (<>
           {cohorts.length > 1 && (
             <div data-tour="home-cohort" style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <label style={{ ...label, margin: 0, fontSize: 14 }} htmlFor="obs-cohort">Cohort</label>
@@ -1004,7 +1008,7 @@ export default function SessionObservation() {
               )}
             </div>
           )}
-          {allPeople.length > 0 && (
+          {listsReady && allPeople.length > 0 && (
             <div style={card} data-tour="home-who">
               <label style={{ ...h2, display: 'block', marginBottom: 10 }} htmlFor="obs-start-person">Which participant would you like to start a form for?</label>
               <select id="obs-start-person" style={{ ...input, maxWidth: 420 }} value={startPersonId} onChange={(e) => pickStartPerson(e.target.value)}>
@@ -1022,7 +1026,7 @@ export default function SessionObservation() {
             </div>
           )}
           </>)}
-          <div ref={startCardRef} style={!crfForm && !showSofStart ? { display: 'none' } : undefined}>
+          <div ref={startCardRef} style={!crfForm && (!showSofStart || !listsReady) ? { display: 'none' } : undefined}>
           {mode === 'review' ? (
             <CompetencyReview request={crfRequest} onStageChange={setCrfStage} onChanged={() => { loadDrafts(); loadCohorts() }} />
           ) : (
