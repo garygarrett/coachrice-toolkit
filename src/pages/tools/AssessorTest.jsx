@@ -2,13 +2,13 @@ import { useState } from 'react';
 import Layout from '../../components/Layout';
 
 const colors = {
-  navy: '#00205B',
-  white: '#ffffff',
-  gray: '#7C7E7F',
-  border: '#e2e6ec',
-  orange: '#E8881D',
-  skyBlue: '#69cce6',
-  softBlue: '#E8F4F8',
+  navy: 'var(--cr-ink)',
+  white: 'var(--cr-surface)',
+  gray: 'var(--cr-muted)',
+  border: 'var(--cr-border)',
+  orange: 'var(--cr-orange)',
+  skyBlue: 'var(--cr-sky)',
+  softBlue: 'var(--cr-tint-blue)',
 };
 
 const fontStack = "'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif";
@@ -88,7 +88,7 @@ export default function AssessorTest() {
 
   if (view === "report" && currentResult) {
     return (
-      <Layout active="assessor" pageTitle="Internal Assessor">
+      <Layout themed active="assessor" pageTitle="Internal Assessor">
         <div style={{ maxWidth: "900px", margin: "0 auto", padding: "32px" }}>
           <button
             onClick={() => setView("gallery")}
@@ -125,7 +125,7 @@ export default function AssessorTest() {
                   border: `1px solid ${colors.border}`,
                   borderRadius: "6px",
                   boxSizing: "border-box",
-                  backgroundColor: "#f5f5f5",
+                  backgroundColor: "var(--cr-soft)",
                 }}
               />
             </div>
@@ -153,8 +153,8 @@ export default function AssessorTest() {
                 fontWeight: 700,
                 padding: "12px 24px",
                 borderRadius: "6px",
-                backgroundColor: currentResult.evaluation.score_calculation.result === "Pass" ? "#D1FAE5" : "#FEE2E2",
-                color: currentResult.evaluation.score_calculation.result === "Pass" ? "#065F46" : "#7F1D1D",
+                backgroundColor: currentResult.evaluation.score_calculation.result === "Pass" ? "var(--cr-tint-success)" : "var(--cr-tint-red)",
+                color: currentResult.evaluation.score_calculation.result === "Pass" ? "var(--cr-success)" : "var(--cr-text-red)",
                 fontFamily: fontStack,
               }}>
                 {currentResult.evaluation.score_calculation.result === "Pass" ? "PASS" : "BELOW PASSING"}
@@ -174,11 +174,11 @@ export default function AssessorTest() {
               </div>
             </div>
 
-            <div style={{ marginTop: "20px", padding: "16px", backgroundColor: "#F0FDF4", borderRadius: "6px", borderLeft: `4px solid #22C55E` }}>
-              <div style={{ fontSize: "13px", fontWeight: 600, color: "#166534", marginBottom: "8px", fontFamily: fontStack }}>
+            <div style={{ marginTop: "20px", padding: "16px", backgroundColor: "var(--cr-tint-success)", borderRadius: "6px", borderLeft: `4px solid var(--cr-success)` }}>
+              <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--cr-success)", marginBottom: "8px", fontFamily: fontStack }}>
                 Sample Feedback
               </div>
-              <div style={{ fontSize: "13px", color: "#166534", fontFamily: fontStack }}>
+              <div style={{ fontSize: "13px", color: "var(--cr-success)", fontFamily: fontStack }}>
                 This is a test page showing what the assessment report looks like. Click "Back to Results" to return to the gallery view and try other mock results.
               </div>
             </div>
@@ -189,7 +189,7 @@ export default function AssessorTest() {
   }
 
   return (
-    <Layout active="assessor" pageTitle="Internal Assessor">
+    <Layout themed active="assessor" pageTitle="Internal Assessor">
       <div style={{ maxWidth: "900px", margin: "0 auto", padding: "48px 32px" }}>
         <h2 style={{ fontSize: "24px", fontWeight: 700, color: colors.navy, marginBottom: "24px", fontFamily: fontStack }}>
           Test Assessor - Mock Bulk Results
@@ -258,8 +258,8 @@ export default function AssessorTest() {
           ))}
         </div>
 
-        <div style={{ padding: "16px", backgroundColor: "#FEF3C7", borderRadius: "6px", fontFamily: fontStack }}>
-          <div style={{ fontSize: "13px", color: "#92400E" }}>
+        <div style={{ padding: "16px", backgroundColor: "var(--cr-tint-orange)", borderRadius: "6px", fontFamily: fontStack }}>
+          <div style={{ fontSize: "13px", color: "var(--cr-text-orange)" }}>
             <strong>Test Mode:</strong> This page uses mock data. Go to the real <a href="/tools/assessor" style={{ color: colors.navy, fontWeight: 600 }}>Assessor (2021)</a> to run actual evaluations.
           </div>
         </div>

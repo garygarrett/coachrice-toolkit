@@ -111,8 +111,8 @@ export default function CoachRICEAgreements({ onComplete }) {
               key={a.id}
               style={{
                 ...styles.card,
-                borderColor: isChecked ? "#69cce6" : "#e2e8f0",
-                background: isChecked ? "#f0fbfe" : "#ffffff",
+                borderColor: isChecked ? "var(--cr-sky)" : "var(--cr-border)",
+                background: isChecked ? "var(--cr-tint-blue)" : "var(--cr-surface)",
               }}
             >
               <div style={styles.cardTop}>
@@ -163,7 +163,7 @@ export default function CoachRICEAgreements({ onComplete }) {
                   onChange={() => toggle(a.id)}
                   style={styles.checkbox}
                 />
-                <span style={{ ...styles.checkLabel, color: isChecked ? "#00205B" : "#7C7E7F" }}>
+                <span style={{ ...styles.checkLabel, color: isChecked ? "var(--cr-ink)" : "var(--cr-muted)" }}>
                   {isChecked ? "✓ Acknowledged" : "I have read and acknowledge this agreement"}
                 </span>
               </label>
@@ -184,7 +184,7 @@ export default function CoachRICEAgreements({ onComplete }) {
           disabled={!allChecked}
           style={{
             ...styles.ctaBtn,
-            background: allChecked ? "#00205B" : "#c9d4e3",
+            background: allChecked ? "var(--cr-ink)" : "var(--cr-border-strong)",
             cursor: allChecked ? "pointer" : "not-allowed",
             transform: allChecked ? "none" : "none",
           }}
@@ -206,12 +206,12 @@ const styles = {
   wrapper: {
     fontFamily: "'Montserrat', sans-serif",
     minHeight: "100vh",
-    background: "linear-gradient(160deg, #f8fafc 0%, #eef4fb 100%)",
+    background: "linear-gradient(160deg, var(--cr-soft) 0%, var(--cr-tint-blue) 100%)",
     padding: "0 0 60px 0",
   },
   header: {
-    background: "#00205B",
-    color: "#fff",
+    background: "var(--cr-ink)",
+    color: "var(--cr-surface)",
     padding: "48px 32px 40px",
     textAlign: "center",
   },
@@ -225,7 +225,7 @@ const styles = {
   logoMark: {
     width: "10px",
     height: "32px",
-    background: "#69cce6",
+    background: "var(--cr-sky)",
     borderRadius: "2px",
   },
   logoText: {
@@ -233,7 +233,7 @@ const styles = {
     fontWeight: "700",
     letterSpacing: "0.15em",
     textTransform: "uppercase",
-    color: "#78b3e0",
+    color: "var(--cr-blue)",
   },
   headline: {
     fontSize: "32px",
@@ -244,7 +244,7 @@ const styles = {
   subheadline: {
     fontSize: "15px",
     fontWeight: "400",
-    color: "#b8d0ee",
+    color: "var(--cr-border-strong)",
     margin: "0 0 28px",
   },
   progressRow: {
@@ -254,7 +254,7 @@ const styles = {
   progressLabel: {
     fontSize: "12px",
     fontWeight: "600",
-    color: "#69cce6",
+    color: "var(--cr-sky)",
     letterSpacing: "0.05em",
     display: "block",
     marginBottom: "8px",
@@ -267,7 +267,7 @@ const styles = {
   },
   progressFill: {
     height: "100%",
-    background: "#69cce6",
+    background: "var(--cr-sky)",
     borderRadius: "99px",
     transition: "width 0.4s ease",
   },
@@ -307,7 +307,7 @@ const styles = {
   cardTitle: {
     fontSize: "15px",
     fontWeight: "700",
-    color: "#00205B",
+    color: "var(--cr-ink)",
     marginBottom: "4px",
     display: "flex",
     alignItems: "center",
@@ -316,12 +316,12 @@ const styles = {
   cardNumber: {
     fontSize: "11px",
     fontWeight: "700",
-    color: "#78b3e0",
+    color: "var(--cr-blue)",
     letterSpacing: "0.08em",
   },
   cardSummary: {
     fontSize: "13px",
-    color: "#7C7E7F",
+    color: "var(--cr-muted)",
     fontWeight: "400",
     lineHeight: "1.5",
   },
@@ -330,8 +330,8 @@ const styles = {
   },
   readBtn: {
     background: "none",
-    border: "1px solid #78b3e0",
-    color: "#00205B",
+    border: "1px solid var(--cr-blue)",
+    color: "var(--cr-ink)",
     borderRadius: "6px",
     padding: "5px 12px",
     fontSize: "11px",
@@ -344,16 +344,16 @@ const styles = {
   fullText: {
     marginTop: "16px",
     paddingTop: "16px",
-    borderTop: "1px solid #e2e8f0",
+    borderTop: "1px solid var(--cr-border)",
   },
   para: {
     fontSize: "13px",
     lineHeight: "1.75",
-    color: "#374151",
+    color: "var(--cr-text)",
     margin: "0 0 12px",
   },
   link: {
-    color: "#00205B",
+    color: "var(--cr-ink)",
     fontWeight: "600",
     textDecoration: "underline",
   },
@@ -364,12 +364,12 @@ const styles = {
     marginTop: "16px",
     cursor: "pointer",
     paddingTop: "14px",
-    borderTop: "1px dashed #e2e8f0",
+    borderTop: "1px dashed var(--cr-border)",
   },
   checkbox: {
     width: "18px",
     height: "18px",
-    accentColor: "#00205B",
+    accentColor: "var(--cr-ink)",
     cursor: "pointer",
     flexShrink: 0,
   },
@@ -386,11 +386,11 @@ const styles = {
   },
   footerHint: {
     fontSize: "13px",
-    color: "#7C7E7F",
+    color: "var(--cr-muted)",
     marginBottom: "14px",
   },
   ctaBtn: {
-    color: "#fff",
+    color: "var(--cr-surface)",
     border: "none",
     borderRadius: "10px",
     padding: "16px 36px",
@@ -405,6 +405,6 @@ const styles = {
   footerNote: {
     marginTop: "16px",
     fontSize: "12px",
-    color: "#7C7E7F",
+    color: "var(--cr-muted)",
   },
 };

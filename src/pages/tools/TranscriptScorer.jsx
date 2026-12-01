@@ -242,7 +242,7 @@ A8.3: "Coach supports the client to close the session."`;
 
 const CONTENT_DEFAULTS = {
   ...TRANSCRIPT_START_DEFAULTS,
-  theme_primary_color: '#00205B',
+  theme_primary_color: 'var(--cr-ink)',
 };
 
 export default function TranscriptScorer() {
@@ -597,26 +597,26 @@ export default function TranscriptScorer() {
   };
 
   const COLORS = {
-    navy: '#00205B',
-    teal: '#69cce6',
-    orange: '#ff8200',
-    gray: '#7C7E7F',
-    'gray-light': '#f7f8fa',
-    'gray-border': '#e5e7eb',
-    'text-main': '#0f1c3a',
-    'text-muted': '#6b7a99',
+    navy: 'var(--cr-ink)',
+    teal: 'var(--cr-sky)',
+    orange: 'var(--cr-orange)',
+    gray: 'var(--cr-muted)',
+    'gray-light': 'var(--cr-soft)',
+    'gray-border': 'var(--cr-border)',
+    'text-main': 'var(--cr-text)',
+    'text-muted': 'var(--cr-muted)',
   };
 
   // INPUT STAGE
   if (stage === "input") {
     return (
-      <Layout active="transcript" pageTitle="Transcript Reviewer">
+      <Layout themed active="transcript" pageTitle="Transcript Reviewer">
         <div style={{ maxWidth: "900px", margin: "0 auto", padding: "48px 32px", opacity: contentLoaded ? 1 : 0, transition: 'opacity 0.3s ease-in-out' }}>
           <div style={{ marginBottom: "32px" }}>
-            <p style={{ display: 'inline-block', background: '#e8ecf5', color: '#00205B', fontSize: '0.75rem', fontWeight: '600', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '0.25rem 0.6rem', borderRadius: '4px', marginBottom: '0.75rem' }}>{content.transcript_start_badge}</p>
-            <h1 style={{ fontSize: '1.6rem', fontWeight: '700', color: '#00205B', margin: '0 0 0.5rem' }}>{content.transcript_start_title}</h1>
-            <p style={{ color: '#555', fontSize: '0.9rem', lineHeight: '1.6', margin: '0 0 1.25rem' }}>{content.transcript_start_subtitle}</p>
-            <ul style={{ color: '#444', fontSize: '0.875rem', paddingLeft: '1.25rem', margin: '0 0 1.75rem', lineHeight: '1.8' }}>
+            <p style={{ display: 'inline-block', background: 'var(--cr-border)', color: 'var(--cr-ink)', fontSize: '0.75rem', fontWeight: '600', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '0.25rem 0.6rem', borderRadius: '4px', marginBottom: '0.75rem' }}>{content.transcript_start_badge}</p>
+            <h1 style={{ fontSize: '1.6rem', fontWeight: '700', color: 'var(--cr-ink)', margin: '0 0 0.5rem' }}>{content.transcript_start_title}</h1>
+            <p style={{ color: 'var(--cr-muted)', fontSize: '0.9rem', lineHeight: '1.6', margin: '0 0 1.25rem' }}>{content.transcript_start_subtitle}</p>
+            <ul style={{ color: 'var(--cr-text)', fontSize: '0.875rem', paddingLeft: '1.25rem', margin: '0 0 1.75rem', lineHeight: '1.8' }}>
               {[content.transcript_start_info_1, content.transcript_start_info_2, content.transcript_start_info_3]
                 .filter(Boolean)
                 .map((info, i) => (
@@ -626,7 +626,7 @@ export default function TranscriptScorer() {
           </div>
 
           {/* Consent Checkboxes */}
-          <div style={{ background: '#fff', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '24px', marginBottom: '24px' }}>
+          <div style={{ background: 'var(--cr-surface)', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '24px', marginBottom: '24px' }}>
             <h3 style={{ fontSize: '14px', fontWeight: 700, color: COLORS.navy, marginBottom: '16px', margin: '0 0 16px' }}>SUBMISSION CONSENT</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer' }}>
@@ -669,20 +669,20 @@ export default function TranscriptScorer() {
           </div>
 
           {/* File Upload */}
-          <div style={{ background: '#fff', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '40px', textAlign: 'center', marginBottom: '24px', cursor: 'pointer', transition: 'border-color 0.2s' }} onClick={() => fileInputRef.current?.click()}
+          <div style={{ background: 'var(--cr-surface)', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '40px', textAlign: 'center', marginBottom: '24px', cursor: 'pointer', transition: 'border-color 0.2s' }} onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => {
               e.preventDefault();
-              e.currentTarget.style.borderColor = '#69cce6';
-              e.currentTarget.style.backgroundColor = '#f9fafb';
+              e.currentTarget.style.borderColor = 'var(--cr-sky)';
+              e.currentTarget.style.backgroundColor = 'var(--cr-soft)';
             }}
             onDragLeave={(e) => {
               e.currentTarget.style.borderColor = COLORS['gray-border'];
-              e.currentTarget.style.backgroundColor = '#fff';
+              e.currentTarget.style.backgroundColor = 'var(--cr-surface)';
             }}
             onDrop={(e) => {
               e.preventDefault();
               e.currentTarget.style.borderColor = COLORS['gray-border'];
-              e.currentTarget.style.backgroundColor = '#fff';
+              e.currentTarget.style.backgroundColor = 'var(--cr-surface)';
               const file = e.dataTransfer.files?.[0];
               if (file) {
                 const event = { target: { files: [file] } };
@@ -725,7 +725,7 @@ export default function TranscriptScorer() {
 
           {/* Error */}
           {error && (
-            <div style={{ background: '#fee', border: '1px solid #fcc', borderRadius: '6px', padding: '12px', marginBottom: '24px', color: '#c00', fontSize: '13px' }}>
+            <div style={{ background: 'var(--cr-tint-red)', border: '1px solid var(--cr-border-red)', borderRadius: '6px', padding: '12px', marginBottom: '24px', color: 'var(--cr-text-red)', fontSize: '13px' }}>
               ⚠️ {error}
             </div>
           )}
@@ -736,7 +736,7 @@ export default function TranscriptScorer() {
             disabled={!allConsented || !transcript.trim()}
             style={{
               background: allConsented && transcript.trim() ? COLORS.navy : COLORS.gray,
-              color: '#fff',
+              color: 'var(--cr-surface)',
               border: 'none',
               padding: '12px 32px',
               fontSize: '14px',
@@ -756,7 +756,7 @@ export default function TranscriptScorer() {
   // RUNNING STAGE
   if (stage === "running") {
     return (
-      <Layout active="transcript" pageTitle="Transcript Reviewer">
+      <Layout themed active="transcript" pageTitle="Transcript Reviewer">
         <div style={{ maxWidth: "900px", margin: "0 auto", padding: "120px 32px", textAlign: "center" }}>
           <div style={{ marginBottom: "24px" }}>
             <LoadingBar />
@@ -775,7 +775,7 @@ export default function TranscriptScorer() {
   // REPORT STAGE
   if (stage === "report" && evaluation) {
     return (
-      <Layout active="transcript" pageTitle="Transcript Reviewer">
+      <Layout themed active="transcript" pageTitle="Transcript Reviewer">
         <div style={{ maxWidth: "900px", margin: "0 auto", padding: "32px", fontFamily: "'Montserrat', sans-serif" }}>
           <div style={{ display: "flex", gap: "12px", marginBottom: "24px", alignItems: "flex-end", flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: "240px" }}>
@@ -821,7 +821,7 @@ export default function TranscriptScorer() {
                 disabled={!jsPdfLoaded}
                 style={{
                   background: jsPdfLoaded ? COLORS.navy : COLORS.gray,
-                  color: '#fff',
+                  color: 'var(--cr-surface)',
                   border: 'none',
                   padding: '10px 16px',
                   fontSize: '13px',
@@ -838,7 +838,7 @@ export default function TranscriptScorer() {
           </div>
 
           {/* Detailed Feedback Display */}
-          <div style={{ background: '#fff', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '32px' }}>
+          <div style={{ background: 'var(--cr-surface)', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '32px' }}>
             <h2 style={{ fontSize: '24px', fontWeight: 700, color: COLORS.navy, marginBottom: '8px' }}>
               Your Coaching Feedback
             </h2>
@@ -868,18 +868,18 @@ export default function TranscriptScorer() {
                     1. Demonstrates Ethical Practice
                   </h3>
                   {rows.map((row, i) => (
-                    <div key={i} style={{ background: '#f9fafc', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, padding: '16px', marginBottom: '12px' }}>
+                    <div key={i} style={{ background: 'var(--cr-soft)', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, padding: '16px', marginBottom: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: '12px', fontWeight: '700', color: COLORS.navy }}>Qualifier {i + 1}</div>
-                          <div style={{ fontSize: '13px', lineHeight: '1.5', color: '#1a1a1a', marginTop: '4px' }}>{row.label}</div>
+                          <div style={{ fontSize: '13px', lineHeight: '1.5', color: 'var(--cr-text)', marginTop: '4px' }}>{row.label}</div>
                         </div>
-                        <span style={{ display: 'inline-block', padding: '4px 10px', fontSize: '11px', fontWeight: '700', borderRadius: '4px', background: row.result === 'Observed' ? '#dcfce7' : row.result === 'Not Observed' ? '#fee2e2' : '#f3f4f6', color: row.result === 'Observed' ? '#16a34a' : row.result === 'Not Observed' ? '#dc2626' : '#9ca3af', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
+                        <span style={{ display: 'inline-block', padding: '4px 10px', fontSize: '11px', fontWeight: '700', borderRadius: '4px', background: row.result === 'Observed' ? 'var(--cr-tint-success)' : row.result === 'Not Observed' ? 'var(--cr-tint-red)' : 'var(--cr-soft)', color: row.result === 'Observed' ? 'var(--cr-success)' : row.result === 'Not Observed' ? 'var(--cr-text-red)' : 'var(--cr-muted)', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
                             {row.result === 'Observed' ? '✓ Observed' : row.result === 'Not Observed' ? '✗ Not Observed' : '—'}
                           </span>
                       </div>
-                      {row.timestamps && <div style={{ fontSize: '11px', color: '#555', fontStyle: 'italic' }}>Timestamps: {row.timestamps}</div>}
-                      {row.note && <div style={{ fontSize: '12px', color: '#666', marginTop: '6px', fontStyle: 'italic' }}>{row.note}</div>}
+                      {row.timestamps && <div style={{ fontSize: '11px', color: 'var(--cr-muted)', fontStyle: 'italic' }}>Timestamps: {row.timestamps}</div>}
+                      {row.note && <div style={{ fontSize: '12px', color: 'var(--cr-muted)', marginTop: '6px', fontStyle: 'italic' }}>{row.note}</div>}
                     </div>
                   ))}
                 </div>
@@ -910,24 +910,24 @@ export default function TranscriptScorer() {
                     {comp}. {compTitles[comp]}
                   </h3>
                   {(grouped[comp] || []).map(skill => (
-                    <div key={skill.code} style={{ background: '#f9fafc', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, padding: '16px', marginBottom: '12px' }}>
+                    <div key={skill.code} style={{ background: 'var(--cr-soft)', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, padding: '16px', marginBottom: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                         <div style={{ flex: 1 }}>
                           <div style={{ fontSize: '12px', fontWeight: '700', color: COLORS.navy }}>{skill.code}</div>
-                          <div style={{ fontSize: '13px', lineHeight: '1.5', color: '#1a1a1a', marginTop: '4px' }}>{skill.title}</div>
+                          <div style={{ fontSize: '13px', lineHeight: '1.5', color: 'var(--cr-text)', marginTop: '4px' }}>{skill.title}</div>
                         </div>
-                        <span style={{ display: 'inline-block', padding: '4px 10px', fontSize: '11px', fontWeight: '700', borderRadius: '4px', background: skill.result === 'Observed' ? '#dcfce7' : '#fee2e2', color: skill.result === 'Observed' ? '#16a34a' : '#dc2626', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
+                        <span style={{ display: 'inline-block', padding: '4px 10px', fontSize: '11px', fontWeight: '700', borderRadius: '4px', background: skill.result === 'Observed' ? 'var(--cr-tint-success)' : 'var(--cr-tint-red)', color: skill.result === 'Observed' ? 'var(--cr-success)' : 'var(--cr-text-red)', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
                           {skill.result === 'Observed' ? '✓ Observed' : '✗ Not Observed'}
                         </span>
                       </div>
-                      {skill.note && <div style={{ fontSize: '12px', color: '#666', marginTop: '8px', fontStyle: 'italic' }}>{skill.note}</div>}
+                      {skill.note && <div style={{ fontSize: '12px', color: 'var(--cr-muted)', marginTop: '8px', fontStyle: 'italic' }}>{skill.note}</div>}
                       {skill.evidence && skill.evidence.length > 0 && (
-                        <div style={{ fontSize: '11px', color: '#555', marginTop: '8px', paddingTop: '8px', borderTop: `1px solid ${COLORS['gray-border']}` }}>
+                        <div style={{ fontSize: '11px', color: 'var(--cr-muted)', marginTop: '8px', paddingTop: '8px', borderTop: `1px solid ${COLORS['gray-border']}` }}>
                           <strong>Evidence:</strong> {skill.evidence.map((e, i) => `${e.timestamp}: "${e.quote}"`).join(' · ')}
                         </div>
                       )}
                       {skill.contra_evidence && (
-                        <div style={{ fontSize: '11px', color: '#b45309', marginTop: '8px', paddingTop: '8px', borderTop: `1px dashed ${COLORS['gray-border']}` }}>
+                        <div style={{ fontSize: '11px', color: 'var(--cr-text-orange)', marginTop: '8px', paddingTop: '8px', borderTop: `1px dashed ${COLORS['gray-border']}` }}>
                           <strong>Contra:</strong> {skill.contra_evidence}
                         </div>
                       )}
@@ -942,10 +942,10 @@ export default function TranscriptScorer() {
               <div style={{ marginBottom: '32px', marginTop: '32px' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 700, color: COLORS.navy, margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Coaching Strengths</h3>
                 {evaluation.strengths.map((s, i) => (
-                  <div key={i} style={{ marginBottom: '16px', padding: '16px', background: '#f0fdf4', borderLeft: '4px solid #16a34a', borderRadius: '0 6px 6px 0', border: `1px solid ${COLORS['gray-border']}`, borderLeftWidth: '4px' }}>
+                  <div key={i} style={{ marginBottom: '16px', padding: '16px', background: 'var(--cr-tint-success)', borderLeft: '4px solid var(--cr-success)', borderRadius: '0 6px 6px 0', border: `1px solid ${COLORS['gray-border']}`, borderLeftWidth: '4px' }}>
                     <div style={{ fontSize: '11px', color: COLORS['text-muted'], fontWeight: '700', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{s.competency_name} · {s.code}</div>
                     <div style={{ fontSize: '13px', fontWeight: '600', color: COLORS.navy, marginBottom: '8px' }}>{s.statement_title}</div>
-                    <div style={{ fontSize: '13px', lineHeight: '1.6', color: '#374151' }}>{s.explanation}</div>
+                    <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--cr-text)' }}>{s.explanation}</div>
                   </div>
                 ))}
               </div>
@@ -956,10 +956,10 @@ export default function TranscriptScorer() {
               <div style={{ marginTop: '32px' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 700, color: COLORS.navy, margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Suggestions for Development</h3>
                 {evaluation.suggestions.map((s, i) => (
-                  <div key={i} style={{ marginBottom: '16px', padding: '16px', background: '#fef2f2', borderLeft: '4px solid #dc2626', borderRadius: '0 6px 6px 0', border: `1px solid ${COLORS['gray-border']}`, borderLeftWidth: '4px' }}>
+                  <div key={i} style={{ marginBottom: '16px', padding: '16px', background: 'var(--cr-tint-red)', borderLeft: '4px solid var(--cr-text-red)', borderRadius: '0 6px 6px 0', border: `1px solid ${COLORS['gray-border']}`, borderLeftWidth: '4px' }}>
                     <div style={{ fontSize: '11px', color: COLORS['text-muted'], fontWeight: '700', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{s.competency_name} · {s.code}</div>
                     <div style={{ fontSize: '13px', fontWeight: '600', color: COLORS.navy, marginBottom: '8px' }}>{s.statement_title}</div>
-                    <div style={{ fontSize: '13px', lineHeight: '1.6', color: '#374151', marginBottom: '8px' }}>{s.missed_opportunity}</div>
+                    <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--cr-text)', marginBottom: '8px' }}>{s.missed_opportunity}</div>
                     {s.example_prompts && s.example_prompts.length > 0 && (
                       <div style={{ fontSize: '12px', color: COLORS['text-main'] }}>
                         <strong>Example prompts:</strong>

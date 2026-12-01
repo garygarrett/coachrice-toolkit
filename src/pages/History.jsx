@@ -6,15 +6,15 @@ import LoadingBar from '../components/LoadingBar'
 import { appConfirm } from '../lib/appConfirm'
 
 const COLORS = {
-  navy: '#00205B',
-  teal: '#69cce6',
-  orange: '#ff8200',
-  gray: '#7C7E7F',
-  'gray-light': '#f0f2f5',
-  'gray-border': '#e2e6ec',
-  white: '#ffffff',
-  'text-main': '#0f1c3a',
-  'text-muted': '#6b7a99',
+  navy: 'var(--cr-ink)',
+  teal: 'var(--cr-sky)',
+  orange: 'var(--cr-orange)',
+  gray: 'var(--cr-muted)',
+  'gray-light': 'var(--cr-soft)',
+  'gray-border': 'var(--cr-border)',
+  white: 'var(--cr-surface)',
+  'text-main': 'var(--cr-text)',
+  'text-muted': 'var(--cr-muted)',
 }
 
 export default function History() {
@@ -183,7 +183,7 @@ export default function History() {
     }
 
     return (
-      <div style={{ background: '#fff', borderRadius: '8px', padding: '24px', marginBottom: '16px' }}>
+      <div style={{ background: 'var(--cr-surface)', borderRadius: '8px', padding: '24px', marginBottom: '16px' }}>
         <h3 style={{ fontSize: '18px', fontWeight: 700, color: COLORS.navy, marginBottom: '16px' }}>
           Your Coaching Feedback
         </h3>
@@ -213,19 +213,19 @@ export default function History() {
                 {comp}. {compTitles[comp]}
               </h4>
               {(grouped[comp] || []).map(skill => (
-                <div key={skill.code} style={{ background: '#f9fafc', borderRadius: '6px', border: `1px solid ${COLORS['gray-border']}`, padding: '12px', marginBottom: '10px' }}>
+                <div key={skill.code} style={{ background: 'var(--cr-soft)', borderRadius: '6px', border: `1px solid ${COLORS['gray-border']}`, padding: '12px', marginBottom: '10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
                     <div>
                       <div style={{ fontSize: '11px', fontWeight: '700', color: COLORS.navy }}>{skill.code}</div>
-                      <div style={{ fontSize: '12px', lineHeight: '1.4', color: '#1a1a1a', marginTop: '2px' }}>{skill.title}</div>
+                      <div style={{ fontSize: '12px', lineHeight: '1.4', color: 'var(--cr-text)', marginTop: '2px' }}>{skill.title}</div>
                     </div>
-                    <span style={{ display: 'inline-block', padding: '3px 8px', fontSize: '10px', fontWeight: '700', borderRadius: '4px', background: skill.result === 'Observed' ? '#dcfce7' : '#fee2e2', color: skill.result === 'Observed' ? '#16a34a' : '#dc2626', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
+                    <span style={{ display: 'inline-block', padding: '3px 8px', fontSize: '10px', fontWeight: '700', borderRadius: '4px', background: skill.result === 'Observed' ? 'var(--cr-tint-success)' : 'var(--cr-tint-red)', color: skill.result === 'Observed' ? 'var(--cr-success)' : 'var(--cr-text-red)', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
                       {skill.result === 'Observed' ? '✓ Observed' : '✗ Not Observed'}
                     </span>
                   </div>
-                  {skill.note && <div style={{ fontSize: '11px', color: '#666', marginTop: '6px', fontStyle: 'italic' }}>{skill.note}</div>}
+                  {skill.note && <div style={{ fontSize: '11px', color: 'var(--cr-muted)', marginTop: '6px', fontStyle: 'italic' }}>{skill.note}</div>}
                   {skill.evidence && skill.evidence.length > 0 && (
-                    <div style={{ fontSize: '10px', color: '#555', marginTop: '6px', paddingTop: '6px', borderTop: `1px solid ${COLORS['gray-border']}` }}>
+                    <div style={{ fontSize: '10px', color: 'var(--cr-muted)', marginTop: '6px', paddingTop: '6px', borderTop: `1px solid ${COLORS['gray-border']}` }}>
                       <strong>Evidence:</strong> {skill.evidence.map((e, i) => `${e.timestamp}: "${e.quote}"`).join(' · ')}
                     </div>
                   )}
@@ -240,10 +240,10 @@ export default function History() {
           <div style={{ marginTop: '24px' }}>
             <h4 style={{ fontSize: '13px', fontWeight: 700, color: COLORS.navy, margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Coaching Strengths</h4>
             {evaluation.strengths.map((s, i) => (
-              <div key={i} style={{ marginBottom: '12px', padding: '12px', background: '#f0fdf4', borderLeft: '4px solid #16a34a', borderRadius: '0 4px 4px 0' }}>
+              <div key={i} style={{ marginBottom: '12px', padding: '12px', background: 'var(--cr-tint-success)', borderLeft: '4px solid var(--cr-success)', borderRadius: '0 4px 4px 0' }}>
                 <div style={{ fontSize: '10px', color: COLORS['text-muted'], fontWeight: '700', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{s.competency_name} · {s.code}</div>
                 <div style={{ fontSize: '12px', fontWeight: '600', color: COLORS.navy, marginBottom: '6px' }}>{s.statement_title}</div>
-                <div style={{ fontSize: '12px', lineHeight: '1.5', color: '#374151' }}>{s.explanation}</div>
+                <div style={{ fontSize: '12px', lineHeight: '1.5', color: 'var(--cr-text)' }}>{s.explanation}</div>
               </div>
             ))}
           </div>
@@ -254,10 +254,10 @@ export default function History() {
           <div style={{ marginTop: '24px' }}>
             <h4 style={{ fontSize: '13px', fontWeight: 700, color: COLORS.navy, margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Suggestions for Development</h4>
             {evaluation.suggestions.map((s, i) => (
-              <div key={i} style={{ marginBottom: '12px', padding: '12px', background: '#fef2f2', borderLeft: '4px solid #dc2626', borderRadius: '0 4px 4px 0' }}>
+              <div key={i} style={{ marginBottom: '12px', padding: '12px', background: 'var(--cr-tint-red)', borderLeft: '4px solid var(--cr-text-red)', borderRadius: '0 4px 4px 0' }}>
                 <div style={{ fontSize: '10px', color: COLORS['text-muted'], fontWeight: '700', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{s.competency_name} · {s.code}</div>
                 <div style={{ fontSize: '12px', fontWeight: '600', color: COLORS.navy, marginBottom: '6px' }}>{s.statement_title}</div>
-                <div style={{ fontSize: '12px', lineHeight: '1.5', color: '#374151', marginBottom: '6px' }}>{s.missed_opportunity}</div>
+                <div style={{ fontSize: '12px', lineHeight: '1.5', color: 'var(--cr-text)', marginBottom: '6px' }}>{s.missed_opportunity}</div>
                 {s.example_prompts && s.example_prompts.length > 0 && (
                   <div style={{ fontSize: '11px', color: COLORS['text-main'] }}>
                     <strong>Example prompts:</strong>
@@ -278,7 +278,7 @@ export default function History() {
 
   if (loading) {
     return (
-      <Layout active="history" pageTitle="History">
+      <Layout themed active="history" pageTitle="History">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 200px)' }}>
           <LoadingBar />
         </div>
@@ -287,7 +287,7 @@ export default function History() {
   }
 
   return (
-    <Layout active="history" pageTitle="History">
+    <Layout themed active="history" pageTitle="History">
       <div style={s.page}>
         {error && <div style={s.error}>{error}</div>}
 
@@ -315,7 +315,7 @@ export default function History() {
                       <div style={s.itemDate}>{formatDate(exam.created_at)}</div>
                     </div>
                     <div style={s.scoreCircle}>
-                      <div style={{ ...s.score, color: exam.overall_score >= 70 ? '#15803d' : exam.overall_score >= 50 ? '#b45309' : '#b91c1c' }}>
+                      <div style={{ ...s.score, color: exam.overall_score >= 70 ? 'var(--cr-success)' : exam.overall_score >= 50 ? 'var(--cr-text-orange)' : 'var(--cr-text-red)' }}>
                         {exam.overall_score}%
                       </div>
                     </div>
@@ -326,18 +326,18 @@ export default function History() {
                         <>
                           <div style={s.reviewList}>
                             {examDetails[exam.id].answers?.map((q, i) => (
-                              <div key={q.id} style={{ ...s.reviewItem, borderLeftColor: q.isCorrect ? '#15803d' : '#b91c1c' }}>
+                              <div key={q.id} style={{ ...s.reviewItem, borderLeftColor: q.isCorrect ? 'var(--cr-success)' : 'var(--cr-text-red)' }}>
                                 <p style={s.reviewQ}><strong>Q{i + 1}.</strong> {q.question}</p>
                                 {q.isCorrect ? (
-                                  <p style={{ color: '#15803d', fontSize: '0.8rem', margin: '0.3rem 0 0' }}>
+                                  <p style={{ color: 'var(--cr-success)', fontSize: '0.8rem', margin: '0.3rem 0 0' }}>
                                     ✓ Correct — {q.options[q.correct]}
                                   </p>
                                 ) : (
                                   <>
-                                    <p style={{ color: '#b91c1c', fontSize: '0.8rem', margin: '0.3rem 0 0.1rem' }}>
+                                    <p style={{ color: 'var(--cr-text-red)', fontSize: '0.8rem', margin: '0.3rem 0 0.1rem' }}>
                                       ✗ You chose ({q.userAnswer}) {q.options[q.userAnswer]}
                                     </p>
-                                    <p style={{ color: '#15803d', fontSize: '0.8rem', margin: '0 0 0.3rem' }}>
+                                    <p style={{ color: 'var(--cr-success)', fontSize: '0.8rem', margin: '0 0 0.3rem' }}>
                                       ✓ Correct: ({q.correct}) {q.options[q.correct]}
                                     </p>
                                     <p style={s.reviewExpl}>{q.explanation}</p>
@@ -433,7 +433,7 @@ export default function History() {
                             {chatDetails[chat.id].messages?.map((msg, i) => (
                               <div key={i} style={{ ...s.message, alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
                                 <div style={{ ...s.messageBubble, background: msg.role === 'user' ? COLORS.navy : COLORS['gray-light'] }}>
-                                  <div style={{ color: msg.role === 'user' ? '#fff' : COLORS['text-main'], fontSize: '13px', lineHeight: '1.5' }}>
+                                  <div style={{ color: msg.role === 'user' ? 'var(--cr-surface)' : COLORS['text-main'], fontSize: '13px', lineHeight: '1.5' }}>
                                     {msg.content}
                                   </div>
                                 </div>
@@ -477,15 +477,15 @@ const s = {
     gap: '32px',
   },
   error: {
-    background: '#fef2f2',
-    border: '1px solid #fecaca',
-    color: '#b91c1c',
+    background: 'var(--cr-tint-red)',
+    border: '1px solid var(--cr-border-red)',
+    color: 'var(--cr-text-red)',
     padding: '12px 16px',
     borderRadius: '6px',
     marginBottom: '16px',
   },
   section: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '10px',
     border: `1px solid ${COLORS['gray-border']}`,
     overflow: 'hidden',
@@ -567,7 +567,7 @@ const s = {
     borderLeft: '3px solid',
     paddingLeft: '12px',
     padding: '12px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '4px',
     fontSize: '12px',
   },
@@ -582,14 +582,14 @@ const s = {
   },
   answerCorrect: {
     fontSize: '10px',
-    color: '#15803d',
+    color: 'var(--cr-success)',
     fontWeight: '600',
   },
   analysisPreview: {
     fontSize: '12px',
     color: COLORS['text-main'],
     marginBottom: '16px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     padding: '12px',
     borderRadius: '4px',
   },
@@ -610,7 +610,7 @@ const s = {
     marginBottom: '16px',
     maxHeight: '300px',
     overflowY: 'auto',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     padding: '12px',
     borderRadius: '4px',
   },
@@ -623,16 +623,16 @@ const s = {
     borderRadius: '6px',
   },
   analysis: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     padding: '12px',
     borderRadius: '4px',
     marginBottom: '16px',
     fontSize: '12px',
   },
   deleteBtn: {
-    background: '#fef2f2',
-    border: '1px solid #fecaca',
-    color: '#b91c1c',
+    background: 'var(--cr-tint-red)',
+    border: '1px solid var(--cr-border-red)',
+    color: 'var(--cr-text-red)',
     padding: '8px 12px',
     borderRadius: '4px',
     fontSize: '12px',
@@ -650,7 +650,7 @@ const s = {
     borderLeft: '3px solid',
     paddingLeft: '12px',
     padding: '12px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '4px',
     fontSize: '13px',
   },
@@ -662,7 +662,7 @@ const s = {
   reviewExpl: {
     margin: '8px 0 0',
     fontSize: '12px',
-    color: '#666',
+    color: 'var(--cr-muted)',
     fontStyle: 'italic',
     lineHeight: '1.4',
   },

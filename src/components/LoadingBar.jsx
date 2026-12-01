@@ -11,7 +11,7 @@ export default function LoadingBar() {
     .cr-loader span {
       width: 22px;
       height: 120px;
-      background: #1B2A5C;
+      background: var(--cr-ink);
       border-radius: 2px;
       transform-origin: bottom;
       animation: cr-bar-pulse 1.1s ease-in-out infinite;
