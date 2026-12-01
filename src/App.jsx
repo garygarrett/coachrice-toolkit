@@ -13,6 +13,7 @@ import TranscriptScorerGuest from './pages/tools/TranscriptScorerGuest'
 import SetPassword from './pages/SetPassword'
 import Agreements from './pages/Agreements'
 import CoachDashboard from './pages/CoachDashboard'
+import MentorHome from './pages/MentorHome'
 import History from './pages/History'
 import AdminHistory from './pages/AdminHistory'
 import AdminPanel from './pages/AdminPanel'
@@ -61,6 +62,14 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="any">
               <CoachDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute allowedRole={['mentor', 'admin_tools']}>
+              <MentorHome />
             </ProtectedRoute>
           }
         />

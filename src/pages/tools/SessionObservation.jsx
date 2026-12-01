@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
+import { announceParticipantsChanged } from '../../lib/useMentorParticipants'
 import CompetencyReview from './CompetencyReview'
 import GuidedTour from '../../components/GuidedTour'
 import { usePageTour } from '../../lib/helpTour'
@@ -146,8 +148,19 @@ export default function SessionObservation() {
   const [link, setLink] = useState(null) // { cohortId, participantId, formNumber, participantName } for the observation being worked on
   const [relink, setRelink] = useState({ participantId: '', formNumber: 0 }) // choice in the "Participant and form" panel
   const [relinking, setRelinking] = useState(false)
-  const [viewPersonId, setViewPersonId] = useState('') // participant chosen in the "By participant" dropdown
+  const [viewPersonId, setViewPersonId] = useState(() => new URLSearchParams(window.location.search).get('person') || '') // participant chosen in the "By participant" dropdown (?person= from the Workbench sidebar)
+  const location = useLocation()
+  const personParam = new URLSearchParams(location.search).get('person')
   const startCardRef = useRef(null)
+  // Picking a participant in the Workbench sidebar while already on this page: show their forms under "By participant".
+  useEffect(() => {
+    if (!personParam) return
+    setViewPersonId(personParam)
+    setCohortFilter('')
+    if (stage === 'form') goBack() // saves unsaved changes first, then returns to the start screen
+    else if (mode === 'review' && crfStage !== 'form') setMode('sof')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [personParam])
   const [navActive, setNavActive] = useState('sec-info') // section highlighted in the side bar between transcript and form
   const navLockUntil = useRef(0) // after a side bar click, ignore scroll tracking until the smooth scroll ends
   const [cohortFilter, setCohortFilter] = useState('') // cohort chosen at the top of the page ('' = all cohorts)
@@ -467,6 +480,7 @@ export default function SessionObservation() {
       if (res.ok) setDrafts((await res.json()).data || [])
       const rv = await authFetch('/api/user-actions?action=crf-list', { method: 'POST' })
       if (rv.ok) setReviews((await rv.json()).data || [])
+      announceParticipantsChanged() // the Workbench sidebar's timelines follow saved forms
     } catch { /* the list is a convenience; ignore */ } finally { setListsLoaded((l) => ({ ...l, drafts: true })) }
   }
 
