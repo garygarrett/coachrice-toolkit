@@ -305,8 +305,10 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
               </span>
             </div>
           </header>
+          {/* The scrolling box has no padding of its own: sticky bars (SOF/CRF toolbars) stick to its top
+              edge, so padding there would leave a strip where the page shows above them. */}
           <main style={styles.content}>
-            {children}
+            <div style={styles.contentInner}>{children}</div>
           </main>
         </div>
       </div>
@@ -365,5 +367,6 @@ const styles = {
   userAvatar: { width: 36, height: 36, borderRadius: '50%', background: COLORS.navy, color: COLORS.white, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   userName: { fontSize: 13, fontWeight: 600, color: COLORS.navy, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220 },
   userRole: { fontSize: 11, color: COLORS.muted },
-  content: { flex: 1, overflowY: 'auto', padding: '28px 32px', background: COLORS.canvas },
+  content: { flex: 1, overflowY: 'auto', padding: 0, background: COLORS.canvas },
+  contentInner: { padding: '28px 32px' },
 }
