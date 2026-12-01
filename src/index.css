@@ -70,3 +70,4 @@ html.dark img.theme-invert { filter: brightness(0) invert(1); }
     --cr-text-blue: #1d4ed8; --cr-text-purple: #6d28d9; --cr-tint-purple: #F3EEFF;
   }
 }
+.cr-theme-toggle:focus-visible { outline: 3px solid #69cce6; outline-offset: 2px; }

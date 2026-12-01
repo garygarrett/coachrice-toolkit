@@ -1,5 +1,6 @@
 import logoImage from '../CoachRICE_White.png'
 import { useLoginContent } from '../lib/loginContent'
+import ThemeToggle from './ThemeToggle'
 
 // The frame around every sign-in page (Workbench redesign, Dec 2026): a Doerr navy brand panel with the
 // CoachRICE logo on the left, the form on the right. On narrow screens the brand panel sits on top.
@@ -32,6 +33,7 @@ export default function AuthShell({ children, eyebrow, title, subtitle, wide = f
           </div>
         </aside>
         <main style={s.panel}>
+          <div style={s.toggle}><ThemeToggle size={40} /></div>
           <div style={{ width: '100%', maxWidth: wide ? 560 : 420 }}>{children}</div>
         </main>
       </div>
@@ -60,8 +62,9 @@ const s = {
   sub: { margin: '12px 0 0', fontSize: 15, lineHeight: 1.6, fontWeight: 500, color: '#E3EAF7', maxWidth: 380 },
   accent: { position: 'relative', display: 'flex', gap: 6 },
   accentBar: { width: 36, height: 5, borderRadius: 3 },
+  toggle: { position: 'absolute', top: 16, right: 16 },
   panel: {
-    flex: '1.25 1 420px', boxSizing: 'border-box', padding: '44px 40px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    position: 'relative', flex: '1.25 1 420px', boxSizing: 'border-box', padding: '64px 40px 44px', display: 'flex', alignItems: 'center', justifyContent: 'center',
     background: 'var(--cr-surface)',
   },
 }

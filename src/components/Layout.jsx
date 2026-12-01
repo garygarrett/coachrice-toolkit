@@ -7,7 +7,7 @@ import { useGuideAvailable } from '../lib/guideAvailability'
 import HelpMenu from './HelpMenu'
 import logo from '../CoachRICE_Navy.png'
 import { canLeave, registerUnsavedHost } from '../lib/leaveGuard'
-import { getTheme, setTheme } from '../lib/theme'
+import ThemeToggle from './ThemeToggle'
 import { registerConfirmHost } from '../lib/appConfirm'
 import { useMentorParticipants, STEP_LABELS, STATUS_TEXT, initials, avatarColor } from '../lib/useMentorParticipants'
 
@@ -225,12 +225,6 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
   const shownPeople = cohortFilter ? people.filter((p) => p.cohortId === cohortFilter) : people
   const currentPerson = location.pathname === '/tools/session-observation' ? new URLSearchParams(location.search).get('person') : null
 
-  const [theme, setThemeState] = useState(getTheme)
-  useEffect(() => {
-    const sync = () => setThemeState(getTheme())
-    window.addEventListener('coachrice:theme', sync)
-    return () => window.removeEventListener('coachrice:theme', sync)
-  }, [])
   // Every move to another page (and Sign out) first checks for an open form with unsaved changes.
   const go = async (path) => { if (await canLeave()) navigate(path) }
   const leaveAndSignOut = async () => { if (await canLeave()) signOut() }
@@ -372,18 +366,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
           <header style={styles.topbar}>
             <h1 style={styles.pageTitle}>{pageTitle}</h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button
-                type="button"
-                className="wb-nav"
-                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-                style={styles.iconBtn}
-              >
-                {theme === 'dark'
-                  ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: COLORS.navy }} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-                  : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: COLORS.navy }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>}
-              </button>
+              <ThemeToggle />
               <button type="button" className="wb-nav" onClick={() => go('/settings')} title="Settings" aria-label={`Settings for ${displayName}`} style={{ ...styles.userChip, ...(active === 'settings' ? { borderColor: COLORS.navy } : {}), cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
                 <span style={styles.userAvatar} aria-hidden="true">{initials(displayName)}</span>
                 <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
