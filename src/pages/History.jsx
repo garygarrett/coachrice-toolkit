@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import Layout from '../components/Layout'
 import LoadingBar from '../components/LoadingBar'
+import { appConfirm } from '../lib/appConfirm'
 
 const COLORS = {
   navy: '#00205B',
@@ -101,7 +102,7 @@ export default function History() {
   }
 
   async function deleteExam(attemptId) {
-    if (!window.confirm('Delete this exam attempt?')) return
+    if (!(await appConfirm('Delete this exam attempt?'))) return
     try {
       const res = await authFetch('/api/exam-history', {
         method: 'DELETE',
@@ -120,7 +121,7 @@ export default function History() {
   }
 
   async function deleteTranscript(analysisId) {
-    if (!window.confirm('Delete this transcript analysis?')) return
+    if (!(await appConfirm('Delete this transcript analysis?'))) return
     try {
       const res = await authFetch('/api/transcript-history', {
         method: 'DELETE',
@@ -138,7 +139,7 @@ export default function History() {
   }
 
   async function deleteChat(sessionId) {
-    if (!window.confirm('Delete this chat session?')) return
+    if (!(await appConfirm('Delete this chat session?'))) return
     try {
       const res = await authFetch('/api/chat-history', {
         method: 'DELETE',

@@ -7,6 +7,7 @@ import { invalidateGuide } from '../lib/guideAvailability'
 import { GuideBody, guideDocumentHtml, CONTACT_LINE } from '../lib/guideMarkdown'
 import { STARTER_SECTIONS } from '../lib/guideDefaults'
 import GuideEditor from '../components/GuideEditor'
+import { appConfirm } from '../lib/appConfirm'
 
 const font = 'Montserrat, sans-serif'
 const C = { navy: '#00205B', teal: '#69cce6', gray: '#7C7E7F', orange: '#ff8200', lime: '#c9d647', border: '#e2e6ec', muted: '#6b7a99' }
@@ -59,7 +60,7 @@ export default function FAQGuide() {
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
   async function remove(s) {
-    if (!window.confirm(`Delete the section "${s.title}"? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete the section "${s.title}"? This cannot be undone.`))) return
     try { await call('guide-delete', { id: s.id }); if (draft?.id === s.id) setDraft(null); await changed('Section deleted.') } catch (e) { setError(e.message) }
   }
   async function move(i, dir) {

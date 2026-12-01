@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useVisibility } from '../context/VisibilityContext'
@@ -6,6 +6,9 @@ import { isToolOnlyRole } from '../lib/roles'
 import { useGuideAvailable } from '../lib/guideAvailability'
 import HelpMenu from './HelpMenu'
 import logo from '../CoachRICE_Navy.png'
+import { canLeave, registerUnsavedHost } from '../lib/leaveGuard'
+import { getTheme, setTheme } from '../lib/theme'
+import { registerConfirmHost } from '../lib/appConfirm'
 import { useMentorParticipants, STEP_LABELS, STATUS_TEXT, initials, avatarColor } from '../lib/useMentorParticipants'
 
 const COLORS = {
@@ -143,6 +146,64 @@ function NavLink({ item, active, onGo }) {
   )
 }
 
+// The "There are unsaved changes" question (see src/lib/leaveGuard.js).
+function UnsavedDialog() {
+  const [ask, setAsk] = useState(null) // the resolve function while the dialog is open
+  useEffect(() => registerUnsavedHost(() => new Promise((resolve) => setAsk(() => resolve))), [])
+  useEffect(() => {
+    if (!ask) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') { ask('stay'); setAsk(null) } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [ask])
+  if (!ask) return null
+  const pick = (choice) => { ask(choice); setAsk(null) }
+  return (
+    <div style={styles.dialogBackdrop}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="unsaved-title" aria-describedby="unsaved-text" style={styles.dialog}>
+        <h2 id="unsaved-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: COLORS.navy }}>There are unsaved changes</h2>
+        <p id="unsaved-text" style={{ margin: '10px 0 20px', fontSize: 14, lineHeight: 1.6, color: COLORS.muted }}>
+          Do you want to save this form before you leave?
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-end' }}>
+          <button type="button" autoFocus onClick={() => pick('stay')} style={styles.dialogBtn}>Stay on this form</button>
+          <button type="button" onClick={() => pick('discard')} style={{ ...styles.dialogBtn, color: '#B84A00' }}>Leave without saving</button>
+          <button type="button" onClick={() => pick('save')} style={{ ...styles.dialogBtn, background: COLORS.navy, color: COLORS.white, borderColor: COLORS.navy }}>Save and leave</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// In-app "Are you sure?" box for appConfirm() (src/lib/appConfirm.js), used instead of the browser's confirm.
+function ConfirmDialog() {
+  const [req, setReq] = useState(null) // { title, message, confirmLabel, danger, resolve }
+  useEffect(() => registerConfirmHost((o) => new Promise((resolve) => setReq({ ...o, resolve }))), [])
+  useEffect(() => {
+    if (!req) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') { req.resolve(false); setReq(null) } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [req])
+  if (!req) return null
+  const done = (v) => { req.resolve(v); setReq(null) }
+  return (
+    <div style={styles.dialogBackdrop} onClick={(e) => { if (e.target === e.currentTarget) done(false) }}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text" style={styles.dialog}>
+        <h2 id="confirm-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: COLORS.navy }}>{req.title}</h2>
+        <p id="confirm-text" style={{ margin: '10px 0 20px', fontSize: 14, lineHeight: 1.6, color: COLORS.muted, whiteSpace: 'pre-line' }}>{req.message}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-end' }}>
+          <button type="button" autoFocus onClick={() => done(false)} style={styles.dialogBtn}>Cancel</button>
+          <button type="button" onClick={() => done(true)}
+            style={{ ...styles.dialogBtn, background: req.danger ? '#B84A00' : COLORS.navy, borderColor: req.danger ? '#B84A00' : COLORS.navy, color: COLORS.white }}>
+            {req.confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Layout({ children, active = 'dashboard', pageTitle = 'Dashboard' }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -159,7 +220,15 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
   const shownPeople = cohortFilter ? people.filter((p) => p.cohortId === cohortFilter) : people
   const currentPerson = location.pathname === '/tools/session-observation' ? new URLSearchParams(location.search).get('person') : null
 
-  const go = (path) => navigate(path)
+  const [theme, setThemeState] = useState(getTheme)
+  useEffect(() => {
+    const sync = () => setThemeState(getTheme())
+    window.addEventListener('coachrice:theme', sync)
+    return () => window.removeEventListener('coachrice:theme', sync)
+  }, [])
+  // Every move to another page (and Sign out) first checks for an open form with unsaved changes.
+  const go = async (path) => { if (await canLeave()) navigate(path) }
+  const leaveAndSignOut = async () => { if (await canLeave()) signOut() }
   const pickCohort = (id) => { setCohortFilter(id); try { sessionStorage.setItem(COHORT_KEY, id) } catch { /* ignore */ } }
 
   const participantNav = [
@@ -213,7 +282,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
       <div style={styles.shell}>
         <nav style={styles.sidebar} aria-label="Main">
           <div style={styles.brand}>
-            <img src={logo} alt="CoachRICE" style={styles.brandLogo} />
+            <img src={logo} alt="CoachRICE" className="theme-invert" style={styles.brandLogo} />
             <span style={styles.brandText}>Toolkit</span>
           </div>
 
@@ -288,7 +357,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
             )}
           </div>
 
-          <button type="button" className="wb-signout" onClick={signOut} style={styles.signOut}>
+          <button type="button" className="wb-signout" onClick={leaveAndSignOut} style={styles.signOut}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B84A00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" /></svg>
             Sign out
           </button>
@@ -297,12 +366,26 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
         <div style={styles.main}>
           <header style={styles.topbar}>
             <h1 style={styles.pageTitle}>{pageTitle}</h1>
-            <div style={styles.userChip}>
-              <span style={styles.userAvatar} aria-hidden="true">{initials(displayName)}</span>
-              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                <span style={styles.userName}>{displayName}</span>
-                {roleLabel && <span style={styles.userRole}>{roleLabel}</span>}
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button
+                type="button"
+                className="wb-nav"
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                style={styles.iconBtn}
+              >
+                {theme === 'dark'
+                  ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLORS.navy} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                  : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLORS.navy} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>}
+              </button>
+              <button type="button" className="wb-nav" onClick={() => go('/settings')} title="Settings" aria-label={`Settings for ${displayName}`} style={{ ...styles.userChip, ...(active === 'settings' ? { borderColor: COLORS.navy } : {}), cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+                <span style={styles.userAvatar} aria-hidden="true">{initials(displayName)}</span>
+                <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  <span style={styles.userName}>{displayName}</span>
+                  <span style={styles.userRole}>{roleLabel ? `${roleLabel} · Settings` : 'Settings'}</span>
+                </span>
+              </button>
             </div>
           </header>
           {/* The scrolling box has no padding of its own: sticky bars (SOF/CRF toolbars) stick to its top
@@ -313,6 +396,8 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
         </div>
       </div>
       <HelpMenu hasGuide={hasGuide} />
+      <UnsavedDialog />
+      <ConfirmDialog />
     </div>
   )
 }
@@ -367,6 +452,10 @@ const styles = {
   userAvatar: { width: 36, height: 36, borderRadius: '50%', background: COLORS.navy, color: COLORS.white, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   userName: { fontSize: 13, fontWeight: 600, color: COLORS.navy, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220 },
   userRole: { fontSize: 11, color: COLORS.muted },
+  iconBtn: { width: 44, height: 44, borderRadius: '50%', border: '1px solid #D5DCE8', background: COLORS.white, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 },
+  dialogBackdrop: { position: 'fixed', inset: 0, background: 'rgba(0,32,91,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 },
+  dialog: { width: '100%', maxWidth: 460, background: COLORS.white, borderRadius: 18, padding: 24, boxShadow: '0 20px 60px rgba(0,32,91,0.25)', fontFamily: 'Montserrat, sans-serif' },
+  dialogBtn: { padding: '10px 16px', borderRadius: 10, border: '1px solid #D5DCE8', background: COLORS.white, color: COLORS.navy, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer' },
   content: { flex: 1, overflowY: 'auto', padding: 0, background: COLORS.canvas },
   contentInner: { padding: '28px 32px' },
 }

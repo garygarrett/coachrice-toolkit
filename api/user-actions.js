@@ -33,6 +33,51 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'action is required' })
   }
 
+  // ACCOUNT UPDATE - Settings page: any signed-in account changes its OWN name, email, or password.
+  // A new email or password needs the current password, checked by signing in with it on a separate client.
+  // The email changes at once (no confirmation email, the same choice as code sign-up) in auth and in users.
+  if (action === 'account-update') {
+    const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor', 'coach'] })
+    if (!auth) return
+    const { fullName, newEmail, newPassword, currentPassword } = req.body || {}
+    const name = typeof fullName === 'string' ? fullName.trim() : undefined
+    const email = typeof newEmail === 'string' ? newEmail.trim().toLowerCase() : undefined
+    if (name !== undefined && (!name || name.length > 120)) return res.status(400).json({ error: 'Enter a name (up to 120 characters).' })
+    if (email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' })
+    if (newPassword !== undefined && (typeof newPassword !== 'string' || newPassword.length < 8)) {
+      return res.status(400).json({ error: 'Your new password must be at least 8 characters.' })
+    }
+    if (name === undefined && email === undefined && newPassword === undefined) return res.status(400).json({ error: 'Nothing to change.' })
+
+    if (email !== undefined || newPassword !== undefined) {
+      if (typeof currentPassword !== 'string' || !currentPassword) return res.status(400).json({ error: 'Enter your current password.' })
+      const checker = createClient(supabaseUrl, process.env.VITE_SUPABASE_ANON_KEY || serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
+      const { error: pwError } = await checker.auth.signInWithPassword({ email: auth.user.email, password: currentPassword })
+      if (pwError) return res.status(403).json({ error: 'Your current password is not correct.' })
+      await checker.auth.signOut().catch(() => {})
+    }
+
+    const authChanges = {}
+    if (email !== undefined && email !== (auth.user.email || '').toLowerCase()) { authChanges.email = email; authChanges.email_confirm = true }
+    if (newPassword !== undefined) authChanges.password = newPassword
+    if (name !== undefined) authChanges.user_metadata = { ...(auth.user.user_metadata || {}), full_name: name }
+    if (Object.keys(authChanges).length) {
+      const { error } = await supabase.auth.admin.updateUserById(auth.user.id, authChanges)
+      if (error) {
+        const taken = /already|registered|exists/i.test(error.message)
+        return res.status(400).json({ error: taken ? 'That email address is already used by another account.' : error.message })
+      }
+    }
+    const row = {}
+    if (name !== undefined) row.full_name = name
+    if (authChanges.email) row.email = email
+    if (Object.keys(row).length) {
+      const { error } = await supabase.from('users').update(row).eq('id', auth.user.id)
+      if (error) return res.status(500).json({ error: error.message })
+    }
+    return res.status(200).json({ ok: true, full_name: name, email: authChanges.email ? email : undefined })
+  }
+
   // CODE PROMPTS - Hands signed-in tool accounts and student-code users the saved prompts from the
   // admin panel, whatever the database rules say. Only these prompt keys are returned, never API keys.
   if (action === 'code-prompts') {

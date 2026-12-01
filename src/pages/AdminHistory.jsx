@@ -9,6 +9,7 @@ import DataPurgePanel from '../components/DataPurgePanel'
 import SavedObservations from '../components/SavedObservations'
 import EvidenceReports from '../components/EvidenceReports'
 import FeedbackReports from '../components/FeedbackReports'
+import { appConfirm } from '../lib/appConfirm'
 
 const COLORS = {
   navy: '#00205B',
@@ -70,7 +71,7 @@ export default function AdminHistory() {
   }
 
   async function deleteGuestAnalysis(id) {
-    if (!window.confirm('Delete this guest analysis? This cannot be undone.')) return
+    if (!(await appConfirm('Delete this guest analysis? This cannot be undone.'))) return
     try {
       await authFetch('/api/access-codes', {
         method: 'DELETE',
@@ -182,7 +183,7 @@ export default function AdminHistory() {
   }
 
   async function deleteExam(examId) {
-    if (!window.confirm('Are you sure you want to delete this exam attempt?')) return
+    if (!(await appConfirm('Are you sure you want to delete this exam attempt?'))) return
     try {
       const res = await authFetch(`/api/exam-history?userId=${user.id}&attemptId=${examId}`, { method: 'DELETE' })
       if (res.ok) {
@@ -197,7 +198,7 @@ export default function AdminHistory() {
   }
 
   async function deleteTranscript(analysisId) {
-    if (!window.confirm('Are you sure you want to delete this transcript analysis?')) return
+    if (!(await appConfirm('Are you sure you want to delete this transcript analysis?'))) return
     try {
       const res = await authFetch(`/api/transcript-history?userId=${user.id}&analysisId=${analysisId}`, { method: 'DELETE' })
       if (res.ok) {
@@ -212,7 +213,7 @@ export default function AdminHistory() {
   }
 
   async function deleteChat(sessionId) {
-    if (!window.confirm('Are you sure you want to delete this chat session?')) return
+    if (!(await appConfirm('Are you sure you want to delete this chat session?'))) return
     try {
       const res = await authFetch(`/api/chat-history?userId=${user.id}&sessionId=${sessionId}`, { method: 'DELETE' })
       if (res.ok) {

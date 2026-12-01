@@ -5,6 +5,7 @@ import ObservationViewer from './ObservationViewer'
 import ReviewViewer from './ReviewViewer'
 import { emptyReview, missingReviewItems } from '../lib/crf/crfSpec'
 import LoadingBar from './LoadingBar'
+import { appConfirm } from '../lib/appConfirm'
 
 // Admin > Users / Access Codes > Cohorts.
 // An admin builds a cohort, types in the participant names (names only, no accounts), and assigns mentor
@@ -120,12 +121,12 @@ export default function CohortsTab() {
     await load()
   }, 'Cohort renamed.')
 
-  const deleteCohort = () => {
+  const deleteCohort = async () => {
     const count = people.length
     const saved = (data?.observations || []).filter((o) => people.some((p) => p.id === o.participant_id)).length
     const msg = `Delete the cohort "${cohort.name}"?\n\nThis removes its ${count} participant name${count === 1 ? '' : 's'} and mentor assignments.` +
       (saved ? `\n${saved} saved observation${saved === 1 ? '' : 's'} will be kept, but will no longer be linked to a participant.` : '')
-    if (!window.confirm(msg)) return
+    if (!(await appConfirm(msg))) return
     run('delete', async () => { await call('cohort-delete', { id: cohort.id }); await load(false) }, 'Cohort deleted.')
   }
 
@@ -145,10 +146,10 @@ export default function CohortsTab() {
     await load()
   }, 'Name updated.')
 
-  const removePerson = (p) => {
+  const removePerson = async (p) => {
     const saved = [1, 2, 3].filter((n) => forms[`${p.id}:${n}`]).length
     const msg = `Remove ${p.full_name} from this cohort?` + (saved ? `\n\n${saved} saved observation${saved === 1 ? '' : 's'} will be kept, but will no longer be linked to a participant.` : '')
-    if (!window.confirm(msg)) return
+    if (!(await appConfirm(msg))) return
     run('remove', async () => { await call('participant-delete', { id: p.id }); await load() }, 'Participant removed.')
   }
 

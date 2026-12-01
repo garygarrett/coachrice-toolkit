@@ -8,6 +8,7 @@ import CohortsTab from '../components/CohortsTab'
 import { getDefaultClientPrompt } from '../lib/prompts'
 import { LOGIN_GROUPS, LOGIN_FIELDS } from '../lib/loginContent'
 import { TRANSCRIPT_START_DEFAULTS } from '../lib/transcriptStartDefaults'
+import { appConfirm } from '../lib/appConfirm'
 
 const COLORS = {
   navy: '#00205B',
@@ -537,7 +538,7 @@ export default function AdminPanel({ section = 'users' }) {
   }
 
   async function handleDeleteQuestion(q) {
-    if (!window.confirm(`Delete this question? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete this question? This cannot be undone.`))) return
     const { error } = await supabase.from('questions').delete().eq('id', q.id)
     if (error) alert(error.message)
     else {
@@ -658,7 +659,7 @@ export default function AdminPanel({ section = 'users' }) {
   }
 
   async function handleDeleteUser(user) {
-    if (!window.confirm(`Remove ${user.full_name}? This cannot be undone.`)) return
+    if (!(await appConfirm(`Remove ${user.full_name}? This cannot be undone.`))) return
     const res = await authFetch('/api/delete-user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -747,7 +748,7 @@ export default function AdminPanel({ section = 'users' }) {
   }
 
   async function deleteAccessCode(id, code) {
-    if (!window.confirm(`Delete code "${code}"? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete code "${code}"? This cannot be undone.`))) return
     setAccessCodeError(null)
     setAccessCodeSuccess(null)
     try {

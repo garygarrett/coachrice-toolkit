@@ -18,3 +18,11 @@ body {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* Dark mode (src/lib/theme.js): invert the whole app, then flip pictures back.
+   Images marked .theme-invert (the navy logo) are left inverted so they show on the dark sidebar. */
+html.dark { background: #121212; color-scheme: dark; }
+html.dark #root { filter: invert(0.92) hue-rotate(180deg); }
+html.dark #root img:not(.theme-invert),
+html.dark #root video,
+html.dark #root .no-invert { filter: invert(1) hue-rotate(180deg); }

@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { authFetch } from '../../lib/authFetch'
 import logoWhite from '../../CoachRICE_White.png'
 import { buildTranscriptPdf } from '../../lib/audioTranscriptPdf'
+import { appConfirm } from '../../lib/appConfirm'
 
 const C = {
   navy: '#00205B',
@@ -470,7 +471,7 @@ export default function AudioToTranscript() {
   }
 
   async function deleteSaved(id) {
-    if (!window.confirm('Delete this saved transcript?')) return
+    if (!(await appConfirm('Delete this saved transcript?'))) return
     const res = await authFetch('/api/user-actions?action=audio-delete', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
     })
@@ -478,8 +479,8 @@ export default function AudioToTranscript() {
     else setError('Could not delete that transcript.')
   }
 
-  function startOver() {
-    if (stage === 'edit' && !saved && !window.confirm('You have unsaved edits. Start over anyway?')) return
+  async function startOver() {
+    if (stage === 'edit' && !saved && !(await appConfirm('You have unsaved edits. Start over anyway?'))) return
     setStage('input'); setFile(null); setConsent(false); setTurns([]); setTitle(''); setError('')
     if (fileRef.current) fileRef.current.value = ''
   }

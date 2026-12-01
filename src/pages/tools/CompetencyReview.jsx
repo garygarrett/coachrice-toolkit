@@ -6,6 +6,8 @@ import { useAuth } from '../../context/AuthContext'
 import { authFetch } from '../../lib/authFetch'
 import { emptyReview, prefillFromObservations, missingReviewItems } from '../../lib/crf/crfSpec'
 import { downloadCompetencyReview } from '../../lib/crf/fillCrfDocx'
+import { appConfirm } from '../../lib/appConfirm'
+import { setLeaveGuard, askUnsaved } from '../../lib/leaveGuard'
 
 const C = { navy: '#00205B', gray: '#7C7E7F', white: '#FFFFFF', orange: '#ff8200', border: '#e2e6ec', soft: '#f0f2f5' }
 const font = "'Montserrat', sans-serif"
@@ -171,10 +173,19 @@ export default function CompetencyReview({ request = null, onStageChange = null,
     return () => clearTimeout(t)
   }, [stage, dirty, review, save])
 
+  // Leaving the page with unsaved changes asks first (src/lib/leaveGuard.js).
+  const guardState = useRef({})
+  guardState.current = { dirty: stage === 'form' && dirty, save: () => save(true) }
+  useEffect(() => setLeaveGuard({ isDirty: () => guardState.current.dirty, save: () => guardState.current.save() }), [])
+
   async function goBack() {
     if (dirty) {
-      const ok = await save(true)
-      if (!ok && !window.confirm('Your latest changes could not be saved. Leave anyway?')) return
+      const choice = await askUnsaved()
+      if (choice === 'stay') return
+      if (choice === 'save') {
+        const ok = await save(true)
+        if (!ok && !(await appConfirm({ title: 'Could not save', message: 'Your latest changes could not be saved. Leave anyway?', confirmLabel: 'Leave anyway', danger: true }))) return
+      }
     }
     setStage('start'); setRecordId(null); setLink(null); setNotice(''); setDirty(false); setSofs([]); setPanel(null)
     loadAll(); onChanged?.()
@@ -182,7 +193,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
 
   async function refreshFromSofs() {
     if (!link) return
-    if (!window.confirm('Re-apply the Session Observation Form ratings? This replaces your Proficiency answers with what the forms show.')) return
+    if (!(await appConfirm('Re-apply the Session Observation Form ratings? This replaces your Proficiency answers with what the forms show.'))) return
     setBusy('refresh'); setError('')
     try {
       const sofs = await sofsFor(link.participantId)
@@ -199,7 +210,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
   }
 
   async function remove(id, title) {
-    if (!window.confirm(`Delete "${title}" for good? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete "${title}" for good? This cannot be undone.`))) return
     try { await call('crf-delete', { id }); await loadAll(); onChanged?.() } catch (e) { setError(e.message) }
   }
 

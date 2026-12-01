@@ -18,6 +18,8 @@ import {
   emptyForm, missingItems,
 } from '../../lib/sof/formSpec'
 import { emptyReview, missingReviewItems } from '../../lib/crf/crfSpec'
+import { appConfirm } from '../../lib/appConfirm'
+import { setLeaveGuard, askUnsaved } from '../../lib/leaveGuard'
 
 const C = {
   navy: '#00205B', gray: '#7C7E7F', white: '#FFFFFF', sky: '#69cce6', blue: '#78b3e0',
@@ -163,7 +165,7 @@ export default function SessionObservation() {
     setCohortFilter('')
     setFocusStart(false)
     setManual(false)
-    if (stage === 'form') goBack() // saves unsaved changes first, then returns to the start screen
+    if (stage === 'form') closeForm() // the sidebar already asked about unsaved changes
     else if (mode === 'review' && crfStage !== 'form') setMode('sof')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [personParam])
@@ -226,7 +228,7 @@ export default function SessionObservation() {
   const savedInProgress = [...inProgressDrafts.map((d) => ({ ...d, kind: 'sof' })), ...shownReviews.filter((r) => !isCompleteReview(r))].sort(byNewest)
   const savedCompleted = [...completedDrafts.map((d) => ({ ...d, kind: 'sof' })), ...shownReviews.filter(isCompleteReview)].sort(byNewest)
   async function deleteReview(id, title) {
-    if (!window.confirm(`Delete "${title}" for good? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete "${title}" for good? This cannot be undone.`))) return
     try {
       const res = await authFetch('/api/user-actions?action=crf-delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })
       if (!res.ok) throw new Error('Could not delete it')
@@ -310,6 +312,10 @@ export default function SessionObservation() {
 
   const snapshot = useMemo(() => JSON.stringify({ form, roles, active, name: autoName }), [form, roles, active, autoName])
   const dirty = stage === 'form' && snapshot !== lastSaved.current
+  // Leaving the page (sidebar, Sign out, closing the tab) with unsaved changes asks first (src/lib/leaveGuard.js).
+  const guardState = useRef({})
+  guardState.current = { dirty, save: () => saveDraft(true) }
+  useEffect(() => setLeaveGuard({ isDirty: () => guardState.current.dirty, save: () => guardState.current.save() }), [])
   useEffect(() => {
     if (!dirty) return undefined
     const warn = (e) => { e.preventDefault(); e.returnValue = '' }
@@ -660,7 +666,7 @@ export default function SessionObservation() {
   }
 
   async function deleteDraft(id, title) {
-    if (!window.confirm(`Delete the saved observation "${title}"? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete the saved observation "${title}"? This cannot be undone.`))) return
     try {
       const res = await authFetch('/api/user-actions?action=obs-delete', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
@@ -694,18 +700,26 @@ export default function SessionObservation() {
     }
   }
 
-  // "Back to my observations": save what is unsaved, then return to the start screen (the saved list refreshes).
+  // "Back to my observations": if something is unsaved, ask first (Save and leave / Leave without saving / Stay),
+  // then return to the start screen (the saved list refreshes).
   async function goBack() {
     if (dirty) {
-      const saved = await saveDraft(true)
-      if (!saved && !window.confirm('Your latest changes could not be saved. Leave this observation anyway?')) return
+      const choice = await askUnsaved()
+      if (choice === 'stay') return
+      if (choice === 'save') {
+        const saved = await saveDraft(true)
+        if (!saved && !(await appConfirm({ title: 'Could not save', message: 'Your latest changes could not be saved. Leave this observation anyway?', confirmLabel: 'Leave anyway', danger: true }))) return
+      }
     }
+    closeForm()
+  }
+  function closeForm() {
     resetAll()
     loadDrafts()
   }
 
-  function startOver() {
-    if (!window.confirm(draftId ? 'Close this observation and start a new one? Your saved progress stays in your list.' : 'Start over? Everything on this form will be cleared.')) return
+  async function startOver() {
+    if (!(await appConfirm(draftId ? 'Close this observation and start a new one? Your saved progress stays in your list.' : 'Start over? Everything on this form will be cleared.'))) return
     resetAll()
   }
 
@@ -845,7 +859,7 @@ export default function SessionObservation() {
                 </div>
     )
     return (
-      <Layout active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : 'Session Observation Form Mentor Coaching'}>
+      <Layout active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : focusPerson ? focusPerson.name : 'All SOF/CRF forms'}>
         {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
         <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
           {!crfForm && (focusPerson || focusLoading) && (
