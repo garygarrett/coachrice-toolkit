@@ -502,6 +502,115 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, id: row.id, updatedAt: row.updated_at })
   }
 
+  // EVIDENCE REPORT - A mentor coach flags AI evidence that looks wrong, so the team can improve the model.
+  // Stores the behavior, reason, optional note, and the evidence text shown. Never the transcript.
+  if (action === 'evidence-report') {
+    const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor'] })
+    if (!auth) return
+    const { draftId, behaviorId, reason, note, aiQuote, evidenceText } = req.body || {}
+    const REASONS = ['not_evidence', 'wrong_behavior', 'wrong_speaker', 'quote_inaccurate', 'other']
+    if (!behaviorId || typeof behaviorId !== 'string' || behaviorId.length > 10) return res.status(400).json({ error: 'behaviorId is required' })
+    if (!REASONS.includes(reason)) return res.status(400).json({ error: 'Choose a reason' })
+    const clip = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null)
+    // Only keep the draft link if the draft belongs to this caller.
+    let linkedDraft = null
+    if (draftId) {
+      const { data: draft } = await supabase
+        .from('observation_drafts').select('id')
+        .eq('id', draftId).eq(auth.owner.column, auth.owner.value).maybeSingle()
+      linkedDraft = draft?.id || null
+    }
+    const { error } = await supabase.from('evidence_reports').insert({
+      user_id: auth.owner.value,
+      draft_id: linkedDraft,
+      behavior_id: behaviorId,
+      reason,
+      note: clip(note, 1000),
+      ai_quote: clip(aiQuote, 600),
+      evidence_text: clip(evidenceText, 1000),
+    })
+    if (error) return res.status(500).json({ error: error.message })
+    return res.status(200).json({ success: true })
+  }
+
+  // FEEDBACK - the "?" help menu sends bug reports and feedback. Any signed-in account may send one.
+  // Stores the message, its kind, and the page it was sent from. Full admins read them (feedback-list).
+  if (action === 'feedback-submit') {
+    const auth = await requireCaller(req, res, supabase, { accountRoles: ['coach', 'mentor', 'admin_tools', 'admin'] })
+    if (!auth) return
+    const { kind, message, pagePath } = req.body || {}
+    if (!['bug', 'feedback'].includes(kind)) return res.status(400).json({ error: 'Choose bug or feedback' })
+    const text = typeof message === 'string' ? message.trim().slice(0, 3000) : ''
+    if (!text) return res.status(400).json({ error: 'Please write a message' })
+    const clip = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null)
+    const { error } = await supabase.from('feedback_reports').insert({
+      user_id: auth.owner.value,
+      kind,
+      message: text,
+      page_path: clip(pagePath, 200),
+      user_agent: clip(req.headers['user-agent'], 300),
+    })
+    if (error) return res.status(500).json({ error: error.message })
+    return res.status(200).json({ success: true })
+  }
+
+  if (action === 'feedback-list') {
+    const auth = await requireAdmin(req, res, supabase)
+    if (!auth) return
+    const { data: rows, error } = await supabase
+      .from('feedback_reports')
+      .select('id, user_id, kind, message, page_path, user_agent, created_at')
+      .order('created_at', { ascending: false })
+      .limit(500)
+    if (error) return res.status(500).json({ error: error.message })
+    const reports = rows || []
+    const userIds = [...new Set(reports.map((r) => r.user_id))]
+    const { data: people } = userIds.length ? await supabase.from('users').select('id, full_name, email, role').in('id', userIds) : { data: [] }
+    const personById = Object.fromEntries((people || []).map((p) => [p.id, p]))
+    return res.status(200).json({
+      data: reports.map((r) => ({
+        ...r,
+        name: personById[r.user_id]?.full_name || '',
+        email: personById[r.user_id]?.email || '',
+        role: personById[r.user_id]?.role || '',
+      })),
+    })
+  }
+
+  // EVIDENCE REPORT LIST - full admins read the reports mentor coaches sent: the evidence, the reason, who sent it,
+  // and the saved observation it came from (opened through obs-admin-get). Read only.
+  if (action === 'evidence-report-list') {
+    const auth = await requireAdmin(req, res, supabase)
+    if (!auth) return
+    const { data: rows, error } = await supabase
+      .from('evidence_reports')
+      .select('id, user_id, draft_id, behavior_id, reason, note, ai_quote, evidence_text, created_at')
+      .order('created_at', { ascending: false })
+      .limit(500)
+    if (error) return res.status(500).json({ error: error.message })
+    const reports = rows || []
+    const userIds = [...new Set(reports.map((r) => r.user_id))]
+    const draftIds = [...new Set(reports.map((r) => r.draft_id).filter(Boolean))]
+    const [{ data: people }, { data: drafts }] = await Promise.all([
+      userIds.length ? supabase.from('users').select('id, full_name, email').in('id', userIds) : { data: [] },
+      draftIds.length ? supabase.from('observation_drafts').select('id, title, deleted_at').in('id', draftIds) : { data: [] },
+    ])
+    const personById = Object.fromEntries((people || []).map((p) => [p.id, p]))
+    const draftById = Object.fromEntries((drafts || []).map((d) => [d.id, d]))
+    return res.status(200).json({
+      data: reports.map((r) => {
+        const draft = r.draft_id ? draftById[r.draft_id] : null
+        return {
+          ...r,
+          mentor_name: personById[r.user_id]?.full_name || '',
+          mentor_email: personById[r.user_id]?.email || '',
+          draft_title: draft && !draft.deleted_at ? draft.title : '',
+          draft_available: !!draft && !draft.deleted_at,
+        }
+      }),
+    })
+  }
+
   if (action === 'obs-list') {
     const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor'] })
     if (!auth) return

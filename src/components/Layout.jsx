@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useVisibility } from '../context/VisibilityContext'
 import { isToolOnlyRole } from '../lib/roles'
 import { useGuideAvailable } from '../lib/guideAvailability'
+import HelpMenu from './HelpMenu'
 import logo from '../CoachRICE_White.png'
 
 const COLORS = {
@@ -216,6 +217,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
           {children}
         </div>
       </div>
+      <HelpMenu hasGuide={hasGuide} />
     </div>
   )
 }
