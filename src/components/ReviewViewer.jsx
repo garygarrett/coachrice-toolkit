@@ -28,7 +28,7 @@ export default function ReviewViewer({ record, onBack }) {
         </button>
         <span style={{ fontSize: 12, color: C.gray }}>
           {record.title} · {record.owner?.full_name || record.owner?.email || 'Unknown mentor coach'} · last saved {fmt(record.updated_at)} ·{' '}
-          <strong style={{ color: missing.length ? 'var(--cr-text-orange)' : 'var(--cr-text-lime)' }}>{missing.length ? `In progress (${missing.length} items open)` : 'Complete'}</strong>
+          <strong style={{ color: missing.length ? 'var(--cr-text-orange)' : 'var(--cr-success)' }}>{missing.length ? `In progress (${missing.length} items open)` : 'Complete'}</strong>
         </span>
       </div>
       {err && <div role="alert" style={{ color: 'var(--cr-text-red)', fontSize: 13, marginBottom: 10 }}>{err}</div>}

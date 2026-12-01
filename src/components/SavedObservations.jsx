@@ -58,7 +58,7 @@ export default function SavedObservations({ userId }) {
               <div style={{ fontWeight: 700, color: C.navy, fontSize: 13.5 }}>{r.title || observationTitle(form)}</div>
               <div style={{ fontSize: 11.5, color: C.muted }}>Started {fmt(r.created_at)} · Last saved {fmt(r.updated_at)}</div>
             </div>
-            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: missing ? 'var(--cr-tint-orange)' : 'var(--cr-tint-lime)', color: missing ? 'var(--cr-text-orange)' : 'var(--cr-text-lime)' }}>
+            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: missing ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)', color: missing ? 'var(--cr-text-orange)' : 'var(--cr-success)' }}>
               {missing ? 'In progress' : 'Complete'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: C.navy }}>{opening === r.id ? 'Opening…' : 'View'}</span>

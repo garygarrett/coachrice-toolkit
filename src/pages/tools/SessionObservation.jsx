@@ -818,7 +818,7 @@ export default function SessionObservation() {
                     const elsewhere = !mine && (isCrf ? !!person.review : person.forms.some((f) => f.formNumber === n))
                     const done = mine ? (isCrf ? missingReviewItems({ ...emptyReview(), ...(mine.review || {}) }).length === 0 : isCompleteDraft(mine)) : false
                     const status = mine ? (done ? 'Complete' : 'In progress') : elsewhere ? 'Saved by another mentor coach' : 'Not started'
-                    const dot = mine ? (done ? C.navy : C.orange) : 'var(--cr-faint)'
+                    const dot = mine ? (done ? 'var(--cr-success)' : C.orange) : 'var(--cr-faint)'
                     const active = isCrf ? mode === 'review' : mode === 'sof' && focusStart && pick.formNumber === n
                     const go = () => {
                       if (isCrf) { setFocusStart(false); setMode('review'); setCrfRequest(mine ? { id: mine.id, n: Date.now() } : { participantId: person.id, n: Date.now() }); return }
@@ -904,7 +904,7 @@ export default function SessionObservation() {
               {error && <div style={{ color: 'var(--cr-error)', fontSize: 13, margin: '8px 0' }}>{error}</div>}
               {[
                 { key: 'progress', label: 'In progress', rows: savedInProgress, open: false, color: C.orange }, // every list starts closed
-                { key: 'complete', label: 'Completed', rows: savedCompleted, open: false, color: 'var(--cr-text-lime)' },
+                { key: 'complete', label: 'Completed', rows: savedCompleted, open: false, color: 'var(--cr-success)' },
               ].map((group) => (
                 <details key={group.key} open={group.open} style={{ borderTop: `1px solid ${C.border}`, padding: '4px 0' }}>
                   <summary style={{ cursor: 'pointer', padding: '10px 0', fontWeight: 800, color: C.navy, fontSize: 14, listStylePosition: 'inside' }}>
@@ -958,7 +958,7 @@ export default function SessionObservation() {
                           <div style={{ fontWeight: 700, color: C.navy }}>
                             SOF #{n} · {viewPerson.name}
                             {mine && (
-                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--cr-surface)', background: done ? 'var(--cr-text-lime)' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
+                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--cr-surface)', background: done ? 'var(--cr-success)' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
                                 {done ? 'Complete' : 'In progress'}
                               </span>
                             )}
@@ -985,7 +985,7 @@ export default function SessionObservation() {
                           <div style={{ fontWeight: 700, color: C.navy }}>
                             Competency Review Form · {viewPerson.name}
                             {mineReview && (
-                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--cr-surface)', background: doneReview ? 'var(--cr-text-lime)' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
+                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--cr-surface)', background: doneReview ? 'var(--cr-success)' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
                                 {doneReview ? 'Complete' : 'In progress'}
                               </span>
                             )}
@@ -1543,7 +1543,7 @@ export default function SessionObservation() {
                 <div style={small}>You can save now and finish the form later in Word. The saved file keeps what you entered.</div>
               </div>
             ) : (
-              <div style={{ fontSize: 13, marginBottom: 12, color: 'var(--cr-text-lime)', fontWeight: 700 }}>Everything on the form is complete.</div>
+              <div style={{ fontSize: 13, marginBottom: 12, color: 'var(--cr-success)', fontWeight: 700 }}>Everything on the form is complete.</div>
             )}
             <div style={{ display: 'flex', gap: 10 }}>
               <button style={btn(false, savingDraft)} disabled={savingDraft} onClick={() => saveDraft(false)}>{savingDraft ? 'Saving…' : 'Save progress'}</button>

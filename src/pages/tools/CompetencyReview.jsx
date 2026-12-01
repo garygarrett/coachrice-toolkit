@@ -280,7 +280,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
           {notice && <div role="status" style={{ background: 'var(--cr-tint-blue)', border: '1px solid var(--cr-sky)', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: C.navy, marginBottom: 12 }}>{notice}</div>}
           {error && <div role="alert" style={{ background: 'var(--cr-tint-red)', border: '1px solid var(--cr-border-red)', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: 'var(--cr-text-red)', marginBottom: 12 }}>{error}</div>}
           <ReviewFields review={review} setReview={setForm} sofs={sofs} onOpenSof={openSof} />
-          <div style={{ ...card, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-lime)' }}>
+          <div style={{ ...card, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)' }}>
             <h2 style={h2}>{missing.length ? `Still open (${missing.length})` : 'Everything is filled in'}</h2>
             {missing.length > 0 ? (
               <ul style={{ margin: '6px 0 0 18px', padding: 0, fontSize: 13 }}>{missing.map((m) => <li key={m}>{m}</li>)}</ul>

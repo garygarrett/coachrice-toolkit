@@ -107,7 +107,8 @@ function ToolIcon({ id, size = 16, color = 'currentColor' }) {
 // Workbench layout (Dec 2026 redesign preview): a white rounded shell on a soft blue-gray page.
 // Left: a white sidebar. Mentor coaches and tool admins see their participants there, each with a
 // four-step timeline (SOF #1, #2, #3, CRF). Right: a title bar with the signed-in person, then the page.
-const STEP_COLOR = { done: COLORS.navy, prog: COLORS.orange, other: 'var(--cr-faint)', none: 'var(--cr-faint)' }
+// Complete is green everywhere (Dec 2026).
+const STEP_COLOR = { done: 'var(--cr-success)', prog: COLORS.orange, other: 'var(--cr-faint)', none: 'var(--cr-faint)' }
 const COHORT_KEY = 'coachrice-sidebar-cohort'
 
 function StepDots({ steps }) {
@@ -115,7 +116,7 @@ function StepDots({ steps }) {
     <span style={{ display: 'flex', alignItems: 'center' }} aria-label={steps.map((s, i) => `${STEP_LABELS[i]}: ${STATUS_TEXT[s]}`).join(', ')}>
       {steps.map((s, i) => (
         <span key={i} style={{ display: 'flex', alignItems: 'center' }}>
-          {i > 0 && <span style={{ width: 12, height: 2, background: steps[i - 1] === 'done' ? COLORS.navy : 'var(--cr-border-strong)' }} />}
+          {i > 0 && <span style={{ width: 12, height: 2, background: steps[i - 1] === 'done' ? 'var(--cr-success)' : 'var(--cr-border-strong)' }} />}
           <span
             title={`${STEP_LABELS[i]}: ${STATUS_TEXT[s]}`}
             style={{
@@ -340,7 +341,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
                 })}
                 {loaded && shownPeople.length > 0 && (
                   <div style={styles.legend}>
-                    <span style={styles.legendItem}><span style={{ ...styles.legendDot, background: COLORS.navy }} />Complete</span>
+                    <span style={styles.legendItem}><span style={{ ...styles.legendDot, background: 'var(--cr-success)' }} />Complete</span>
                     <span style={styles.legendItem}><span style={{ ...styles.legendDot, background: COLORS.orange }} />In progress</span>
                     <span style={styles.legendItem}><span style={{ ...styles.legendDot, border: '2px solid var(--cr-faint)', background: COLORS.white }} />Not started</span>
                   </div>

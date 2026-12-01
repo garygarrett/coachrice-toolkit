@@ -63,7 +63,7 @@ export default function ObservationViewer({ record, onBack, embedded = false, fo
         <div style={{ fontSize: 12, color: C.muted, margin: '4px 0 10px' }}>
           {embedded ? '' : `Mentor coach: ${record.owner?.full_name || record.owner?.email || 'Unknown'} · `}Started {fmt(record.created_at)} · Last saved {fmt(record.updated_at)}
         </div>
-        <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-lime)', color: missing.length ? 'var(--cr-text-orange)' : 'var(--cr-text-lime)' }}>
+        <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)', color: missing.length ? 'var(--cr-text-orange)' : 'var(--cr-success)' }}>
           {missing.length ? `In progress · ${missing.length} item${missing.length === 1 ? '' : 's'} still blank` : 'Complete'}
         </span>
         <div style={{ fontSize: 11, color: C.muted, marginTop: 10 }}>Read only. This view cannot change the saved record.</div>

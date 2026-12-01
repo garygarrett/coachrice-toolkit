@@ -10,7 +10,7 @@ import { useMentorParticipants, STEP_LABELS, STATUS_TEXT, initials, avatarColor 
 
 const C = { navy: 'var(--cr-ink)', teal: 'var(--cr-sky)', blue: 'var(--cr-blue)', orange: 'var(--cr-orange)', border: 'var(--cr-border)', muted: 'var(--cr-muted)', white: 'var(--cr-surface)' }
 const CHIP = {
-  done: { bg: 'var(--cr-selected)', bar: C.navy },
+  done: { bg: 'var(--cr-tint-success)', bar: 'var(--cr-success)' },
   prog: { bg: 'var(--cr-tint-orange)', bar: C.orange },
   other: { bg: 'var(--cr-soft)', bar: 'var(--cr-faint)' },
   none: { bg: 'var(--cr-soft)', bar: 'var(--cr-faint)' },

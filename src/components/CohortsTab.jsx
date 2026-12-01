@@ -366,7 +366,7 @@ export default function CohortsTab() {
                             <button onClick={() => openObservation(o.id)} disabled={busy === `open-${o.id}`}
                               style={{ ...ghost, padding: '0.3rem 0.6rem', textAlign: 'left', borderColor: done ? C.lime : C.orange }}
                               title="Open this saved observation (read only)">
-                              <span style={{ fontWeight: 700, color: done ? 'var(--cr-text-lime)' : 'var(--cr-text-orange)' }}>{done ? 'Complete' : 'In progress'}</span>
+                              <span style={{ fontWeight: 700, color: done ? 'var(--cr-success)' : 'var(--cr-text-orange)' }}>{done ? 'Complete' : 'In progress'}</span>
                               <span style={{ display: 'block', fontSize: 11, color: C.muted }}>
                                 {mentorName[o.user_id] || 'Unknown mentor'} · {fmt(o.updated_at)}
                               </span>
@@ -383,7 +383,7 @@ export default function CohortsTab() {
                             <button onClick={() => openReview(rv.id)} disabled={busy === `open-${rv.id}`}
                               style={{ ...ghost, padding: '0.3rem 0.6rem', textAlign: 'left', borderColor: done ? C.lime : C.orange }}
                               title="Open this Competency Review Form (read only)">
-                              <span style={{ fontWeight: 700, color: done ? 'var(--cr-text-lime)' : 'var(--cr-text-orange)' }}>{done ? 'Complete' : 'In progress'}</span>
+                              <span style={{ fontWeight: 700, color: done ? 'var(--cr-success)' : 'var(--cr-text-orange)' }}>{done ? 'Complete' : 'In progress'}</span>
                               <span style={{ display: 'block', fontSize: 11, color: C.muted }}>
                                 {mentorName[rv.user_id] || 'Unknown mentor'} · {fmt(rv.updated_at)}
                               </span>
