@@ -345,7 +345,7 @@ const styles = {
     display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 10px', borderRadius: 12,
     border: '2px solid transparent', background: 'transparent', fontFamily: 'inherit', cursor: 'pointer',
   },
-  personActive: { borderColor: COLORS.navy, background: COLORS.selected },
+  personActive: { border: `2px solid ${COLORS.navy}`, background: COLORS.selected }, // full border, not borderColor: React clearing a longhand leaves a stale currentColor border
   avatar: { width: 36, height: 36, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: COLORS.navy },
   personName: { fontSize: 14, fontWeight: 600, color: COLORS.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   legend: { display: 'flex', flexWrap: 'wrap', gap: '8px 12px', padding: '8px 10px 0', fontSize: 11, color: COLORS.muted },
