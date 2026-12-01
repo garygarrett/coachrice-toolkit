@@ -533,6 +533,50 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true })
   }
 
+  // FEEDBACK - the "?" help menu sends bug reports and feedback. Any signed-in account may send one.
+  // Stores the message, its kind, and the page it was sent from. Full admins read them (feedback-list).
+  if (action === 'feedback-submit') {
+    const auth = await requireCaller(req, res, supabase, { accountRoles: ['coach', 'mentor', 'admin_tools', 'admin'] })
+    if (!auth) return
+    const { kind, message, pagePath } = req.body || {}
+    if (!['bug', 'feedback'].includes(kind)) return res.status(400).json({ error: 'Choose bug or feedback' })
+    const text = typeof message === 'string' ? message.trim().slice(0, 3000) : ''
+    if (!text) return res.status(400).json({ error: 'Please write a message' })
+    const clip = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null)
+    const { error } = await supabase.from('feedback_reports').insert({
+      user_id: auth.owner.value,
+      kind,
+      message: text,
+      page_path: clip(pagePath, 200),
+      user_agent: clip(req.headers['user-agent'], 300),
+    })
+    if (error) return res.status(500).json({ error: error.message })
+    return res.status(200).json({ success: true })
+  }
+
+  if (action === 'feedback-list') {
+    const auth = await requireAdmin(req, res, supabase)
+    if (!auth) return
+    const { data: rows, error } = await supabase
+      .from('feedback_reports')
+      .select('id, user_id, kind, message, page_path, user_agent, created_at')
+      .order('created_at', { ascending: false })
+      .limit(500)
+    if (error) return res.status(500).json({ error: error.message })
+    const reports = rows || []
+    const userIds = [...new Set(reports.map((r) => r.user_id))]
+    const { data: people } = userIds.length ? await supabase.from('users').select('id, full_name, email, role').in('id', userIds) : { data: [] }
+    const personById = Object.fromEntries((people || []).map((p) => [p.id, p]))
+    return res.status(200).json({
+      data: reports.map((r) => ({
+        ...r,
+        name: personById[r.user_id]?.full_name || '',
+        email: personById[r.user_id]?.email || '',
+        role: personById[r.user_id]?.role || '',
+      })),
+    })
+  }
+
   // EVIDENCE REPORT LIST - full admins read the reports mentor coaches sent: the evidence, the reason, who sent it,
   // and the saved observation it came from (opened through obs-admin-get). Read only.
   if (action === 'evidence-report-list') {

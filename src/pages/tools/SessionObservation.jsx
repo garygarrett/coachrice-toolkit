@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import CompetencyReview from './CompetencyReview'
 import GuidedTour from '../../components/GuidedTour'
-import TourHelpButton from '../../components/TourHelpButton'
+import { usePageTour } from '../../lib/helpTour'
 import { HOME_TOUR, FORM_TOUR } from '../../lib/tourSteps'
 import { tourSeen, markTourSeen } from '../../lib/tourSeen'
 import Layout from '../../components/Layout'
@@ -224,6 +224,12 @@ export default function SessionObservation() {
   // Guided tours: they start by themselves the first time a mentor coach or tool admin sees each screen. The buttons replay them.
   const startHomeTour = () => { setMode('sof'); setTimeout(() => setTour('home'), 80) }
   const closeTour = () => { if (profile?.id && tour) markTourSeen(profile.id, tour); setTour(null) }
+  // The "?" help menu's Tour bubble starts this page's tour: the form tour on an open form, the home tour on the start screen.
+  // The competency review form has no tour yet, so the menu hides the Tour bubble there.
+  usePageTour(
+    stage === 'form' ? () => setTour('form') : stage === 'input' && !(mode === 'review' && crfStage === 'form') ? startHomeTour : null,
+    !!tour,
+  )
   useEffect(() => {
     if (!profile?.id || (profile.role !== 'mentor' && profile.role !== 'admin_tools')) return undefined
     const which = stage === 'input' && mode === 'sof' && listsLoaded.drafts && listsLoaded.cohorts ? 'home' : stage === 'form' ? 'form' : null
@@ -697,7 +703,6 @@ export default function SessionObservation() {
     return (
       <Layout active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : 'Session Observation Form Mentor Coaching'}>
         {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
-        {!tour && !crfForm && <TourHelpButton onClick={startHomeTour} />}
         <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
           {!crfForm && (<>
           {cohorts.length > 1 && (
@@ -1030,7 +1035,6 @@ export default function SessionObservation() {
   return (
     <Layout active="observation" pageTitle="Session Observation Form Mentor Coaching">
       {tour === 'form' && <GuidedTour steps={FORM_TOUR} onClose={closeTour} font={font} />}
-      {!tour && <TourHelpButton onClick={() => setTour('form')} />}
       <div style={{ fontFamily: font, maxWidth: 1400, margin: '0 auto', padding: 32 }}>
       <div style={{ marginBottom: 14 }}>
         <label style={label} htmlFor="obs-title">Name of this observation</label>

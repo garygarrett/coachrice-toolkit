@@ -8,6 +8,7 @@ import CompetencyByCode from '../components/CompetencyByCode'
 import DataPurgePanel from '../components/DataPurgePanel'
 import SavedObservations from '../components/SavedObservations'
 import EvidenceReports from '../components/EvidenceReports'
+import FeedbackReports from '../components/FeedbackReports'
 
 const COLORS = {
   navy: '#00205B',
@@ -23,7 +24,7 @@ const COLORS = {
 
 export default function AdminHistory() {
   const { user } = useAuth()
-  const [view, setView] = useState('people') // 'people' | 'competency' | 'evidence' | 'delete'
+  const [view, setView] = useState('people') // 'people' | 'competency' | 'evidence' | 'feedback' | 'delete'
   const [person, setPerson] = useState(null) // { kind: 'user' | 'code' | 'summary', id, name, ... }
   const [summary, setSummary] = useState([]) // mentor coach and admin counts
   const [codes, setCodes] = useState([])
@@ -230,7 +231,7 @@ export default function AdminHistory() {
       <div style={s.page}>
         {/* Tabs */}
         <div style={s.viewSelector}>
-          {[['people', 'By person'], ['competency', 'Competency by access code'], ['evidence', 'Evidence reports'], ['delete', 'Delete data']].map(([id, label]) => (
+          {[['people', 'By person'], ['competency', 'Competency by access code'], ['evidence', 'Evidence reports'], ['feedback', 'Feedback'], ['delete', 'Delete data']].map(([id, label]) => (
             <button key={id} onClick={() => setView(id)} style={{ ...s.viewBtn, ...(view === id ? s.viewBtnActive : {}) }}>{label}</button>
           ))}
         </div>
@@ -650,6 +651,13 @@ export default function AdminHistory() {
           <div style={s.section}>
             <h2 style={s.sectionTitle}>Evidence reports</h2>
             <EvidenceReports />
+          </div>
+        )}
+
+        {view === 'feedback' && (
+          <div style={s.section}>
+            <h2 style={s.sectionTitle}>Feedback and bug reports</h2>
+            <FeedbackReports />
           </div>
         )}
 
