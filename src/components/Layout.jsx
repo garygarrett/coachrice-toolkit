@@ -315,6 +315,8 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
                     </select>
                   </label>
                 )}
+                {/* data-tour: the guided tour points at the participant list */}
+                <div data-tour="sidebar-people" style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <div style={styles.navLabel}>Participants</div>
                 {!loaded && <div style={styles.hint}>Loading…</div>}
                 {loaded && shownPeople.length === 0 && (
@@ -346,6 +348,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
                     <span style={styles.legendItem}><span style={{ ...styles.legendDot, border: '2px solid var(--cr-faint)', background: COLORS.white }} />Not started</span>
                   </div>
                 )}
+                </div>
               </>
             )}
 
@@ -424,7 +427,7 @@ const styles = {
   personActive: { border: `2px solid ${COLORS.navy}`, background: COLORS.selected }, // full border, not borderColor: React clearing a longhand leaves a stale currentColor border
   avatar: { width: 36, height: 36, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--cr-on-accent)' },
   personName: { fontSize: 14, fontWeight: 600, color: COLORS.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  legend: { display: 'flex', flexWrap: 'wrap', gap: '8px 12px', padding: '8px 10px 0', fontSize: 11, color: COLORS.muted },
+  legend: { display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 10px 0', fontSize: 11, color: COLORS.muted },
   legendItem: { display: 'flex', alignItems: 'center', gap: 5 },
   legendDot: { width: 9, height: 9, borderRadius: '50%', boxSizing: 'border-box', display: 'inline-block' },
   signOut: {
