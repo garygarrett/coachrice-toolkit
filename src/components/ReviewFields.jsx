@@ -2,9 +2,9 @@ import { COMPETENCIES, BEHAVIORS, LEVELS, SELF_REVIEW, NEEDED, SESSION_ROWS, tot
 
 // The Competency Review Form fields. Used by the editing page and by the read-only admin viewer
 // (readOnly disables every input).
-const C = { navy: '#00205B', gray: '#7C7E7F', border: '#e2e6ec', soft: '#f0f2f5', orange: '#ff8200', sky: '#69cce6', green: '#c9d647' }
+const C = { navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', border: 'var(--cr-border)', soft: 'var(--cr-soft)', orange: 'var(--cr-orange)', sky: 'var(--cr-sky)', green: 'var(--cr-lime)' }
 const font = "'Montserrat', sans-serif"
-const card = { background: '#fff', border: `1px solid ${C.border}`, borderRadius: 12, padding: 22, marginBottom: 18 }
+const card = { background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: 22, marginBottom: 18 }
 const h2 = { fontSize: 16, color: C.navy, margin: '0 0 6px', fontWeight: 800 }
 const small = { fontSize: 12, color: C.gray, lineHeight: 1.5 }
 const input = { fontFamily: font, fontSize: 13, padding: '9px 11px', border: `1px solid ${C.border}`, borderRadius: 8, width: '100%', boxSizing: 'border-box' }
@@ -26,7 +26,7 @@ function Choice({ name, options, value, onChange, disabled }) {
             onClick={() => onChange(on ? null : o.id)}
             style={{
               fontFamily: font, fontWeight: 700, fontSize: 12, padding: '7px 14px', borderRadius: 8, cursor: disabled ? 'default' : 'pointer',
-              border: `1px solid ${on ? C.navy : C.border}`, background: on ? C.navy : '#fff', color: on ? '#fff' : C.navy,
+              border: `1px solid ${on ? C.navy : C.border}`, background: on ? C.navy : 'var(--cr-surface)', color: on ? 'var(--cr-surface)' : C.navy,
             }}
           >
             {o.label}
@@ -128,7 +128,7 @@ export default function ReviewFields({ review, setReview, readOnly = false, sofs
       </div>
 
       {r.prefilledFrom?.length > 0 && (
-        <div style={{ background: '#eef7fb', border: `1px solid ${C.sky}`, borderRadius: 10, padding: '10px 14px', fontSize: 12, color: C.navy, marginBottom: 14 }}>
+        <div style={{ background: 'var(--cr-tint-blue)', border: `1px solid ${C.sky}`, borderRadius: 10, padding: '10px 14px', fontSize: 12, color: C.navy, marginBottom: 14 }}>
           Proficiency was pre-filled from Session Observation Form {r.prefilledFrom.map((n) => `#${n}`).join(', ')}:
           &ldquo;Demonstrated&rdquo; where any of those forms rated the behavior Meets or Exceeds the standard.
           You can change any answer{readOnly ? '' : ' below'}.
@@ -157,7 +157,7 @@ export default function ReviewFields({ review, setReview, readOnly = false, sofs
                           type="button"
                           aria-label={`Open SOF #${x.formNumber} at ${b.id}`}
                           onClick={() => onOpenSof(x, b.id)}
-                          style={{ fontFamily: font, fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 12, cursor: 'pointer', border: `1px solid ${good ? C.green : C.border}`, background: good ? '#f3f8d6' : C.soft, color: C.navy }}
+                          style={{ fontFamily: font, fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 12, cursor: 'pointer', border: `1px solid ${good ? C.green : C.border}`, background: good ? 'var(--cr-tint-lime)' : C.soft, color: C.navy }}
                         >
                           #{x.formNumber} · {SHORT_RATING[rt] || rt}
                         </button>

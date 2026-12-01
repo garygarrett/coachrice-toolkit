@@ -8,12 +8,12 @@ import { getTheme, setTheme } from '../lib/theme'
 // name, email, and password (email and password need the current password), and pick light or dark mode.
 // Server action: account-update in api/user-actions.js.
 
-const C = { navy: '#00205B', border: '#E3E8F0', muted: '#5B5D5E', white: '#FFFFFF', soft: '#F3F6FA', red: '#b42318', green: '#3f6212' }
+const C = { navy: 'var(--cr-ink)', border: 'var(--cr-border)', muted: 'var(--cr-muted)', white: 'var(--cr-surface)', soft: 'var(--cr-soft)', red: 'var(--cr-error)', green: 'var(--cr-text-lime)' }
 const card = { background: C.white, border: `1px solid ${C.border}`, borderRadius: 20, padding: '22px 24px' }
 const h2 = { margin: 0, fontSize: 18, fontWeight: 700, color: C.navy }
 const sub = { margin: '6px 0 0', fontSize: 13, lineHeight: 1.5, color: C.muted }
 const label = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: C.navy, flex: '1 1 240px' }
-const input = { height: 44, borderRadius: 10, border: '1px solid #D5DCE8', padding: '0 14px', fontSize: 14, color: C.navy, fontFamily: 'inherit', background: C.white }
+const input = { height: 44, borderRadius: 10, border: '1px solid var(--cr-border-strong)', padding: '0 14px', fontSize: 14, color: C.navy, fontFamily: 'inherit', background: C.white }
 const btn = (primary, disabled) => ({
   height: 44, padding: '0 20px', borderRadius: 10, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: disabled ? 'default' : 'pointer',
   border: `2px solid ${C.navy}`, background: primary ? C.navy : C.white, color: primary ? C.white : C.navy, opacity: disabled ? 0.55 : 1,
@@ -26,7 +26,8 @@ function Status({ msg }) {
 
 export default function Settings() {
   const { profile, user, updateProfile } = useAuth()
-  const [name, setName] = useState('')
+  const [first, setFirst] = useState('')
+  const [last, setLast] = useState('')
   const [email, setEmail] = useState('')
   const [emailPw, setEmailPw] = useState('')
   const [curPw, setCurPw] = useState('')
@@ -36,7 +37,17 @@ export default function Settings() {
   const [msg, setMsg] = useState({})
   const [theme, setThemeState] = useState(getTheme)
 
-  useEffect(() => { setName(profile?.full_name || '') }, [profile?.full_name])
+  // First / last come from the account's saved split; older accounts only have a full name, split at the first space.
+  useEffect(() => {
+    const meta = user?.user_metadata || {}
+    if (meta.first_name && [meta.first_name, meta.last_name || ''].join(' ').trim() === (profile?.full_name || '').trim()) {
+      setFirst(meta.first_name); setLast(meta.last_name || '')
+    } else {
+      const parts = (profile?.full_name || '').trim().split(/\s+/)
+      setFirst(parts[0] || ''); setLast(parts.slice(1).join(' '))
+    }
+  }, [profile?.full_name, user])
+  const fullName = [first.trim(), last.trim()].join(' ').trim()
   const currentEmail = profile?.email || user?.email || ''
 
   async function send(kind, body) {
@@ -57,8 +68,8 @@ export default function Settings() {
 
   async function saveName(e) {
     e.preventDefault()
-    const j = await send('name', { fullName: name })
-    if (j) { updateProfile({ full_name: name.trim() }); setMsg((m) => ({ ...m, name: { ok: true, text: 'Your name was saved.' } })) }
+    const j = await send('name', { firstName: first, lastName: last })
+    if (j) { updateProfile({ full_name: fullName }); setMsg((m) => ({ ...m, name: { ok: true, text: 'Your name was saved.' } })) }
   }
   async function saveEmail(e) {
     e.preventDefault()
@@ -78,17 +89,20 @@ export default function Settings() {
   const pickTheme = (t) => { setTheme(t); setThemeState(t) }
 
   return (
-    <Layout active="settings" pageTitle="Settings">
+    <Layout active="settings" pageTitle="Settings" themed>
       <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <section style={card}>
           <h2 style={h2}>Your name</h2>
-          <p style={sub}>This name fills in &ldquo;Mentor Coach Name&rdquo; on new forms and shows in the top right.</p>
+          <p style={sub}>Your first name is used in the greeting on Home. Your full name fills in &ldquo;Mentor Coach Name&rdquo; on new forms and shows in the top right.</p>
           <form onSubmit={saveName} style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
-            <label style={label}>Full name
-              <input style={input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} required />
+            <label style={label}>First name
+              <input style={input} value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" maxLength={60} required />
             </label>
-            <button type="submit" style={btn(true, busy === 'name' || !name.trim() || name.trim() === (profile?.full_name || ''))}
-              disabled={busy === 'name' || !name.trim() || name.trim() === (profile?.full_name || '')}>{busy === 'name' ? 'Saving…' : 'Save name'}</button>
+            <label style={label}>Last name
+              <input style={input} value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" maxLength={60} />
+            </label>
+            <button type="submit" style={btn(true, busy === 'name' || !first.trim())}
+              disabled={busy === 'name' || !first.trim()}>{busy === 'name' ? 'Saving…' : 'Save name'}</button>
           </form>
           <Status msg={msg.name} />
         </section>

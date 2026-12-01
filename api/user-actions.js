@@ -39,8 +39,13 @@ export default async function handler(req, res) {
   if (action === 'account-update') {
     const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor', 'coach'] })
     if (!auth) return
-    const { fullName, newEmail, newPassword, currentPassword } = req.body || {}
-    const name = typeof fullName === 'string' ? fullName.trim() : undefined
+    const { firstName, lastName, fullName, newEmail, newPassword, currentPassword } = req.body || {}
+    // First and last name are kept in the auth user's metadata; users.full_name is "First Last".
+    const first = typeof firstName === 'string' ? firstName.trim() : undefined
+    const last = typeof lastName === 'string' ? lastName.trim() : undefined
+    if (first !== undefined && (!first || first.length > 60)) return res.status(400).json({ error: 'Enter a first name (up to 60 characters).' })
+    if (last !== undefined && last.length > 60) return res.status(400).json({ error: 'The last name can be up to 60 characters.' })
+    const name = first !== undefined ? [first, last || ''].join(' ').trim() : typeof fullName === 'string' ? fullName.trim() : undefined
     const email = typeof newEmail === 'string' ? newEmail.trim().toLowerCase() : undefined
     if (name !== undefined && (!name || name.length > 120)) return res.status(400).json({ error: 'Enter a name (up to 120 characters).' })
     if (email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' })
@@ -60,7 +65,10 @@ export default async function handler(req, res) {
     const authChanges = {}
     if (email !== undefined && email !== (auth.user.email || '').toLowerCase()) { authChanges.email = email; authChanges.email_confirm = true }
     if (newPassword !== undefined) authChanges.password = newPassword
-    if (name !== undefined) authChanges.user_metadata = { ...(auth.user.user_metadata || {}), full_name: name }
+    if (name !== undefined) {
+      authChanges.user_metadata = { ...(auth.user.user_metadata || {}), full_name: name }
+      if (first !== undefined) Object.assign(authChanges.user_metadata, { first_name: first, last_name: last || '' })
+    }
     if (Object.keys(authChanges).length) {
       const { error } = await supabase.auth.admin.updateUserById(auth.user.id, authChanges)
       if (error) {

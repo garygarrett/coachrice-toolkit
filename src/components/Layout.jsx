@@ -12,24 +12,24 @@ import { registerConfirmHost } from '../lib/appConfirm'
 import { useMentorParticipants, STEP_LABELS, STATUS_TEXT, initials, avatarColor } from '../lib/useMentorParticipants'
 
 const COLORS = {
-  navy: '#00205B',
-  teal: '#69cce6',
-  gray: '#7C7E7F',
-  'gray-light': '#f0f2f5',
-  'gray-border': '#e2e6ec',
-  white: '#ffffff',
-  orange: '#ff8200',
-  page: '#E9EDF4',
-  canvas: '#F6F8FB',
-  border: '#E3E8F0',
-  selected: '#E6EEFA',
-  muted: '#5B5D5E',
-  'text-main': '#0f1c3a',
-  'text-muted': '#6b7a99',
+  navy: 'var(--cr-ink)',
+  teal: 'var(--cr-sky)',
+  gray: 'var(--cr-muted)',
+  'gray-light': 'var(--cr-soft)',
+  'gray-border': 'var(--cr-border)',
+  white: 'var(--cr-surface)',
+  orange: 'var(--cr-orange)',
+  page: 'var(--cr-page)',
+  canvas: 'var(--cr-canvas)',
+  border: 'var(--cr-border)',
+  selected: 'var(--cr-selected)',
+  muted: 'var(--cr-muted)',
+  'text-main': 'var(--cr-text)',
+  'text-muted': 'var(--cr-muted)',
 }
 
 function ToolIcon({ id, size = 16, color = 'currentColor' }) {
-  const s = { fill: 'none', stroke: color, strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
+  const s = { fill: 'none', stroke: color, color, strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
   const icons = {
     dashboard: (
       <svg width={size} height={size} viewBox="0 0 16 16" style={s}>
@@ -81,9 +81,9 @@ function ToolIcon({ id, size = 16, color = 'currentColor' }) {
         <line x1="2" y1="4" x2="14" y2="4" />
         <line x1="2" y1="8" x2="14" y2="8" />
         <line x1="2" y1="12" x2="14" y2="12" />
-        <circle cx="5" cy="4" r="1.5" fill="#00205B" />
-        <circle cx="10.5" cy="8" r="1.5" fill="#00205B" />
-        <circle cx="6.5" cy="12" r="1.5" fill="#00205B" />
+        <circle cx="5" cy="4" r="1.5" fill="currentColor" />
+        <circle cx="10.5" cy="8" r="1.5" fill="currentColor" />
+        <circle cx="6.5" cy="12" r="1.5" fill="currentColor" />
       </svg>
     ),
     help: (
@@ -107,7 +107,7 @@ function ToolIcon({ id, size = 16, color = 'currentColor' }) {
 // Workbench layout (Dec 2026 redesign preview): a white rounded shell on a soft blue-gray page.
 // Left: a white sidebar. Mentor coaches and tool admins see their participants there, each with a
 // four-step timeline (SOF #1, #2, #3, CRF). Right: a title bar with the signed-in person, then the page.
-const STEP_COLOR = { done: COLORS.navy, prog: COLORS.orange, other: '#9AA3B5', none: '#9AA3B5' }
+const STEP_COLOR = { done: COLORS.navy, prog: COLORS.orange, other: 'var(--cr-faint)', none: 'var(--cr-faint)' }
 const COHORT_KEY = 'coachrice-sidebar-cohort'
 
 function StepDots({ steps }) {
@@ -115,13 +115,13 @@ function StepDots({ steps }) {
     <span style={{ display: 'flex', alignItems: 'center' }} aria-label={steps.map((s, i) => `${STEP_LABELS[i]}: ${STATUS_TEXT[s]}`).join(', ')}>
       {steps.map((s, i) => (
         <span key={i} style={{ display: 'flex', alignItems: 'center' }}>
-          {i > 0 && <span style={{ width: 12, height: 2, background: steps[i - 1] === 'done' ? COLORS.navy : '#C9D0DC' }} />}
+          {i > 0 && <span style={{ width: 12, height: 2, background: steps[i - 1] === 'done' ? COLORS.navy : 'var(--cr-border-strong)' }} />}
           <span
             title={`${STEP_LABELS[i]}: ${STATUS_TEXT[s]}`}
             style={{
               width: 10, height: 10, borderRadius: '50%', boxSizing: 'border-box', flexShrink: 0,
               border: `2px solid ${STEP_COLOR[s]}`,
-              background: s === 'none' ? COLORS.white : s === 'other' ? '#D5DCE8' : STEP_COLOR[s],
+              background: s === 'none' ? COLORS.white : s === 'other' ? 'var(--cr-border-strong)' : STEP_COLOR[s],
             }}
           />
         </span>
@@ -165,10 +165,13 @@ function UnsavedDialog() {
         <p id="unsaved-text" style={{ margin: '10px 0 20px', fontSize: 14, lineHeight: 1.6, color: COLORS.muted }}>
           Do you want to save this form before you leave?
         </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-end' }}>
-          <button type="button" autoFocus onClick={() => pick('stay')} style={styles.dialogBtn}>Stay on this form</button>
-          <button type="button" onClick={() => pick('discard')} style={{ ...styles.dialogBtn, color: '#B84A00' }}>Leave without saving</button>
-          <button type="button" onClick={() => pick('save')} style={{ ...styles.dialogBtn, background: COLORS.navy, color: COLORS.white, borderColor: COLORS.navy }}>Save and leave</button>
+        {/* One row: the risky choice on the left, Stay and Save on the right (wraps only on narrow screens). */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
+          <button type="button" onClick={() => pick('discard')} style={{ ...styles.dialogBtn, color: 'var(--cr-danger)' }}>Leave without saving</button>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <button type="button" autoFocus onClick={() => pick('stay')} style={styles.dialogBtn}>Stay on this form</button>
+            <button type="button" onClick={() => pick('save')} style={{ ...styles.dialogBtn, background: COLORS.navy, color: COLORS.white, borderColor: COLORS.navy }}>Save and leave</button>
+          </span>
         </div>
       </div>
     </div>
@@ -195,7 +198,7 @@ function ConfirmDialog() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-end' }}>
           <button type="button" autoFocus onClick={() => done(false)} style={styles.dialogBtn}>Cancel</button>
           <button type="button" onClick={() => done(true)}
-            style={{ ...styles.dialogBtn, background: req.danger ? '#B84A00' : COLORS.navy, borderColor: req.danger ? '#B84A00' : COLORS.navy, color: COLORS.white }}>
+            style={{ ...styles.dialogBtn, background: req.danger ? 'var(--cr-danger)' : COLORS.navy, borderColor: req.danger ? 'var(--cr-danger)' : COLORS.navy, color: COLORS.white }}>
             {req.confirmLabel}
           </button>
         </div>
@@ -204,7 +207,9 @@ function ConfirmDialog() {
   )
 }
 
-export default function Layout({ children, active = 'dashboard', pageTitle = 'Dashboard' }) {
+// themed: the page uses the theme colors (var(--cr-…)), so it follows dark mode. Other pages stay light
+// inside a .cr-light-island until their fixed colors are converted.
+export default function Layout({ children, active = 'dashboard', pageTitle = 'Dashboard', themed = false }) {
   const navigate = useNavigate()
   const location = useLocation()
   const { profile, signOut } = useAuth()
@@ -274,7 +279,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
   const displayName = profile?.full_name || profile?.email || 'Account'
 
   return (
-    <div style={styles.page}>
+    <div className="cr-shell" style={styles.page}>
       <style>{`
         .wb-nav:hover, .wb-person:hover { background: ${COLORS.selected}; }
         .wb-nav:focus-visible, .wb-person:focus-visible, .wb-signout:focus-visible { outline: 3px solid ${COLORS.teal}; outline-offset: 2px; }
@@ -343,7 +348,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
                   <div style={styles.legend}>
                     <span style={styles.legendItem}><span style={{ ...styles.legendDot, background: COLORS.navy }} />Complete</span>
                     <span style={styles.legendItem}><span style={{ ...styles.legendDot, background: COLORS.orange }} />In progress</span>
-                    <span style={styles.legendItem}><span style={{ ...styles.legendDot, border: '2px solid #9AA3B5', background: COLORS.white }} />Not started</span>
+                    <span style={styles.legendItem}><span style={{ ...styles.legendDot, border: '2px solid var(--cr-faint)', background: COLORS.white }} />Not started</span>
                   </div>
                 )}
               </>
@@ -358,7 +363,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
           </div>
 
           <button type="button" className="wb-signout" onClick={leaveAndSignOut} style={styles.signOut}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B84A00" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" /></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" /></svg>
             Sign out
           </button>
         </nav>
@@ -376,8 +381,8 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
                 style={styles.iconBtn}
               >
                 {theme === 'dark'
-                  ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLORS.navy} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-                  : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLORS.navy} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>}
+                  ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: COLORS.navy }} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                  : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: COLORS.navy }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>}
               </button>
               <button type="button" className="wb-nav" onClick={() => go('/settings')} title="Settings" aria-label={`Settings for ${displayName}`} style={{ ...styles.userChip, ...(active === 'settings' ? { borderColor: COLORS.navy } : {}), cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
                 <span style={styles.userAvatar} aria-hidden="true">{initials(displayName)}</span>
@@ -390,7 +395,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
           </header>
           {/* The scrolling box has no padding of its own: sticky bars (SOF/CRF toolbars) stick to its top
               edge, so padding there would leave a strip where the page shows above them. */}
-          <main style={styles.content}>
+          <main className={themed ? undefined : 'cr-light-island'} style={styles.content}>
             <div style={styles.contentInner}>{children}</div>
           </main>
         </div>
@@ -426,21 +431,21 @@ const styles = {
   },
   navItemActive: { background: COLORS.selected, fontWeight: 700 },
   cohortLabel: { display: 'flex', flexDirection: 'column', gap: 6, padding: '14px 10px 0', fontSize: 11, fontWeight: 600, letterSpacing: '1.2px', textTransform: 'uppercase', color: COLORS.muted },
-  cohortSelect: { height: 40, borderRadius: 10, border: '1px solid #D5DCE8', background: COLORS.white, padding: '0 10px', fontFamily: 'inherit', fontSize: 13, fontWeight: 500, color: COLORS.navy, textTransform: 'none', letterSpacing: 0 },
+  cohortSelect: { height: 40, borderRadius: 10, border: '1px solid var(--cr-border-strong)', background: COLORS.white, padding: '0 10px', fontFamily: 'inherit', fontSize: 13, fontWeight: 500, color: COLORS.navy, textTransform: 'none', letterSpacing: 0 },
   hint: { fontSize: 12, lineHeight: 1.5, color: COLORS.muted, padding: '4px 10px' },
   person: {
     display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 10px', borderRadius: 12,
     border: '2px solid transparent', background: 'transparent', fontFamily: 'inherit', cursor: 'pointer',
   },
   personActive: { border: `2px solid ${COLORS.navy}`, background: COLORS.selected }, // full border, not borderColor: React clearing a longhand leaves a stale currentColor border
-  avatar: { width: 36, height: 36, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: COLORS.navy },
+  avatar: { width: 36, height: 36, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: 'var(--cr-on-accent)' },
   personName: { fontSize: 14, fontWeight: 600, color: COLORS.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   legend: { display: 'flex', flexWrap: 'wrap', gap: '8px 12px', padding: '8px 10px 0', fontSize: 11, color: COLORS.muted },
   legendItem: { display: 'flex', alignItems: 'center', gap: 5 },
   legendDot: { width: 9, height: 9, borderRadius: '50%', boxSizing: 'border-box', display: 'inline-block' },
   signOut: {
     display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, padding: '11px 12px', border: 'none', borderRadius: 12,
-    background: 'transparent', color: '#B84A00', fontFamily: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', textAlign: 'left',
+    background: 'transparent', color: 'var(--cr-danger)', fontFamily: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer', textAlign: 'left',
   },
   main: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', background: COLORS.canvas },
   topbar: {
@@ -448,14 +453,14 @@ const styles = {
     padding: '16px 32px', borderBottom: `1px solid ${COLORS.border}`, background: COLORS.white, flexShrink: 0,
   },
   pageTitle: { margin: 0, fontSize: 18, fontWeight: 700, color: COLORS.navy },
-  userChip: { display: 'flex', alignItems: 'center', gap: 10, border: '1px solid #D5DCE8', borderRadius: 24, padding: '4px 16px 4px 4px', background: COLORS.white },
+  userChip: { display: 'flex', alignItems: 'center', gap: 10, border: '1px solid var(--cr-border-strong)', borderRadius: 24, padding: '4px 16px 4px 4px', background: COLORS.white },
   userAvatar: { width: 36, height: 36, borderRadius: '50%', background: COLORS.navy, color: COLORS.white, fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   userName: { fontSize: 13, fontWeight: 600, color: COLORS.navy, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220 },
   userRole: { fontSize: 11, color: COLORS.muted },
-  iconBtn: { width: 44, height: 44, borderRadius: '50%', border: '1px solid #D5DCE8', background: COLORS.white, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 },
+  iconBtn: { width: 44, height: 44, borderRadius: '50%', border: '1px solid var(--cr-border-strong)', background: COLORS.white, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 },
   dialogBackdrop: { position: 'fixed', inset: 0, background: 'rgba(0,32,91,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 },
-  dialog: { width: '100%', maxWidth: 460, background: COLORS.white, borderRadius: 18, padding: 24, boxShadow: '0 20px 60px rgba(0,32,91,0.25)', fontFamily: 'Montserrat, sans-serif' },
-  dialogBtn: { padding: '10px 16px', borderRadius: 10, border: '1px solid #D5DCE8', background: COLORS.white, color: COLORS.navy, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer' },
+  dialog: { width: '100%', maxWidth: 580, background: COLORS.white, borderRadius: 18, padding: 24, boxShadow: '0 20px 60px rgba(0,32,91,0.25)', fontFamily: 'Montserrat, sans-serif' },
+  dialogBtn: { whiteSpace: 'nowrap', padding: '10px 16px', borderRadius: 10, border: '1px solid var(--cr-border-strong)', background: COLORS.white, color: COLORS.navy, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer' },
   content: { flex: 1, overflowY: 'auto', padding: 0, background: COLORS.canvas },
   contentInner: { padding: '28px 32px' },
 }

@@ -53,7 +53,7 @@ function inline(text) {
   return out
 }
 
-const NAVY = '#00205B'
+const NAVY = 'var(--cr-ink)'
 
 // ---- On screen ----
 export function GuideBody({ text, font = 'Montserrat, sans-serif' }) {
@@ -63,7 +63,7 @@ export function GuideBody({ text, font = 'Montserrat, sans-serif' }) {
       : p.t === 'link' ? (p.href ? <a key={i} href={p.href} target="_blank" rel="noreferrer" style={{ color: NAVY, fontWeight: 600 }}>{p.v}</a> : <span key={i}>{p.v}</span>)
         : <span key={i}>{p.v}</span>)
   return (
-    <div style={{ fontFamily: font, fontSize: 14, lineHeight: 1.65, color: '#0f1c3a' }}>
+    <div style={{ fontFamily: font, fontSize: 14, lineHeight: 1.65, color: 'var(--cr-text)' }}>
       {blocks.map((b, i) => {
         if (b.type === 'h2') return <h3 key={i} style={{ fontSize: 16, color: NAVY, margin: '18px 0 6px' }}>{b.text}</h3>
         if (b.type === 'h3') return <h4 key={i} style={{ fontSize: 14, color: NAVY, margin: '14px 0 4px' }}>{b.text}</h4>
@@ -71,8 +71,8 @@ export function GuideBody({ text, font = 'Montserrat, sans-serif' }) {
         if (b.type === 'ol') return <ol key={i} style={{ margin: '6px 0 10px', paddingLeft: 22 }}>{b.items.map((x, j) => <li key={j} style={{ marginBottom: 3 }}>{spans(x)}</li>)}</ol>
         if (b.type === 'img') return b.src ? (
           <figure key={i} style={{ margin: '12px 0' }}>
-            <img src={b.src} alt={b.alt} style={{ width: '100%', maxWidth: 820, border: '1px solid #e2e6ec', borderRadius: 8, display: 'block' }} />
-            {b.alt && <figcaption style={{ fontSize: 12, color: '#6b7a99', marginTop: 4 }}>{b.alt}</figcaption>}
+            <img src={b.src} alt={b.alt} style={{ width: '100%', maxWidth: 820, border: '1px solid var(--cr-border)', borderRadius: 8, display: 'block' }} />
+            {b.alt && <figcaption style={{ fontSize: 12, color: 'var(--cr-muted)', marginTop: 4 }}>{b.alt}</figcaption>}
           </figure>
         ) : null
         return <p key={i} style={{ margin: '0 0 10px' }}>{spans(b.text)}</p>
@@ -116,23 +116,23 @@ export function guideDocumentHtml(sections, { title = 'CoachRICE Toolkit: FAQ / 
   @page { size: Letter; margin: 0.7in 0.7in 0.8in; }
   * { box-sizing: border-box; }
   body { font-family: Montserrat, Arial, sans-serif; color: #0f1c3a; font-size: 11pt; line-height: 1.55; margin: 0; }
-  .cover { background: ${NAVY}; color: #fff; padding: 56px 44px 48px; border-radius: 10px; margin-bottom: 26px; }
+  .cover { background: #00205B; color: #fff; padding: 56px 44px 48px; border-radius: 10px; margin-bottom: 26px; }
   .cover .eyebrow { color: #69cce6; font-size: 9pt; letter-spacing: 0.14em; font-weight: 700; text-transform: uppercase; }
   .cover h1 { font-size: 26pt; line-height: 1.15; margin: 10px 0 8px; }
   .cover p { color: #cfd8ea; margin: 0; font-size: 11pt; }
   .toc { border: 1px solid #e2e6ec; border-radius: 8px; padding: 14px 22px; margin-bottom: 24px; }
-  .toc h3 { margin: 0 0 6px; color: ${NAVY}; font-size: 12pt; }
+  .toc h3 { margin: 0 0 6px; color: #00205B; font-size: 12pt; }
   .toc ol { margin: 0; padding-left: 20px; columns: 2; font-size: 10pt; }
   section { margin-bottom: 22px; }
-  section h2 { font-size: 15pt; color: ${NAVY}; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #69cce6; break-after: avoid; }
-  section h2 span { display: inline-block; background: ${NAVY}; color: #fff; border-radius: 50%; width: 26px; height: 26px; line-height: 26px; text-align: center; font-size: 11pt; margin-right: 10px; }
-  h3 { font-size: 12pt; color: ${NAVY}; margin: 14px 0 4px; break-after: avoid; }
-  h4 { font-size: 11pt; color: ${NAVY}; margin: 10px 0 3px; break-after: avoid; }
+  section h2 { font-size: 15pt; color: #00205B; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #69cce6; break-after: avoid; }
+  section h2 span { display: inline-block; background: #00205B; color: #fff; border-radius: 50%; width: 26px; height: 26px; line-height: 26px; text-align: center; font-size: 11pt; margin-right: 10px; }
+  h3 { font-size: 12pt; color: #00205B; margin: 14px 0 4px; break-after: avoid; }
+  h4 { font-size: 11pt; color: #00205B; margin: 10px 0 3px; break-after: avoid; }
   p { margin: 0 0 8px; } ul, ol { margin: 4px 0 10px; padding-left: 22px; } li { margin-bottom: 3px; }
   figure { margin: 10px 0 14px; break-inside: avoid; } figure img { width: 100%; border: 1px solid #d5dbe6; border-radius: 6px; display: block; }
   figcaption { font-size: 8.5pt; color: #6b7a99; margin-top: 4px; }
-  a { color: ${NAVY}; font-weight: 600; }
-  .contact { margin-top: 28px; padding: 14px 18px; border-radius: 8px; background: #eef7fb; border-left: 5px solid #69cce6; font-weight: 600; color: ${NAVY}; break-inside: avoid; }
+  a { color: #00205B; font-weight: 600; }
+  .contact { margin-top: 28px; padding: 14px 18px; border-radius: 8px; background: #eef7fb; border-left: 5px solid #69cce6; font-weight: 600; color: #00205B; break-inside: avoid; }
 ${extraCss}
 </style></head><body>
   <div class="cover"><div class="eyebrow">Doerr Institute for New Leaders · CoachRICE</div><h1>${escapeHtml(title)}</h1>${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div>

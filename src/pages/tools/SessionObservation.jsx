@@ -22,8 +22,8 @@ import { appConfirm } from '../../lib/appConfirm'
 import { setLeaveGuard, askUnsaved } from '../../lib/leaveGuard'
 
 const C = {
-  navy: '#00205B', gray: '#7C7E7F', white: '#FFFFFF', sky: '#69cce6', blue: '#78b3e0',
-  orange: '#ff8200', green: '#c9d647', border: '#e2e6ec', soft: '#f0f2f5',
+  navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', white: 'var(--cr-surface)', sky: 'var(--cr-sky)', blue: 'var(--cr-blue)',
+  orange: 'var(--cr-orange)', green: 'var(--cr-lime)', border: 'var(--cr-border)', soft: 'var(--cr-soft)',
 }
 const font = "'Montserrat', sans-serif"
 // Short names for the competency side bar.
@@ -817,7 +817,7 @@ export default function SessionObservation() {
                     const elsewhere = !mine && (isCrf ? !!person.review : person.forms.some((f) => f.formNumber === n))
                     const done = mine ? (isCrf ? missingReviewItems({ ...emptyReview(), ...(mine.review || {}) }).length === 0 : isCompleteDraft(mine)) : false
                     const status = mine ? (done ? 'Complete' : 'In progress') : elsewhere ? 'Saved by another mentor coach' : 'Not started'
-                    const dot = mine ? (done ? C.navy : C.orange) : '#9AA3B5'
+                    const dot = mine ? (done ? C.navy : C.orange) : 'var(--cr-faint)'
                     const active = isCrf ? mode === 'review' : mode === 'sof' && focusStart && pick.formNumber === n
                     const go = () => {
                       if (isCrf) { setFocusStart(false); setMode('review'); setCrfRequest(mine ? { id: mine.id, n: Date.now() } : { participantId: person.id, n: Date.now() }); return }
@@ -831,7 +831,7 @@ export default function SessionObservation() {
                       <div key={n} style={{ flex: '1 1 190px', border: `${active ? 2 : 1}px solid ${active ? C.navy : C.border}`, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                         <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, color: C.gray }}>{isCrf ? 'COMPETENCY REVIEW FORM' : `SOF #${n}`}</div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: C.navy }}>
-                          <span style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box', background: mine ? dot : '#fff', border: `2px solid ${dot}` }} />
+                          <span style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box', background: mine ? dot : 'var(--cr-surface)', border: `2px solid ${dot}` }} />
                           {status}
                         </div>
                         {mine && <div style={small}>Last saved {new Date(mine.updated_at).toLocaleString()}</div>}
@@ -846,7 +846,7 @@ export default function SessionObservation() {
                                 title={`Delete ${isCrf ? 'this Competency Review Form' : `SOF #${n}`}`}
                                 aria-label={`Delete ${isCrf ? 'the Competency Review Form' : `SOF #${n}`} for ${person.name}`}
                                 onClick={() => (isCrf ? deleteReview(mine.id, mine.title || `${person.name} - Competency Review Form`) : deleteDraft(mine.id, mine.title || `${person.name} - SOF #${n}`))}
-                                style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: '#B84A00', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                                style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: 'var(--cr-danger)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
                               >
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
                               </button>
@@ -859,7 +859,7 @@ export default function SessionObservation() {
                 </div>
     )
     return (
-      <Layout active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : focusPerson ? focusPerson.name : 'All SOF/CRF forms'}>
+      <Layout themed active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : focusPerson ? focusPerson.name : 'All SOF/CRF forms'}>
         {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
         <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
           {!crfForm && (focusPerson || focusLoading) && (
@@ -897,15 +897,15 @@ export default function SessionObservation() {
           {(drafts.length > 0 || reviews.length > 0 || allPeople.length > 0) && (
             <div style={card} data-tour="home-saved">
               <h2 style={h2}>Your Saved Forms</h2>
-              {error && <div style={{ color: '#b42318', fontSize: 13, margin: '8px 0' }}>{error}</div>}
+              {error && <div style={{ color: 'var(--cr-error)', fontSize: 13, margin: '8px 0' }}>{error}</div>}
               {[
                 { key: 'progress', label: 'In progress', rows: savedInProgress, open: false, color: C.orange }, // every list starts closed
-                { key: 'complete', label: 'Completed', rows: savedCompleted, open: false, color: '#7a8a16' },
+                { key: 'complete', label: 'Completed', rows: savedCompleted, open: false, color: 'var(--cr-text-lime)' },
               ].map((group) => (
                 <details key={group.key} open={group.open} style={{ borderTop: `1px solid ${C.border}`, padding: '4px 0' }}>
                   <summary style={{ cursor: 'pointer', padding: '10px 0', fontWeight: 800, color: C.navy, fontSize: 14, listStylePosition: 'inside' }}>
                     {group.label}
-                    <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: '#fff', background: group.color, borderRadius: 10, padding: '2px 9px' }}>{group.rows.length}</span>
+                    <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: 'var(--cr-surface)', background: group.color, borderRadius: 10, padding: '2px 9px' }}>{group.rows.length}</span>
                   </summary>
                   {group.rows.length === 0 && (
                     <div style={{ ...small, padding: '0 0 12px' }}>{group.key === 'progress' ? 'Nothing in progress.' : 'No completed forms yet.'}</div>
@@ -931,7 +931,7 @@ export default function SessionObservation() {
                 <details data-tour="home-byparticipant" open={!!viewPerson} style={{ borderTop: `1px solid ${C.border}`, padding: '4px 0' }}>
                   <summary style={{ cursor: 'pointer', padding: '10px 0', fontWeight: 800, color: C.navy, fontSize: 14, listStylePosition: 'inside' }}>
                     By participant
-                    <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: '#fff', background: C.navy, borderRadius: 10, padding: '2px 9px' }}>{peopleAZ.length}</span>
+                    <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: 'var(--cr-surface)', background: C.navy, borderRadius: 10, padding: '2px 9px' }}>{peopleAZ.length}</span>
                   </summary>
                   <div style={{ paddingBottom: 12 }}>
                     <label style={label} htmlFor="obs-by-participant">Choose a participant to see just their reports</label>
@@ -954,7 +954,7 @@ export default function SessionObservation() {
                           <div style={{ fontWeight: 700, color: C.navy }}>
                             SOF #{n} · {viewPerson.name}
                             {mine && (
-                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: '#fff', background: done ? '#7a8a16' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
+                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--cr-surface)', background: done ? 'var(--cr-text-lime)' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
                                 {done ? 'Complete' : 'In progress'}
                               </span>
                             )}
@@ -981,7 +981,7 @@ export default function SessionObservation() {
                           <div style={{ fontWeight: 700, color: C.navy }}>
                             Competency Review Form · {viewPerson.name}
                             {mineReview && (
-                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: '#fff', background: doneReview ? '#7a8a16' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
+                              <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: 'var(--cr-surface)', background: doneReview ? 'var(--cr-text-lime)' : C.orange, borderRadius: 6, padding: '2px 8px' }}>
                                 {doneReview ? 'Complete' : 'In progress'}
                               </span>
                             )}
@@ -1032,7 +1032,7 @@ export default function SessionObservation() {
               Add the participant&rsquo;s coaching session as a transcript, and a recording if you have one. The tool finds evidence for each ICF behavior
               and highlights it in the transcript. You edit the evidence, choose every rating, and save the completed ICF form.
             </p>
-            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '16px 0 18px', padding: '12px 14px', border: `1px solid ${manual ? C.navy : C.border}`, borderRadius: 10, background: manual ? '#eef3fb' : C.white, cursor: 'pointer', fontSize: 13.5, fontWeight: 600, color: C.navy }}>
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '16px 0 18px', padding: '12px 14px', border: `1px solid ${manual ? C.navy : C.border}`, borderRadius: 10, background: manual ? 'var(--cr-tint-blue)' : C.white, cursor: 'pointer', fontSize: 13.5, fontWeight: 600, color: C.navy }}>
               <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} style={{ marginTop: 2, width: 16, height: 16 }} />
               <span>I do not want to upload a transcript or recording. I&rsquo;ll input evidence manually.</span>
             </label>
@@ -1078,7 +1078,7 @@ export default function SessionObservation() {
             {!manual && <p style={{ ...small, marginTop: 14 }}>
               The transcript text is sent to Claude (Anthropic) to find evidence. Recordings are never stored. If you press Save progress, CoachRICE keeps the transcript text and your answers so you can finish later.
             </p>}
-            {error && <div style={{ color: '#b42318', fontSize: 13, margin: '12px 0' }}>{error}</div>}
+            {error && <div style={{ color: 'var(--cr-error)', fontSize: 13, margin: '12px 0' }}>{error}</div>}
             <div style={{ marginTop: 16 }} data-tour="home-continue">
               <button style={btn(true, !ready)} disabled={!ready} onClick={manual ? startWithoutTranscript : loadTranscript}>Continue</button>
               {!pickReady && (
@@ -1097,7 +1097,7 @@ export default function SessionObservation() {
 
   if (stage === 'analyzing') {
     return (
-      <Layout active="observation" pageTitle="Session Observation Form Mentor Coaching">
+      <Layout themed active="observation" pageTitle="Session Observation Form Mentor Coaching">
         <div style={{ fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
           <div style={{ ...card, textAlign: 'center', padding: 40 }}>
             <div style={{ fontWeight: 700, color: C.navy, marginBottom: 14 }}>{progress.label}</div>
@@ -1116,7 +1116,7 @@ export default function SessionObservation() {
   if (stage === 'setup') {
     const speakerIds = [...new Set(turns.map((t) => t.speaker))]
     return (
-      <Layout active="observation" pageTitle="Session Observation Form Mentor Coaching">
+      <Layout themed active="observation" pageTitle="Session Observation Form Mentor Coaching">
         <div style={{ fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
           <div style={card}>
             <h2 style={h2}>Who is who?</h2>
@@ -1141,7 +1141,7 @@ export default function SessionObservation() {
             <p style={{ ...small, marginTop: 14 }}>
               {turns.length} speaker turns found. {turns.some((t) => t.time) ? 'Timestamps found.' : 'No timestamps found, so the form will note that none were recorded.'}
             </p>
-            {error && <div style={{ color: '#b42318', fontSize: 13, margin: '12px 0' }}>{error}</div>}
+            {error && <div style={{ color: 'var(--cr-error)', fontSize: 13, margin: '12px 0' }}>{error}</div>}
             <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
               <button style={btn(false)} onClick={() => setStage('input')}>Back</button>
               <button style={btn(true, !rolesReady || !hasCoach)} disabled={!rolesReady || !hasCoach} onClick={findEvidence}>Find evidence</button>
@@ -1158,7 +1158,7 @@ export default function SessionObservation() {
   const q1Fail = form.q.q1 === 'not_observed' || form.q.q2 === 'not_observed'
 
   return (
-    <Layout active="observation" pageTitle="Session Observation Form Mentor Coaching">
+    <Layout themed active="observation" pageTitle="Session Observation Form Mentor Coaching">
       {tour === 'form' && <GuidedTour steps={FORM_TOUR} onClose={closeTour} font={font} />}
       <div style={{ fontFamily: font, maxWidth: 1400, margin: '0 auto', padding: 32 }}>
       <div style={{ marginBottom: 14 }}>
@@ -1204,11 +1204,11 @@ export default function SessionObservation() {
                       <button key={n} type="button" aria-pressed={chosen} onClick={() => setRelink((r) => ({ ...r, formNumber: n }))}
                         style={{
                           fontFamily: font, fontWeight: 800, fontSize: 13, padding: '8px 16px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
-                          border: `2px solid ${chosen ? (taken ? C.orange : C.navy) : C.border}`, background: chosen ? (taken ? '#fff7ed' : C.navy) : C.white,
-                          color: chosen ? (taken ? '#9a3412' : C.white) : C.navy,
+                          border: `2px solid ${chosen ? (taken ? C.orange : C.navy) : C.border}`, background: chosen ? (taken ? 'var(--cr-tint-orange)' : C.navy) : C.white,
+                          color: chosen ? (taken ? 'var(--cr-text-orange)' : C.white) : C.navy,
                         }}>
                         SOF #{n}
-                        <span style={{ display: 'block', fontSize: 10.5, fontWeight: 600, color: chosen && !taken ? '#dbe4f5' : C.muted }}>{taken ? 'Already saved' : link && link.participantId === relink.participantId && link.formNumber === n ? 'Current' : 'Available'}</span>
+                        <span style={{ display: 'block', fontSize: 10.5, fontWeight: 600, color: chosen && !taken ? 'var(--cr-tint-blue)' : C.muted }}>{taken ? 'Already saved' : link && link.participantId === relink.participantId && link.formNumber === n ? 'Current' : 'Available'}</span>
                       </button>
                     )
                   })}
@@ -1220,13 +1220,13 @@ export default function SessionObservation() {
             </button>
           </div>
           {relink.participantId && relink.formNumber > 0 && relinkTaken(relink.formNumber) && (
-            <div role="alert" style={{ marginTop: 10, border: `1px solid ${C.orange}`, background: '#fff7ed', color: '#9a3412', borderRadius: 10, padding: '10px 14px', fontSize: 13 }}>
+            <div role="alert" style={{ marginTop: 10, border: `1px solid ${C.orange}`, background: 'var(--cr-tint-orange)', color: 'var(--cr-text-orange)', borderRadius: 10, padding: '10px 14px', fontSize: 13 }}>
               <strong>SOF #{relink.formNumber} for {relinkPerson?.name} has already been saved.</strong> A participant can have only one of each form. Choose a different form number.
             </div>
           )}
         </div>
       )}
-      <div data-tour="form-toolbar" style={{ position: 'sticky', top: 0, zIndex: 30, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 16px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', boxShadow: '0 0 0 14px #F6F8FB, 0 2px 8px rgba(0,32,91,0.08)' }}>
+      <div data-tour="form-toolbar" style={{ position: 'sticky', top: 0, zIndex: 30, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 16px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', boxShadow: '0 0 0 14px var(--cr-canvas), 0 2px 8px rgba(0,32,91,0.08)' }}>
         <button style={btn(false, savingDraft)} disabled={savingDraft} onClick={goBack}>&larr; Back to my observations</button>
         <button style={btn(true, savingDraft)} disabled={savingDraft} onClick={() => saveDraft(false)}>{savingDraft ? 'Saving…' : 'Save progress'}</button>
         <button style={btn(false, saving)} disabled={saving} onClick={save}>{saving ? 'Building form…' : 'Download form (.docx)'}</button>
@@ -1272,7 +1272,7 @@ export default function SessionObservation() {
               return (
                 <div key={t.id} id={`turn-${t.id}`} data-turn={t.id}
                   style={{ display: 'flex', gap: 8, padding: '8px 8px', margin: '3px 0', borderRadius: 8, fontSize: 12.5, lineHeight: 1.55,
-                    background: on ? '#eef9fc' : 'transparent', borderLeft: `4px solid ${on ? C.sky : codes.length ? C.blue : 'transparent'}` }}>
+                    background: on ? 'var(--cr-tint-blue)' : 'transparent', borderLeft: `4px solid ${on ? C.sky : codes.length ? C.blue : 'transparent'}` }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 11, fontWeight: 700, color: role === 'coach' ? C.navy : C.gray, marginBottom: 2 }}>
                       {roleName(role)}
@@ -1323,7 +1323,7 @@ export default function SessionObservation() {
                   if (it.first) setActive(it.first)
                   document.getElementById(it.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }}
-                style={{ display: 'block', width: '100%', textAlign: 'center', fontFamily: font, cursor: 'pointer', border: 'none', borderRight: `4px solid ${on ? C.sky : 'transparent'}`, background: on ? '#eef6ff' : 'transparent', borderRadius: 6, padding: '8px 2px', marginBottom: 2, color: C.navy }}>
+                style={{ display: 'block', width: '100%', textAlign: 'center', fontFamily: font, cursor: 'pointer', border: 'none', borderRight: `4px solid ${on ? C.sky : 'transparent'}`, background: on ? 'var(--cr-tint-blue)' : 'transparent', borderRadius: 6, padding: '8px 2px', marginBottom: 2, color: C.navy }}>
                 <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>{it.label}</span>
                 {it.sub && <span style={{ display: 'block', fontSize: 11, color: C.gray, marginTop: 1 }}>{it.sub}</span>}
               </button>
@@ -1389,7 +1389,7 @@ export default function SessionObservation() {
               )
             })}
             <label style={label}>Comments {q1Fail ? '(required: a qualifier is Not Observed)' : ''}</label>
-            <textarea style={{ ...input, minHeight: 90, borderColor: q1Fail && !form.qComments.trim() ? '#b42318' : C.border }}
+            <textarea style={{ ...input, minHeight: 90, borderColor: q1Fail && !form.qComments.trim() ? 'var(--cr-error)' : C.border }}
               value={form.qComments} onChange={(e) => set({ qComments: e.target.value })} />
           </div>
 
@@ -1408,7 +1408,7 @@ export default function SessionObservation() {
                 const items = form.evidence[b.id] || []
                 return (
                   <div key={b.id} id={`beh-${b.id}`} onClick={() => setActive(b.id)}
-                    style={{ border: `2px solid ${isActive ? C.sky : C.border}`, borderRadius: 10, padding: 14, marginTop: 14, background: isActive ? '#f7fcfe' : C.white, scrollMarginTop: 100 }}>
+                    style={{ border: `2px solid ${isActive ? C.sky : C.border}`, borderRadius: 10, padding: 14, marginTop: 14, background: isActive ? 'var(--cr-tint-blue)' : C.white, scrollMarginTop: 100 }}>
                     <div style={{ fontWeight: 700, color: C.navy, fontSize: 13.5, marginBottom: 8 }}>{b.id} {b.text}</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
                       {RATINGS.map((r) => radio(form.ratings[b.id] === r.id, () => set({ ratings: { ...form.ratings, [b.id]: r.id } }), <span title={r.hint}>{r.label}</span>, r.id))}
@@ -1468,7 +1468,7 @@ export default function SessionObservation() {
                                   <div style={{ ...small, marginTop: 6 }}>
                                     This sends the evidence text above and your note to the CoachRICE team. It does not send the transcript, and it does not change your form.
                                   </div>
-                                  {report.error && <div role="alert" style={{ ...small, color: '#9a3412', marginTop: 6 }}>{report.error}</div>}
+                                  {report.error && <div role="alert" style={{ ...small, color: 'var(--cr-text-orange)', marginTop: 6 }}>{report.error}</div>}
                                   <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                                     <button style={btn(true, !report.reason || report.sending)} disabled={!report.reason || report.sending} onClick={sendReport}>
                                       {report.sending ? 'Sending…' : 'Send report'}
@@ -1539,14 +1539,14 @@ export default function SessionObservation() {
                 <div style={small}>You can save now and finish the form later in Word. The saved file keeps what you entered.</div>
               </div>
             ) : (
-              <div style={{ fontSize: 13, marginBottom: 12, color: '#2f6b1f', fontWeight: 700 }}>Everything on the form is complete.</div>
+              <div style={{ fontSize: 13, marginBottom: 12, color: 'var(--cr-text-lime)', fontWeight: 700 }}>Everything on the form is complete.</div>
             )}
             <div style={{ display: 'flex', gap: 10 }}>
               <button style={btn(false, savingDraft)} disabled={savingDraft} onClick={() => saveDraft(false)}>{savingDraft ? 'Saving…' : 'Save progress'}</button>
               <button style={btn(true, saving)} disabled={saving} onClick={save}>{saving ? 'Building form…' : 'Download form (.docx)'}</button>
               <button style={btn(false)} onClick={startOver}>{draftId ? 'Close' : 'Start over'}</button>
               {draftId && (
-                <button style={{ ...btn(false), borderColor: '#b42318', color: '#b42318', marginLeft: 'auto' }} onClick={() => deleteDraft(draftId, draftTitle())}>
+                <button style={{ ...btn(false), borderColor: 'var(--cr-error)', color: 'var(--cr-error)', marginLeft: 'auto' }} onClick={() => deleteDraft(draftId, draftTitle())}>
                   Delete this observation
                 </button>
               )}

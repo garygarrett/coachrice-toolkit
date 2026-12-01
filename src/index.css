@@ -19,10 +19,33 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* Dark mode (src/lib/theme.js): invert the whole app, then flip pictures back.
-   Images marked .theme-invert (the navy logo) are left inverted so they show on the dark sidebar. */
-html.dark { background: #121212; color-scheme: dark; }
-html.dark #root { filter: invert(0.92) hue-rotate(180deg); }
-html.dark #root img:not(.theme-invert),
-html.dark #root video,
-html.dark #root .no-invert { filter: invert(1) hue-rotate(180deg); }
+/* ---- Theme colors (Workbench preview). Light values first, dark values under html.dark.
+   Pages built with these tokens (var(--cr-…)) switch with dark mode; pages still using fixed hex
+   colors sit inside .cr-light-island (set by Layout), which keeps light values. ---- */
+:root, html.dark .cr-light-island {
+  --cr-ink: #00205B; --cr-text: #0f1c3a; --cr-muted: #5B5D5E; --cr-faint: #9AA3B5;
+  --cr-surface: #FFFFFF; --cr-canvas: #F6F8FB; --cr-page: #E9EDF4; --cr-soft: #F1F3F7; --cr-selected: #E6EEFA;
+  --cr-border: #E3E8F0; --cr-border-strong: #D5DCE8;
+  --cr-sky: #69cce6; --cr-blue: #78b3e0; --cr-orange: #ff8200; --cr-lime: #c9d647; --cr-on-accent: #00205B;
+  --cr-danger: #B84A00; --cr-error: #b42318;
+  --cr-tint-orange: #FFF4E8; --cr-text-orange: #9a3412;
+  --cr-tint-lime: #F2F7D6; --cr-text-lime: #4d5b00;
+  --cr-tint-blue: #EEF6FB; --cr-tint-red: #FDECEC; --cr-text-red: #8a1c1c; --cr-border-red: #e8a0a0;
+  --cr-hero: #00205B; --cr-shadow: rgba(0,32,91,0.10);
+}
+html.dark {
+  --cr-ink: #E8EEF9; --cr-text: #E8EEF9; --cr-muted: #AAB5C8; --cr-faint: #6E7A90;
+  --cr-surface: #172033; --cr-canvas: #0F1626; --cr-page: #090E18; --cr-soft: #1F293B; --cr-selected: #24324C;
+  --cr-border: #2B3649; --cr-border-strong: #3A465B;
+  --cr-sky: #69cce6; --cr-blue: #8DC0E8; --cr-orange: #FF9A33; --cr-lime: #C9D647; --cr-on-accent: #00205B;
+  --cr-danger: #FF9F66; --cr-error: #FF8A80;
+  --cr-tint-orange: #3A2914; --cr-text-orange: #FFB97A;
+  --cr-tint-lime: #283214; --cr-text-lime: #D5E27F;
+  --cr-tint-blue: #1A2B42; --cr-tint-red: #3A1C1F; --cr-text-red: #FF9E9E; --cr-border-red: #7A3B3E;
+  --cr-hero: #12295A; --cr-shadow: rgba(0,0,0,0.45);
+  background: #090E18;
+}
+html.dark .cr-shell { color-scheme: dark; }
+html.dark .cr-light-island { color-scheme: light; }
+/* The navy logo turns white on the dark sidebar. */
+html.dark img.theme-invert { filter: brightness(0) invert(1); }
