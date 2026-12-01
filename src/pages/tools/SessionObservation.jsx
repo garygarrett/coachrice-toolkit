@@ -822,9 +822,22 @@ export default function SessionObservation() {
                         </div>
                         {mine && <div style={small}>Last saved {new Date(mine.updated_at).toLocaleString()}</div>}
                         {!elsewhere && (
-                          <button style={{ ...btn(!mine), padding: '8px 14px', alignSelf: 'flex-start' }} onClick={go}>
-                            {mine ? (done ? 'Open' : 'Continue') : 'Start'}
-                          </button>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <button style={{ ...btn(!mine), padding: '8px 14px' }} onClick={go}>
+                              {mine ? (done ? 'Open' : 'Continue') : 'Start'}
+                            </button>
+                            {mine && (
+                              <button
+                                type="button"
+                                title={`Delete ${isCrf ? 'this Competency Review Form' : `SOF #${n}`}`}
+                                aria-label={`Delete ${isCrf ? 'the Competency Review Form' : `SOF #${n}`} for ${person.name}`}
+                                onClick={() => (isCrf ? deleteReview(mine.id, mine.title || `${person.name} - Competency Review Form`) : deleteDraft(mine.id, mine.title || `${person.name} - SOF #${n}`))}
+                                style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${C.border}`, background: C.white, color: '#B84A00', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                              >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+                              </button>
+                            )}
+                          </div>
                         )}
                       </div>
                     )
