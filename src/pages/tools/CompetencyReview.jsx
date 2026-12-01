@@ -7,6 +7,9 @@ import { authFetch } from '../../lib/authFetch'
 import { emptyReview, prefillFromObservations, missingReviewItems } from '../../lib/crf/crfSpec'
 import { downloadCompetencyReview } from '../../lib/crf/fillCrfDocx'
 import { appConfirm } from '../../lib/appConfirm'
+import GuidedTour from '../../components/GuidedTour'
+import { usePageTour } from '../../lib/helpTour'
+import { REVIEW_TOUR } from '../../lib/tourSteps'
 import { setLeaveGuard, askUnsaved } from '../../lib/leaveGuard'
 
 const C = { navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', white: 'var(--cr-surface)', orange: 'var(--cr-orange)', border: 'var(--cr-border)', soft: 'var(--cr-soft)' }
@@ -243,22 +246,26 @@ export default function CompetencyReview({ request = null, onStageChange = null,
   }
 
   const missing = useMemo(() => missingReviewItems(review), [review])
+  // Guided tour of the open review. It never starts by itself: the "?" menu's Tour bubble starts it.
+  const [tour, setTour] = useState(false)
+  usePageTour(stage === 'form' ? () => setTour(true) : null, tour)
   const isDone = (row) => !!row.review && missingReviewItems({ ...emptyReview(), ...row.review }).length === 0
   const existingForPick = pickId ? saved.find((s) => s.participant_id === pickId) : null
 
   if (stage === 'form') {
     return (
       <>
+        {tour && <GuidedTour steps={REVIEW_TOUR} onClose={() => setTour(false)} font={font} />}
         <div ref={rootRef} style={{ paddingRight: panel ? Math.max(0, shownW + 12 - slack.right) : 0 }}>
         <div style={{ maxWidth: 960, margin: panel ? 0 : '0 auto', fontFamily: font }}>
-          <div style={{ position: 'sticky', top: 0, zIndex: 5, background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 14px', marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' , boxShadow: '0 0 0 14px var(--cr-canvas)'}}>
+          <div data-tour="crf-toolbar" style={{ position: 'sticky', top: 0, zIndex: 5, background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 14px', marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' , boxShadow: '0 0 0 14px var(--cr-canvas)'}}>
             <button style={btn(false)} onClick={goBack}>← Back to my reviews</button>
             <button style={btn(true, busy === 'save')} disabled={busy === 'save'} onClick={() => save(false)}>{busy === 'save' ? 'Saving…' : 'Save progress'}</button>
             {link && <button style={btn(false, !!busy)} disabled={!!busy} onClick={refreshFromSofs}>Refresh from Session Observation Forms</button>}
             <button style={btn(false, busy === 'docx')} disabled={busy === 'docx'} onClick={download}>{busy === 'docx' ? 'Preparing…' : 'Download form (.docx)'}</button>
             <span style={{ ...small, marginLeft: 'auto' }}>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
             {sofs.length > 0 && (
-              <div style={{ flexBasis: '100%', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <div data-tour="crf-sofs" style={{ flexBasis: '100%', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <span style={small}>View a Session Observation Form beside this review:</span>
                 {sofs.map((x) => {
                   const done = missingItems({ ...emptyForm(), ...x.form }).length === 0
@@ -280,7 +287,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
           {notice && <div role="status" style={{ background: 'var(--cr-tint-blue)', border: '1px solid var(--cr-sky)', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: C.navy, marginBottom: 12 }}>{notice}</div>}
           {error && <div role="alert" style={{ background: 'var(--cr-tint-red)', border: '1px solid var(--cr-border-red)', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: 'var(--cr-text-red)', marginBottom: 12 }}>{error}</div>}
           <ReviewFields review={review} setReview={setForm} sofs={sofs} onOpenSof={openSof} />
-          <div style={{ ...card, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)' }}>
+          <div data-tour="crf-missing" style={{ ...card, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)' }}>
             <h2 style={h2}>{missing.length ? `Still open (${missing.length})` : 'Everything is filled in'}</h2>
             {missing.length > 0 ? (
               <ul style={{ margin: '6px 0 0 18px', padding: 0, fontSize: 13 }}>{missing.map((m) => <li key={m}>{m}</li>)}</ul>

@@ -5,7 +5,7 @@ import CompetencyReview from './CompetencyReview'
 import GuidedTour from '../../components/GuidedTour'
 import { usePageTour } from '../../lib/helpTour'
 import { HOME_TOUR, FORM_TOUR } from '../../lib/tourSteps'
-import { tourSeen, markTourSeen } from '../../lib/tourSeen'
+import { markTourSeen } from '../../lib/tourSeen'
 import Layout from '../../components/Layout'
 import { useAuth } from '../../context/AuthContext'
 import { authFetch } from '../../lib/authFetch'
@@ -251,13 +251,7 @@ export default function SessionObservation() {
     stage === 'form' ? () => setTour('form') : stage === 'input' && !personParam && !(mode === 'review' && crfStage === 'form') ? startHomeTour : null,
     !!tour,
   )
-  useEffect(() => {
-    if (!profile?.id || (profile.role !== 'mentor' && profile.role !== 'admin_tools')) return undefined
-    const which = stage === 'input' && mode === 'sof' && !personParam && listsLoaded.drafts && listsLoaded.cohorts ? 'home' : stage === 'form' ? 'form' : null
-    if (!which || tour || tourSeen(profile.id, which)) return undefined
-    const t = setTimeout(() => setTour(which), 700)
-    return () => clearTimeout(t)
-  }, [profile?.id, profile?.role, stage, mode, listsLoaded, tour, personParam])
+  // Tours never start by themselves (Dec 2026); people open them from the "?" menu > Tour.
   // A link like /tools/session-observation?tour=home (used by FAQ / Guide) opens the home tour.
   useEffect(() => {
     if (profile?.id && listsLoaded.drafts && listsLoaded.cohorts && new URLSearchParams(window.location.search).get('tour') === 'home') {

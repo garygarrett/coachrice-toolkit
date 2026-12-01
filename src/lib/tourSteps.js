@@ -88,3 +88,65 @@ export const FORM_TOUR = [
     body: 'To replay this tour, select the round ? button at the bottom right, then Tour. FAQ / Guide has written steps and screenshots, and you can email CoachRICE@rice.edu with any question.',
   },
 ]
+
+// Tour of an open Competency Review Form (CompetencyReview.jsx + ReviewFields.jsx). Started from the "?" menu > Tour.
+export const REVIEW_TOUR = [
+  {
+    title: 'Welcome to the Competency Review Form',
+    body: 'This form sums up a participant’s three Session Observation Forms. Much of it is filled in for you from those forms, and you can change anything. This short tour walks through each part.',
+  },
+  {
+    target: '[data-tour="crf-toolbar"]',
+    title: 'Save and download',
+    body: 'Back to my reviews returns you to your forms; if something is not saved yet, it asks whether to save first. Save progress keeps your work, and the form also saves itself about 30 seconds after any change. Refresh from Session Observation Forms re-applies the observations\u2019 ratings after you confirm. Download form (.docx) fills in the original ICF Word form.',
+  },
+  {
+    target: '[data-tour="crf-sofs"]',
+    title: 'See an observation beside the review',
+    body: 'Select SOF #1, #2, or #3 to open that Session Observation Form in a panel on the right, read only. You can keep editing the review while it is open, and drag the panel’s left edge to make it wider.',
+  },
+  {
+    target: '#crf-info',
+    title: 'Form details',
+    body: 'Your name and email, the client’s name, and the level fill in for you when they are empty. Check them, then add anything still missing, such as the client’s email and the review date.',
+  },
+  {
+    target: '#crf-log',
+    title: 'Session log',
+    body: 'The dates of the participant’s saved observations fill in here, one row per form. Add the hours with the client above the log.',
+  },
+  {
+    target: '#crf-c1',
+    title: 'Competency 1: Ethical Practice',
+    body: 'This is Yes when every observation marked both qualifiers Observed, and No if any was Not Observed. Add notes about confidentiality, boundaries, or conflicts of interest if needed.',
+  },
+  {
+    target: '[data-tour="crf-chips"]',
+    title: 'Ratings from the observations',
+    body: 'These chips show how each observation rated this behavior, such as “#1 · Meets”. Select one to open that observation beside the review at this behavior.',
+  },
+  {
+    target: '#crf-c3',
+    title: 'Proficiency for each statement',
+    body: 'A statement starts as Proficiency Demonstrated when any observation rated it Meets or Exceeds, and Not Yet when it was rated but never reached Meets. The Yes / No at the bottom of each competency follows the statements, and you can change any answer.',
+  },
+  {
+    target: '#crf-strengths',
+    title: 'Cumulative feedback',
+    body: 'Write evidence-based feedback for two or three competencies, under Areas of strengths and Areas for development.',
+  },
+  {
+    target: '#crf-sign',
+    title: 'Signatures and attestations',
+    body: 'Type your name and the date, and confirm the statements. You can also sign the downloaded Word form by hand.',
+  },
+  {
+    target: '[data-tour="crf-missing"]',
+    title: 'What is still open',
+    body: 'This box lists anything still blank. When everything is filled in, it turns green and the review counts as Complete.',
+  },
+  {
+    title: 'You are ready',
+    body: 'To replay this tour, select the round ? button at the bottom right, then Tour. FAQ / Guide has written steps and screenshots, and you can email CoachRICE@rice.edu with any question.',
+  },
+]

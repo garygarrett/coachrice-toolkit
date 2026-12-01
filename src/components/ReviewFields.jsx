@@ -146,7 +146,7 @@ export default function ReviewFields({ review, setReview, readOnly = false, sofs
               <div key={b.id} style={{ borderTop: `1px solid ${C.border}`, padding: '12px 0' }}>
                 <div style={{ fontSize: 13, marginBottom: 8 }}><strong style={{ color: C.navy }}>{b.id}</strong> {b.text}</div>
                 {onOpenSof && sofs.some((x) => x.form?.ratings?.[b.id]) && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', margin: '-2px 0 8px' }}>
+                  <div data-tour="crf-chips" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', margin: '-2px 0 8px' }}>
                     <span style={{ fontSize: 11, color: C.gray }}>Session Observation Forms:</span>
                     {sofs.filter((x) => x.form?.ratings?.[b.id]).map((x) => {
                       const rt = x.form.ratings[b.id]
