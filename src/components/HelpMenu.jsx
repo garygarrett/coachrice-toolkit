@@ -8,7 +8,7 @@ import FeedbackDialog from './FeedbackDialog'
 // Report a bug / give feedback, FAQ, and Tour. Each shows its name on hover or keyboard focus.
 // The Tour bubble runs the page's own tour when it has one (see usePageTour in src/lib/helpTour.js);
 // otherwise it opens the Session Observation Form tour for the accounts that have one.
-const C = { navy: '#00205B', sky: '#69cce6', white: '#FFFFFF' }
+const C = { navy: 'var(--cr-ink)', sky: 'var(--cr-sky)', white: 'var(--cr-surface)' }
 const font = "'Montserrat', sans-serif"
 const TOUR_PATH = '/tools/session-observation'
 
@@ -81,7 +81,7 @@ export default function HelpMenu({ hasGuide }) {
         })}
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label="Help" title="Help"
           style={{
-            width: 52, height: 52, borderRadius: '50%', cursor: 'pointer', border: '2px solid #fff', background: C.navy, color: '#fff',
+            width: 52, height: 52, borderRadius: '50%', cursor: 'pointer', border: '2px solid var(--cr-surface)', background: C.navy, color: 'var(--cr-surface)',
             fontFamily: font, fontWeight: 800, fontSize: open ? 22 : 24, lineHeight: 1, boxShadow: '0 4px 14px rgba(0,32,91,0.35)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, position: 'relative',
           }}>

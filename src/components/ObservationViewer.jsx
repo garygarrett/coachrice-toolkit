@@ -4,12 +4,12 @@ import { segmentTurn } from '../lib/sof/annotatedTranscriptPdf'
 import { downloadAnnotatedTranscript, downloadFilledForm, observationTitle } from '../lib/sof/annotatedExport'
 
 // Read-only view of one saved Session Observation Form (for admins). Nothing here can be edited or saved.
-const C = { navy: '#00205B', gray: '#7C7E7F', border: '#e2e6ec', soft: '#f0f2f5', lime: '#c9d647', orange: '#ff8200', muted: '#6b7a99' }
+const C = { navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', border: 'var(--cr-border)', soft: 'var(--cr-soft)', lime: 'var(--cr-lime)', orange: 'var(--cr-orange)', muted: 'var(--cr-muted)' }
 const font = "'Montserrat', sans-serif"
-const box = { border: `1px solid ${C.border}`, borderRadius: 10, padding: '14px 16px', marginBottom: 14, background: '#fff' }
+const box = { border: `1px solid ${C.border}`, borderRadius: 10, padding: '14px 16px', marginBottom: 14, background: 'var(--cr-surface)' }
 const h3 = { fontSize: 14, fontWeight: 800, color: C.navy, margin: '0 0 10px' }
 const lab = { fontSize: 11, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.4px' }
-const btn = { fontFamily: font, fontWeight: 700, fontSize: 12, padding: '8px 14px', borderRadius: 8, border: `1px solid ${C.navy}`, background: '#fff', color: C.navy, cursor: 'pointer' }
+const btn = { fontFamily: font, fontWeight: 700, fontSize: 12, padding: '8px 14px', borderRadius: 8, border: `1px solid ${C.navy}`, background: 'var(--cr-surface)', color: C.navy, cursor: 'pointer' }
 const roleName = (r) => (r === 'coach' ? 'Coach' : r === 'client' ? 'Client' : 'Other')
 const fmt = (d) => (d ? new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '')
 
@@ -17,7 +17,7 @@ function Field({ name, value }) {
   return (
     <div style={{ marginBottom: 8 }}>
       <div style={lab}>{name}</div>
-      <div style={{ fontSize: 13, color: '#0f1c3a', whiteSpace: 'pre-wrap' }}>{value || <span style={{ color: C.gray }}>Blank</span>}</div>
+      <div style={{ fontSize: 13, color: 'var(--cr-text)', whiteSpace: 'pre-wrap' }}>{value || <span style={{ color: C.gray }}>Blank</span>}</div>
     </div>
   )
 }
@@ -63,7 +63,7 @@ export default function ObservationViewer({ record, onBack, embedded = false, fo
         <div style={{ fontSize: 12, color: C.muted, margin: '4px 0 10px' }}>
           {embedded ? '' : `Mentor coach: ${record.owner?.full_name || record.owner?.email || 'Unknown'} · `}Started {fmt(record.created_at)} · Last saved {fmt(record.updated_at)}
         </div>
-        <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: missing.length ? '#fff1de' : '#edf7d0', color: missing.length ? '#a45a00' : '#4d5b00' }}>
+        <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)', color: missing.length ? 'var(--cr-text-orange)' : 'var(--cr-success)' }}>
           {missing.length ? `In progress · ${missing.length} item${missing.length === 1 ? '' : 's'} still blank` : 'Complete'}
         </span>
         <div style={{ fontSize: 11, color: C.muted, marginTop: 10 }}>Read only. This view cannot change the saved record.</div>
@@ -71,7 +71,7 @@ export default function ObservationViewer({ record, onBack, embedded = false, fo
           <button style={btn} disabled={!!busy} onClick={() => run('docx', () => downloadFilledForm(form))}>{busy === 'docx' ? 'Building…' : 'Download ICF form (.docx)'}</button>
           <button style={btn} disabled={!!busy || !turns.length} onClick={() => run('pdf', () => downloadAnnotatedTranscript({ form, turns, roles }))}>{busy === 'pdf' ? 'Making PDF…' : 'Download annotated transcript (PDF)'}</button>
         </div>}
-        {err && <div style={{ color: '#b42318', fontSize: 12, marginTop: 8 }}>{err}</div>}
+        {err && <div style={{ color: 'var(--cr-error)', fontSize: 12, marginTop: 8 }}>{err}</div>}
         {missing.length > 0 && (
           <details style={{ marginTop: 10, fontSize: 12, color: C.muted }}>
             <summary style={{ cursor: 'pointer', fontWeight: 700 }}>What is still blank</summary>

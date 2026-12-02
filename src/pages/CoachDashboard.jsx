@@ -6,17 +6,17 @@ import { supabase } from '../lib/supabase'
 import Layout from '../components/Layout'
 
 const COLORS = {
-  navy: '#00205B',
-  'navy-mid': '#0a2d6e',
-  teal: '#69cce6',
-  orange: '#ff8200',
-  lime: '#c9d647',
-  gray: '#7C7E7F',
-  'gray-light': '#f0f2f5',
-  'gray-border': '#e2e6ec',
-  white: '#ffffff',
-  'text-main': '#0f1c3a',
-  'text-muted': '#6b7a99',
+  navy: 'var(--cr-ink)',
+  'navy-mid': 'var(--cr-ink)',
+  teal: 'var(--cr-sky)',
+  orange: 'var(--cr-orange)',
+  lime: 'var(--cr-lime)',
+  gray: 'var(--cr-muted)',
+  'gray-light': 'var(--cr-soft)',
+  'gray-border': 'var(--cr-border)',
+  white: 'var(--cr-surface)',
+  'text-main': 'var(--cr-text)',
+  'text-muted': 'var(--cr-muted)',
 }
 
 function ToolIcon({ id, size = 16, color = 'currentColor' }) {
@@ -96,10 +96,10 @@ export default function CoachDashboard() {
 
       if (data) {
         const colorMap = {
-          exam: { bg: '#e6f7fc', color: '#0a7fa8' },
-          transcript: { bg: '#fff0e0', color: '#c06000' },
-          ai: { bg: '#fff0e0', color: '#c06000' },
-          audio: { bg: '#f0f2f5', color: '#7C7E7F' },
+          exam: { bg: 'var(--cr-tint-blue)', color: 'var(--cr-text-blue)' },
+          transcript: { bg: 'var(--cr-tint-orange)', color: 'var(--cr-text-orange)' },
+          ai: { bg: 'var(--cr-tint-orange)', color: 'var(--cr-text-orange)' },
+          audio: { bg: 'var(--cr-soft)', color: 'var(--cr-muted)' },
         }
         data.forEach(row => {
           const match = row.key.match(/tool_(\w+)_card_(\w+)/)
@@ -156,7 +156,7 @@ export default function CoachDashboard() {
           examsRes.data.forEach(exam => {
             allActivities.push({
               type: 'exam',
-              dot: '#0a7fa8',
+              dot: 'var(--cr-text-blue)',
               title: 'Practice Exam',
               time: new Date(exam.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
               note: `${exam.overall_score}% — ${exam.overall_score >= 70 ? 'Pass' : 'Needs Work'}`,
@@ -169,7 +169,7 @@ export default function CoachDashboard() {
           transcriptsRes.data.forEach(t => {
             allActivities.push({
               type: 'transcript',
-              dot: '#c06000',
+              dot: 'var(--cr-text-orange)',
               title: 'Transcript Analysis',
               time: new Date(t.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
               note: 'Competency review',
@@ -182,7 +182,7 @@ export default function CoachDashboard() {
           chatsRes.data.forEach(chat => {
             allActivities.push({
               type: 'chat',
-              dot: '#0a7fa8',
+              dot: 'var(--cr-text-blue)',
               title: 'AI Client Session',
               time: new Date(chat.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
               note: 'Practice conversation',
@@ -208,8 +208,8 @@ export default function CoachDashboard() {
     {
       id: 'exam',
       icon: 'exam',
-      bg: colors.exam?.bg || '#e6f7fc',
-      color: colors.exam?.color || '#0a7fa8',
+      bg: colors.exam?.bg || 'var(--cr-tint-blue)',
+      color: colors.exam?.color || 'var(--cr-text-blue)',
       title: content.exam_card_title || TOOL_DEFAULTS.exam.title,
       desc: content.exam_card_description || TOOL_DEFAULTS.exam.desc,
       tag: content.exam_card_tag || TOOL_DEFAULTS.exam.tag,
@@ -218,8 +218,8 @@ export default function CoachDashboard() {
     {
       id: 'transcript',
       icon: 'transcript',
-      bg: colors.transcript?.bg || '#fff0e0',
-      color: colors.transcript?.color || '#c06000',
+      bg: colors.transcript?.bg || 'var(--cr-tint-orange)',
+      color: colors.transcript?.color || 'var(--cr-text-orange)',
       title: content.transcript_card_title || TOOL_DEFAULTS.transcript.title,
       desc: content.transcript_card_description || TOOL_DEFAULTS.transcript.desc,
       tag: content.transcript_card_tag || TOOL_DEFAULTS.transcript.tag,
@@ -228,8 +228,8 @@ export default function CoachDashboard() {
     {
       id: 'ai',
       icon: 'ai',
-      bg: colors.ai?.bg || '#fff0e0',
-      color: colors.ai?.color || '#c06000',
+      bg: colors.ai?.bg || 'var(--cr-tint-orange)',
+      color: colors.ai?.color || 'var(--cr-text-orange)',
       title: content.ai_card_title || TOOL_DEFAULTS.ai.title,
       desc: content.ai_card_description || TOOL_DEFAULTS.ai.desc,
       tag: content.ai_card_tag || TOOL_DEFAULTS.ai.tag,
@@ -247,7 +247,7 @@ export default function CoachDashboard() {
   ]
 
   return (
-    <Layout active="dashboard" pageTitle="Dashboard">
+    <Layout themed active="dashboard" pageTitle="Dashboard">
       <div style={styles.sectionLabel}>Practice Tools</div>
       <div style={styles.toolsGrid}>
         {tools.map((t, i) => (
@@ -271,7 +271,7 @@ export default function CoachDashboard() {
             <div style={styles.toolDesc}>{t.desc}</div>
             <div style={styles.divider}></div>
             <div style={styles.toolFooter}>
-              <span style={{ ...styles.pill, background: i < 1 ? '#e6f7fc' : i < 3 ? '#fff0e0' : '#f0f2f5', color: i < 1 ? '#0a7fa8' : i < 3 ? '#c06000' : COLORS.gray }}>
+              <span style={{ ...styles.pill, background: i < 1 ? 'var(--cr-tint-blue)' : i < 3 ? 'var(--cr-tint-orange)' : 'var(--cr-soft)', color: i < 1 ? 'var(--cr-text-blue)' : i < 3 ? 'var(--cr-text-orange)' : COLORS.gray }}>
                 {t.tag}
               </span>
             </div>
@@ -291,7 +291,7 @@ export default function CoachDashboard() {
               padding: '11px 16px',
               borderBottom: i < arr.length - 1 ? `1px solid ${COLORS['gray-border']}` : 'none',
               alignItems: 'center',
-              background: a.link ? COLORS['gray-light'] : '#fff',
+              background: a.link ? COLORS['gray-light'] : 'var(--cr-surface)',
               cursor: a.link ? 'pointer' : 'default',
               borderRadius: i === arr.length - 1 ? '0 0 9px 9px' : 0,
             }}
@@ -328,7 +328,7 @@ const styles = {
     marginBottom: 28,
   },
   toolCard: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: 10,
     padding: '16px 16px',
@@ -379,7 +379,7 @@ const styles = {
     color: COLORS['text-muted'],
   },
   card: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: 10,
   },

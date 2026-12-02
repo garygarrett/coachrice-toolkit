@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { homeFor } from '../lib/roles'
-import logoImage from '../CoachRICE_White.png'
+import AuthShell from '../components/AuthShell'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -75,34 +75,15 @@ export default function Login() {
 
   if (view === 'forgot') {
     return (
-      <div style={s.container}>
-        <div style={s.brandPanel}>
-          <div style={s.brandBlobTop} />
-          <div style={s.brandBlobBottom} />
-          <div style={s.brandLogo}>
-            <img src={logoImage} alt="CoachRICE" style={{ height: '44px', maxWidth: '160px', objectFit: 'contain' }} />
-          </div>
-          <div style={s.brandBody}>
-            <div style={s.brandEyebrow}>Account Security</div>
-            <div style={s.brandTitle}>Forgot your password? No problem.</div>
-            <div style={s.brandSub}>Enter your email address and we'll send you a secure link to reset your password. The link expires after 24 hours.</div>
-          </div>
-          <div style={s.brandHelp}>
-            <div style={s.brandHelpTitle}>Need help?</div>
-            <div style={s.brandHelpBody}>If you're unable to access your account, contact <a href="mailto:CoachRICE@rice.edu" style={{ color: '#69cce6', textDecoration: 'none' }}>CoachRICE@rice.edu</a></div>
-          </div>
-        </div>
-
-        <div style={s.formPanel}>
-          <div style={s.formInner}>
-            {resetSent ? (
+      <AuthShell eyebrow="Account Security" title="Forgot your password? No problem." subtitle="Enter your email address and we'll send you a secure link to reset your password. The link expires after 24 hours.">
+        {resetSent ? (
               <>
-                <div style={{ ...s.iconBox, background: '#e4f5e9' }}>✅</div>
+                <div style={{ ...s.iconBox, background: 'var(--cr-tint-success)' }}>✅</div>
                 <div style={s.formTitle}>Check your email</div>
                 <div style={s.formSub}>We've sent a password reset link to <strong>{resetEmail}</strong>. The link will expire in 24 hours.</div>
                 <div style={s.notice}>
                   <div style={s.noticeTitle}>Didn't receive the email?</div>
-                  <div style={s.noticeBody}>Check your spam folder, or <button type="button" onClick={() => { setResetSent(false); setResetEmail(''); }} style={{ background: 'none', border: 'none', color: '#00205B', fontWeight: '700', textDecoration: 'none', cursor: 'pointer', padding: 0, fontFamily: "'Montserrat', sans-serif", fontSize: '10px' }}>click here to resend</button>.</div>
+                  <div style={s.noticeBody}>Check your spam folder, or <button type="button" onClick={() => { setResetSent(false); setResetEmail(''); }} style={{ background: 'none', border: 'none', color: 'var(--cr-ink)', fontWeight: '700', textDecoration: 'none', cursor: 'pointer', padding: 0, fontFamily: "'Montserrat', sans-serif", fontSize: '10px' }}>click here to resend</button>.</div>
                 </div>
                 <button
                   onClick={() => {
@@ -110,14 +91,14 @@ export default function Login() {
                     setResetSent(false)
                     setResetEmail('')
                   }}
-                  style={{ ...s.btnSignin, background: 'none', border: '1px solid #e2e6ec', color: '#0f1c3a', fontSize: '10px', fontFamily: "'Montserrat', sans-serif" }}
+                  style={{ ...s.btnSignin, background: 'none', border: '1px solid var(--cr-border)', color: 'var(--cr-text)', fontSize: '10px', fontFamily: "'Montserrat', sans-serif" }}
                 >
                   Back to Sign In
                 </button>
               </>
             ) : (
               <form onSubmit={handleForgotPassword}>
-                <div style={{ ...s.iconBox, background: '#e6f7fc' }}>🔑</div>
+                <div style={{ ...s.iconBox, background: 'var(--cr-tint-blue)' }}>🔑</div>
                 <div style={s.formTitle}>Reset your password</div>
                 <div style={s.formSub}>If this email exists in our system, you will receive a password reset link.</div>
 
@@ -142,33 +123,17 @@ export default function Login() {
                 </button>
 
                 <div style={s.backLink}>
-                  Remember your password? <button type="button" onClick={() => setView('login')} style={{ background: 'none', border: 'none', color: '#00205B', fontWeight: '700', textDecoration: 'none', cursor: 'pointer', padding: 0, fontFamily: "'Montserrat', sans-serif", fontSize: '10px' }}>Back to sign in</button>
+                  Remember your password? <button type="button" onClick={() => setView('login')} style={{ background: 'none', border: 'none', color: 'var(--cr-ink)', fontWeight: '700', textDecoration: 'none', cursor: 'pointer', padding: 0, fontFamily: "'Montserrat', sans-serif", fontSize: '10px' }}>Back to sign in</button>
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      </div>
+      </AuthShell>
     )
   }
 
   return (
-    <div style={s.container}>
-      <div style={s.brandPanel}>
-        <div style={s.brandBlobTop} />
-        <div style={s.brandBlobBottom} />
-        <div style={s.brandLogo}>
-          <img src={logoImage} alt="CoachRICE" style={{ height: '44px', maxWidth: '160px', objectFit: 'contain' }} />
-        </div>
-        <div style={s.brandBody}>
-          <div style={s.brandTitle}>CoachRICE Coaching Toolkit</div>
-          <div style={s.brandSub}>Practice exams, session review, AI coaching practice, and transcript tools — all in one place.</div>
-        </div>
-      </div>
-
-      <div style={s.formPanel}>
-        <div style={s.formInner}>
-          <div style={s.formTitle}>Sign in to CoachRICE Coaching Toolkit</div>
+    <AuthShell title="CoachRICE Coaching Toolkit" subtitle="Practice exams, session review, AI coaching practice, and transcript tools — all in one place.">
+      <div style={s.formTitle}>Sign in to CoachRICE Coaching Toolkit</div>
 
           <form onSubmit={handleSubmit}>
             <div style={s.field}>
@@ -222,9 +187,7 @@ export default function Login() {
               </div>
             </div>
           </form>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 
@@ -236,7 +199,7 @@ const s = {
   },
   brandPanel: {
     width: '45%',
-    background: '#00205B',
+    background: 'var(--cr-ink)',
     display: 'flex',
     flexDirection: 'column',
     padding: '48px 40px',
@@ -273,7 +236,7 @@ const s = {
   brandTitle: {
     fontSize: '26px',
     fontWeight: '800',
-    color: '#fff',
+    color: 'var(--cr-surface)',
     lineHeight: '1.2',
     marginBottom: '16px',
     letterSpacing: '-0.5px',
@@ -290,7 +253,7 @@ const s = {
     fontWeight: '700',
     letterSpacing: '1.6px',
     textTransform: 'uppercase',
-    color: '#69cce6',
+    color: 'var(--cr-sky)',
     marginBottom: '14px',
     fontFamily: "'Montserrat', sans-serif",
   },
@@ -303,7 +266,7 @@ const s = {
   brandHelpTitle: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#69cce6',
+    color: 'var(--cr-sky)',
     marginBottom: '4px',
     fontFamily: "'Montserrat', sans-serif",
   },
@@ -315,7 +278,7 @@ const s = {
   },
   formPanel: {
     flex: '1',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -329,14 +292,14 @@ const s = {
   formTitle: {
     fontSize: '24px',
     fontWeight: '800',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     marginBottom: '28px',
     letterSpacing: '-0.3px',
     fontFamily: "'Montserrat', sans-serif",
   },
   formSub: {
     fontSize: '11px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     marginBottom: '28px',
     lineHeight: '1.6',
     fontFamily: "'Montserrat', sans-serif",
@@ -358,7 +321,7 @@ const s = {
     display: 'block',
     fontSize: '9px',
     fontWeight: '700',
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     marginBottom: '4px',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
@@ -368,12 +331,12 @@ const s = {
     width: '100%',
     height: '44px',
     borderRadius: '7px',
-    border: '1px solid #e2e6ec',
-    background: '#fafbfc',
+    border: '1px solid var(--cr-border)',
+    background: 'var(--cr-soft)',
     padding: '0 14px',
     fontSize: '13px',
     fontFamily: "'Montserrat', sans-serif",
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     outline: 'none',
     transition: 'border-color 0.15s',
     boxSizing: 'border-box',
@@ -384,7 +347,7 @@ const s = {
   },
   forgotLink: {
     fontSize: '10px',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontWeight: '600',
     textDecoration: 'none',
     background: 'none',
@@ -397,8 +360,8 @@ const s = {
     width: '100%',
     height: '44px',
     borderRadius: '7px',
-    background: '#00205B',
-    color: '#fff',
+    background: 'var(--cr-ink)',
+    color: 'var(--cr-surface)',
     border: 'none',
     cursor: 'pointer',
     fontSize: '13px',
@@ -409,45 +372,45 @@ const s = {
     marginBottom: '28px',
   },
   needAccount: {
-    background: '#f0f2f5',
+    background: 'var(--cr-soft)',
     borderRadius: '8px',
-    border: '1px solid #e2e6ec',
+    border: '1px solid var(--cr-border)',
     padding: '14px 16px',
   },
   needAccountTitle: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     marginBottom: '5px',
     fontFamily: "'Montserrat', sans-serif",
   },
   needAccountBody: {
     fontSize: '10px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     lineHeight: '1.7',
     fontFamily: "'Montserrat', sans-serif",
   },
   accountLink: {
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontWeight: '600',
     textDecoration: 'none',
     fontFamily: "'Montserrat', sans-serif",
   },
   errorMsg: {
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontSize: '10px',
-    background: '#fff3e6',
-    border: '1px solid #ffe0b2',
+    background: 'var(--cr-tint-orange)',
+    border: '1px solid var(--cr-border-orange)',
     borderRadius: '6px',
     padding: '10px 12px',
     marginBottom: '12px',
     fontFamily: "'Montserrat', sans-serif",
   },
   successMsg: {
-    color: '#15803d',
+    color: 'var(--cr-success)',
     fontSize: '10px',
-    background: '#f0fdf4',
-    border: '1px solid #bbf7d0',
+    background: 'var(--cr-tint-success)',
+    border: '1px solid var(--cr-border-success)',
     borderRadius: '6px',
     padding: '10px 12px',
     marginBottom: '12px',
@@ -456,7 +419,7 @@ const s = {
   linkBtn: {
     background: 'none',
     border: 'none',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontSize: '10px',
     cursor: 'pointer',
     textDecoration: 'underline',
@@ -465,8 +428,8 @@ const s = {
     fontFamily: "'Montserrat', sans-serif",
   },
   notice: {
-    background: '#f0f2f5',
-    border: '1px solid #e2e6ec',
+    background: 'var(--cr-soft)',
+    border: '1px solid var(--cr-border)',
     borderRadius: '8px',
     padding: '14px 16px',
     marginBottom: '24px',
@@ -474,20 +437,20 @@ const s = {
   noticeTitle: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     marginBottom: '4px',
     fontFamily: "'Montserrat', sans-serif",
   },
   noticeBody: {
     fontSize: '10px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     lineHeight: '1.6',
     fontFamily: "'Montserrat', sans-serif",
   },
   backLink: {
     textAlign: 'center',
     fontSize: '10px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     fontFamily: "'Montserrat', sans-serif",
   },
 }

@@ -38,6 +38,6 @@ const loadingStyle = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  color: '#666',
+  color: 'var(--cr-muted)',
   fontSize: '1rem',
 }

@@ -6,7 +6,7 @@ import LoadingBar from './LoadingBar'
 // Admin > History / Data > Evidence reports: AI evidence that mentor coaches marked as inaccurate.
 // Each row shows the evidence, the reason, who reported it, and opens the full saved Session Observation Form
 // (with its transcript) at the behavior that was reported. Read only.
-const C = { navy: '#00205B', border: '#e2e6ec', muted: '#6b7a99', soft: '#f0f2f5', orange: '#ff8200' }
+const C = { navy: 'var(--cr-ink)', border: 'var(--cr-border)', muted: 'var(--cr-muted)', soft: 'var(--cr-soft)', orange: 'var(--cr-orange)' }
 const REASONS = {
   not_evidence: 'Does not show this behavior',
   wrong_behavior: 'Fits a different behavior',
@@ -65,14 +65,14 @@ export default function EvidenceReports() {
         </select>
         {rows && <span style={{ fontSize: 12.5, color: C.muted }}>{shown.length} report{shown.length === 1 ? '' : 's'}</span>}
       </div>
-      {error && <div role="alert" style={{ color: '#b42318', fontSize: 13, marginBottom: 8 }}>{error}</div>}
+      {error && <div role="alert" style={{ color: 'var(--cr-error)', fontSize: 13, marginBottom: 8 }}>{error}</div>}
       {rows === null && !error && <LoadingBar />}
       {rows && shown.length === 0 && <div style={{ fontSize: 13, color: C.muted }}>No reports yet.</div>}
       {shown.map((r) => (
-        <div key={r.id} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 10, background: '#fff' }}>
+        <div key={r.id} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 10, background: 'var(--cr-surface)' }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: C.navy, color: '#fff' }}>{r.behavior_id}</span>
-            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: '#fff1de', color: '#a45a00' }}>{REASONS[r.reason] || r.reason}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: C.navy, color: 'var(--cr-surface)' }}>{r.behavior_id}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: 'var(--cr-tint-orange)', color: 'var(--cr-text-orange)' }}>{REASONS[r.reason] || r.reason}</span>
             <span style={{ fontSize: 11.5, color: C.muted, marginLeft: 'auto' }}>{fmt(r.created_at)}</span>
           </div>
           <div style={{ fontSize: 12, fontWeight: 700, color: C.navy }}>Evidence shown</div>
@@ -90,7 +90,7 @@ export default function EvidenceReports() {
             <div style={{ marginLeft: 'auto' }}>
               {r.draft_available ? (
                 <button onClick={() => open(r)} disabled={opening === r.id}
-                  style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 700, fontSize: 12.5, color: C.navy, background: '#fff', border: `1px solid ${C.navy}`, borderRadius: 8, padding: '7px 14px', cursor: 'pointer' }}>
+                  style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 700, fontSize: 12.5, color: C.navy, background: 'var(--cr-surface)', border: `1px solid ${C.navy}`, borderRadius: 8, padding: '7px 14px', cursor: 'pointer' }}>
                   {opening === r.id ? 'Opening…' : 'View full SOF and transcript'}
                 </button>
               ) : (

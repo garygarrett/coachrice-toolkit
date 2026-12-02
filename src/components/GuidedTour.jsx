@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-const C = { navy: '#00205B', teal: '#69cce6', gray: '#7C7E7F', border: '#e2e6ec' }
+const C = { navy: 'var(--cr-ink)', teal: 'var(--cr-sky)', gray: 'var(--cr-muted)', border: 'var(--cr-border)' }
 const PAD = 8      // space around the highlighted item
 const BUBBLE_W = 360
 
 // Step-by-step pop-ups. Each step is { target?: 'css selector', title, body }.
 // A step with no target shows in the middle of the screen. A step whose target is not on the page is skipped.
 export default function GuidedTour({ steps, onClose, font = 'Montserrat, sans-serif' }) {
-  const [list] = useState(() => steps.filter((s) => !s.target || document.querySelector(s.target)))
+  // Hidden items (display: none, so no box on screen) count as not on the page.
+  const [list] = useState(() => steps.filter((s) => { if (!s.target) return true; const el = document.querySelector(s.target); return !!el && el.getClientRects().length > 0 }))
   const [i, setI] = useState(0)
   const [rect, setRect] = useState(null)
   const nextBtn = useRef(null)
@@ -87,7 +88,7 @@ export default function GuidedTour({ steps, onClose, font = 'Montserrat, sans-se
     else pos = { top, left: Math.max(12, (size.w - bw) / 2) }
   }
 
-  const btn = (primary) => ({ fontFamily: font, fontWeight: 700, fontSize: 13, padding: '8px 16px', borderRadius: 8, cursor: 'pointer', border: `1.5px solid ${C.navy}`, background: primary ? C.navy : '#fff', color: primary ? '#fff' : C.navy })
+  const btn = (primary) => ({ fontFamily: font, fontWeight: 700, fontSize: 13, padding: '8px 16px', borderRadius: 8, cursor: 'pointer', border: `1.5px solid ${C.navy}`, background: primary ? C.navy : 'var(--cr-surface)', color: primary ? 'var(--cr-surface)' : C.navy })
 
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 2000, fontFamily: font }}>
@@ -95,10 +96,10 @@ export default function GuidedTour({ steps, onClose, font = 'Montserrat, sans-se
       <div style={{ position: 'absolute', inset: 0, background: hl ? 'transparent' : 'rgba(0,32,91,0.55)' }} onClick={(e) => e.stopPropagation()} />
       {hl && <div aria-hidden="true" style={{ position: 'fixed', ...hl, borderRadius: 10, border: `2px solid ${C.teal}`, boxShadow: '0 0 0 9999px rgba(0,32,91,0.55)', pointerEvents: 'none', transition: 'all 0.15s ease' }} />}
       <div ref={bubble} role="dialog" aria-modal="true" aria-label={`Guided tour: ${step.title}`}
-        style={{ position: 'fixed', ...pos, width: bw, background: '#fff', borderRadius: 12, padding: '18px 20px 16px', boxShadow: '0 12px 40px rgba(0,32,91,0.35)', borderTop: `5px solid ${C.teal}` }}>
+        style={{ position: 'fixed', ...pos, width: bw, background: 'var(--cr-surface)', borderRadius: 12, padding: '18px 20px 16px', boxShadow: '0 12px 40px rgba(0,32,91,0.35)', borderTop: `5px solid ${C.teal}` }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: C.gray, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 4 }}>Step {i + 1} of {list.length}</div>
         <div style={{ fontSize: 16, fontWeight: 800, color: C.navy, marginBottom: 6 }}>{step.title}</div>
-        <div style={{ fontSize: 13.5, lineHeight: 1.6, color: '#0f1c3a' }}>{step.body}</div>
+        <div style={{ fontSize: 13.5, lineHeight: 1.6, color: 'var(--cr-text)' }}>{step.body}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16 }}>
           <button type="button" onClick={onClose} style={{ ...btn(false), border: 'none', color: C.gray, padding: '8px 4px', fontWeight: 600 }}>{last ? 'Close' : 'Skip tour'}</button>
           <span style={{ flex: 1 }} />

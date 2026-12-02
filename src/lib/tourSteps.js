@@ -4,8 +4,13 @@
 
 export const HOME_TOUR = [
   {
-    title: 'Welcome to your home page',
-    body: 'This one-minute tour shows what each part of this page does. You can leave at any time, and you can replay it later with the Take a quick tour button.',
+    title: 'Welcome to your forms page',
+    body: 'This one-minute tour shows what each part of this page does. You can leave at any time. To replay it, select the round ? button at the bottom right, then Tour.',
+  },
+  {
+    target: '[data-tour="sidebar-people"]',
+    title: 'Your participants',
+    body: 'Everyone assigned to you is listed here. The four dots under each name are SOF #1, #2, #3 and the Competency Review Form: green is Complete, orange is In progress, and an empty circle is Not started. Select a name to see just that person’s four forms.',
   },
   {
     target: '[data-tour="home-cohort"]',
@@ -15,36 +20,31 @@ export const HOME_TOUR = [
   {
     target: '[data-tour="home-saved"]',
     title: 'Your Saved Forms',
-    body: 'Your Session Observation Forms and Competency Review Forms (tagged CRF) are listed together here. In progress holds forms you have started. Completed holds forms with every field filled in. Select Open to keep working on a form. Delete removes the saved copy for good.',
+    body: 'Your Session Observation Forms and Competency Review Forms (tagged CRF) are listed together here. The lists start closed: select In progress or Completed to open them. Select Open to keep working on a form. Delete removes the saved copy for good.',
   },
   {
     target: '[data-tour="home-byparticipant"]',
     title: 'See one participant at a time',
-    body: 'Open By participant and choose a name. You will see their SOF #1, #2, and #3 and their Competency Review Form, with the status of each. Select Start next to the one you want to begin.',
-  },
-  {
-    target: '[data-tour="home-choice"]',
-    title: 'Choose what to create',
-    body: 'Use these two buttons to switch between a Session Observation Form (one coaching session) and a Competency Review Form (the summary of a participant’s three forms). The page below changes, and you stay where you are.',
+    body: 'Open By participant and choose a name to see their SOF #1, #2, and #3 and their Competency Review Form, with the status of each.',
   },
   {
     target: '[data-tour="home-who"]',
-    title: 'Who is this observation for?',
-    body: 'Choose the participant, then choose SOF #1, #2, or #3. The participant’s name fills in on the ICF form for you. A form number that is already saved cannot be started twice.',
+    title: 'Start or continue a form',
+    body: 'Choose the participant you want to work on. Their four forms appear in a row with the status of each. Select Start to begin one, or Continue to keep working on a saved one. The trash can in a card’s top right corner deletes that saved form.',
   },
   {
     target: '[data-tour="home-transcript"]',
     title: 'Add the transcript',
-    body: 'Choose a .txt or .pdf file, drop one here, or paste the text into the box below. You can also add a recording to listen along. The recording stays on your computer and is never uploaded.',
+    body: 'Choose a .txt or .pdf file, drop one here, or paste the text. You can also add a recording to listen along; it stays on your computer and is never uploaded. No transcript? Tick “I’ll input evidence manually” and type the evidence under each behavior instead.',
   },
   {
     target: '[data-tour="home-continue"]',
     title: 'Continue',
-    body: 'Select Continue. You will name the speakers, and then the tool highlights possible evidence for each ICF behavior. It only suggests. You edit the evidence and choose every rating.',
+    body: 'Select Continue. With a transcript, you name the speakers and the tool highlights possible evidence for each ICF behavior. It only suggests: you edit the evidence and choose every rating. With manual evidence, the form opens straight away.',
   },
   {
-    title: 'That is the home page',
-    body: 'Open a saved form or start a new one to see the form tour. You can find written steps and screenshots in FAQ / Guide, and you can email CoachRICE@rice.edu with any question.',
+    title: 'That is the forms page',
+    body: 'When you select Start on an SOF, the transcript box appears under the cards. Open a form to see the form tour. FAQ / Guide has written steps and screenshots, and you can email CoachRICE@rice.edu with any question.',
   },
 ]
 
@@ -56,17 +56,17 @@ export const FORM_TOUR = [
   {
     target: '[data-tour="form-toolbar"]',
     title: 'Save and download',
-    body: 'Back to my observations saves and returns you home. Save progress keeps your work, and the form also saves itself about 30 seconds after any change. Download form (.docx) fills in the original ICF Word form. The annotated transcript PDF shows your evidence highlighted.',
+    body: 'Back to my observations returns you to your forms; if something is not saved yet, it asks whether to save first. Save progress keeps your work, and the form also saves itself about 30 seconds after any change. Download form (.docx) fills in the original ICF Word form. The annotated transcript PDF shows your evidence highlighted.',
   },
   {
     target: '[data-tour="form-transcript"]',
     title: 'The transcript',
-    body: 'The evidence for the behavior you have selected is highlighted here. If you added a recording, select a timestamp to hear that moment.',
+    body: 'The evidence for the behavior you have selected is highlighted here. If you added a recording, select a timestamp to hear that moment. If you started without a transcript, this panel says so, and you type the evidence yourself.',
   },
   {
     target: '[data-tour="form-add-turn"]',
     title: 'Add evidence',
-    body: 'Select + to add a whole turn as evidence for the selected behavior. You can also select words in the transcript and press Add selected words above. Select the same button again to remove evidence.',
+    body: 'Select + to add a whole turn as evidence for the selected behavior. You can also select words in the transcript and press Add selected words above. Select the same button again to remove evidence. Under each behavior, + Type evidence lets you write evidence in your own words.',
   },
   {
     target: '[data-tour="form-jump"]',
@@ -81,10 +81,72 @@ export const FORM_TOUR = [
   {
     target: '#sec-sign',
     title: 'Sign and finish',
-    body: 'Confirm the attestation, type your name, signature, and date, then use the Save card below to see anything still blank. When every field is filled in, the form moves to Completed.',
+    body: 'Confirm the attestation, type your name, signature, and date. The Save card below lists anything still blank; select an item to jump straight to it. When every field is filled in, the form turns green and moves to Completed.',
   },
   {
     title: 'You are ready',
-    body: 'Select the Take a quick tour button in the top bar to replay this tour. FAQ / Guide has written steps and screenshots, and you can email CoachRICE@rice.edu with any question.',
+    body: 'To replay this tour, select the round ? button at the bottom right, then Tour. FAQ / Guide has written steps and screenshots, and you can email CoachRICE@rice.edu with any question.',
+  },
+]
+
+// Tour of an open Competency Review Form (CompetencyReview.jsx + ReviewFields.jsx). Started from the "?" menu > Tour.
+export const REVIEW_TOUR = [
+  {
+    title: 'Welcome to the Competency Review Form',
+    body: 'This form sums up a participant’s three Session Observation Forms. Much of it is filled in for you from those forms, and you can change anything. This short tour walks through each part.',
+  },
+  {
+    target: '[data-tour="crf-toolbar"]',
+    title: 'Save and download',
+    body: 'Back to my reviews returns you to your forms; if something is not saved yet, it asks whether to save first. Save progress keeps your work, and the form also saves itself about 30 seconds after any change. Refresh from Session Observation Forms re-applies the observations\u2019 ratings after you confirm. Download form (.docx) fills in the original ICF Word form.',
+  },
+  {
+    target: '[data-tour="crf-sofs"]',
+    title: 'See an observation beside the review',
+    body: 'Select SOF #1, #2, or #3 to open that Session Observation Form in a panel on the right, read only. You can keep editing the review while it is open, and drag the panel’s left edge to make it wider.',
+  },
+  {
+    target: '#crf-info',
+    title: 'Form details',
+    body: 'Your name and email, the client’s name, and the level fill in for you when they are empty. Check them, then add anything still missing, such as the client’s email and the review date.',
+  },
+  {
+    target: '#crf-log',
+    title: 'Session log',
+    body: 'The dates of the participant’s saved observations fill in here, one row per form. Add the hours with the client above the log.',
+  },
+  {
+    target: '#crf-c1',
+    title: 'Competency 1: Ethical Practice',
+    body: 'This is Yes when every observation marked both qualifiers Observed, and No if any was Not Observed. Add notes about confidentiality, boundaries, or conflicts of interest if needed.',
+  },
+  {
+    target: '[data-tour="crf-chips"]',
+    title: 'Ratings from the observations',
+    body: 'These chips show how each observation rated this behavior, such as “#1 · Meets”. Select one to open that observation beside the review at this behavior.',
+  },
+  {
+    target: '#crf-c3',
+    title: 'Proficiency for each statement',
+    body: 'A statement starts as Proficiency Demonstrated when any observation rated it Meets or Exceeds, and Not Yet when it was rated but never reached Meets. The Yes / No at the bottom of each competency follows the statements, and you can change any answer.',
+  },
+  {
+    target: '#crf-strengths',
+    title: 'Cumulative feedback',
+    body: 'Write evidence-based feedback for two or three competencies, under Areas of strengths and Areas for development.',
+  },
+  {
+    target: '#crf-sign',
+    title: 'Signatures and attestations',
+    body: 'Type your name and the date, and confirm the statements. You can also sign the downloaded Word form by hand.',
+  },
+  {
+    target: '[data-tour="crf-missing"]',
+    title: 'What is still open',
+    body: 'This box lists anything still blank. When everything is filled in, it turns green and the review counts as Complete.',
+  },
+  {
+    title: 'You are ready',
+    body: 'To replay this tour, select the round ? button at the bottom right, then Tour. FAQ / Guide has written steps and screenshots, and you can email CoachRICE@rice.edu with any question.',
   },
 ]

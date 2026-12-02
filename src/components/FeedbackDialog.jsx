@@ -4,7 +4,7 @@ import { authFetch } from '../lib/authFetch'
 
 // "Report a bug / give feedback" pop-up, opened from the "?" help menu.
 // Sends the message, the kind, and the page the person was on (so the team can find the problem).
-const C = { navy: '#00205B', gray: '#7C7E7F', border: '#e2e6ec', soft: '#f0f2f5', orange: '#ff8200' }
+const C = { navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', border: 'var(--cr-border)', soft: 'var(--cr-soft)', orange: 'var(--cr-orange)' }
 const font = "'Montserrat', sans-serif"
 const MAX = 3000
 
@@ -49,14 +49,14 @@ export default function FeedbackDialog({ onClose }) {
   )
   const btn = (primary, disabled) => ({
     fontFamily: font, fontWeight: 700, fontSize: 13, padding: '10px 18px', borderRadius: 8,
-    border: primary ? 'none' : `1px solid ${C.navy}`, background: primary ? C.navy : '#fff', color: primary ? '#fff' : C.navy,
+    border: primary ? 'none' : `1px solid ${C.navy}`, background: primary ? C.navy : 'var(--cr-surface)', color: primary ? 'var(--cr-surface)' : C.navy,
     cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
   })
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 2100, background: 'rgba(0,32,91,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, fontFamily: font }}>
       <div role="dialog" aria-modal="true" aria-labelledby="feedback-title" onClick={(e) => e.stopPropagation()}
-        style={{ background: '#fff', borderRadius: 14, padding: 24, width: '100%', maxWidth: 480, boxShadow: '0 12px 40px rgba(0,32,91,0.3)' }}>
+        style={{ background: 'var(--cr-surface)', borderRadius: 14, padding: 24, width: '100%', maxWidth: 480, boxShadow: '0 12px 40px rgba(0,32,91,0.3)' }}>
         <h2 id="feedback-title" style={{ margin: '0 0 4px', fontSize: 18, color: C.navy }}>Report a bug or give feedback</h2>
         {sent ? (
           <>
@@ -79,7 +79,7 @@ export default function FeedbackDialog({ onClose }) {
             <div style={{ fontSize: 11.5, color: C.gray, marginTop: 6 }}>
               Please leave out participant and client names and any transcript text.
             </div>
-            {error && <div role="alert" style={{ fontSize: 12.5, color: '#9a3412', marginTop: 8 }}>{error}</div>}
+            {error && <div role="alert" style={{ fontSize: 12.5, color: 'var(--cr-text-orange)', marginTop: 8 }}>{error}</div>}
             <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end' }}>
               <button style={btn(false)} onClick={onClose}>Cancel</button>
               <button style={btn(true, !message.trim() || sending)} disabled={!message.trim() || sending} onClick={send}>{sending ? 'Sending…' : 'Send'}</button>

@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { homeFor } from '../lib/roles'
-import logoImage from '../CoachRICE_White.png'
 import { useLoginContent } from '../lib/loginContent'
+import AuthShell from '../components/AuthShell'
 
 // Sign-in for Mentor Coaches and Admins (tool-only accounts).
 //   First time: enter the one-time access code, then choose an email and password.
@@ -140,16 +140,8 @@ export default function AccountSignIn({ kind }) {
   const input = (props) => <input {...props} style={s.input} />
 
   return (
-    <div style={s.page}>
-      <div style={s.card}>
-        <div style={s.header}>
-          <img src={logoImage} alt="CoachRICE" style={s.logo} />
-          <div style={s.headerLabel}>{t('login_header_label')}</div>
-        </div>
-
-        <div style={s.body}>
-          <div style={s.eyebrow}>{t('login_eyebrow')}</div>
-          <h1 style={s.title}>{t(kind === 'mentor' ? 'login_mentor_title' : 'login_admin_title')}</h1>
+    <AuthShell>
+      <h1 style={s.title}>{t(kind === 'mentor' ? 'login_mentor_title' : 'login_admin_title')}</h1>
 
           <div style={s.tabs}>
             <button type="button" onClick={() => go('returning')} style={{ ...s.tab, ...(onReturning ? s.tabOn : {}) }}>{t('login_tab_signin')}</button>
@@ -221,33 +213,31 @@ export default function AccountSignIn({ kind }) {
           <div style={s.footerRow}>
             <button type="button" style={s.linkBtn} onClick={() => navigate('/access')}>{t('login_back_link')}</button>
           </div>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 
 const s = {
-  page: { minHeight: '100vh', background: '#f0f2f5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Montserrat', sans-serif", padding: '24px 16px', boxSizing: 'border-box' },
-  card: { width: '100%', maxWidth: '440px', background: '#fff', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,32,91,0.10)' },
-  header: { background: '#00205B', padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  page: { minHeight: '100vh', background: 'var(--cr-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Montserrat', sans-serif", padding: '24px 16px', boxSizing: 'border-box' },
+  card: { width: '100%', maxWidth: '440px', background: 'var(--cr-surface)', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,32,91,0.10)' },
+  header: { background: 'var(--cr-ink)', padding: '24px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   logo: { height: '32px', width: 'auto', objectFit: 'contain' },
   headerLabel: { fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.55)', letterSpacing: '0.8px', textTransform: 'uppercase' },
   body: { padding: '32px 28px 28px' },
-  eyebrow: { fontSize: '10px', fontWeight: 700, color: '#69cce6', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '10px' },
-  title: { fontSize: '22px', fontWeight: 800, color: '#00205B', margin: '0 0 10px', letterSpacing: '-0.3px' },
-  subtitle: { fontSize: '12px', color: '#6b7a99', lineHeight: 1.7, margin: '0 0 22px' },
-  label: { display: 'block', fontSize: '9px', fontWeight: 700, color: '#0f1c3a', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '6px' },
-  input: { width: '100%', height: '46px', borderRadius: '8px', border: '1px solid #e2e6ec', background: '#fafbfc', padding: '0 14px', fontSize: '15px', fontFamily: "'Montserrat', sans-serif", color: '#0f1c3a', outline: 'none', boxSizing: 'border-box', marginBottom: '16px' },
-  errorBox: { background: '#fff3e6', border: '1px solid #ffe0b2', borderRadius: '6px', padding: '10px 14px', fontSize: '11px', color: '#00205B', marginBottom: '14px', lineHeight: 1.5 },
-  btn: { width: '100%', height: '46px', borderRadius: '8px', background: '#00205B', color: '#fff', border: 'none', fontSize: '13px', fontWeight: 700, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer', marginBottom: '12px' },
-  btnAlt: { width: '100%', height: '46px', borderRadius: '8px', background: '#fff', color: '#00205B', border: '2px solid #00205B', fontSize: '13px', fontWeight: 700, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer', marginBottom: '12px' },
-  tabs: { display: 'flex', gap: '6px', background: '#f0f2f5', borderRadius: '10px', padding: '4px', margin: '4px 0 22px' },
-  tab: { flex: 1, height: '38px', borderRadius: '7px', border: 'none', background: 'transparent', color: '#6b7a99', fontSize: '12px', fontWeight: 700, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer' },
-  tabOn: { background: '#fff', color: '#00205B', boxShadow: '0 1px 4px rgba(0,32,91,0.12)' },
+  eyebrow: { fontSize: '10px', fontWeight: 700, color: 'var(--cr-sky)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '10px' },
+  title: { fontSize: '22px', fontWeight: 800, color: 'var(--cr-ink)', margin: '0 0 10px', letterSpacing: '-0.3px' },
+  subtitle: { fontSize: '12px', color: 'var(--cr-muted)', lineHeight: 1.7, margin: '0 0 22px' },
+  label: { display: 'block', fontSize: '9px', fontWeight: 700, color: 'var(--cr-text)', letterSpacing: '0.8px', textTransform: 'uppercase', marginBottom: '6px' },
+  input: { width: '100%', height: '46px', borderRadius: '8px', border: '1px solid var(--cr-border)', background: 'var(--cr-soft)', padding: '0 14px', fontSize: '15px', fontFamily: "'Montserrat', sans-serif", color: 'var(--cr-text)', outline: 'none', boxSizing: 'border-box', marginBottom: '16px' },
+  errorBox: { background: 'var(--cr-tint-orange)', border: '1px solid var(--cr-border-orange)', borderRadius: '6px', padding: '10px 14px', fontSize: '11px', color: 'var(--cr-ink)', marginBottom: '14px', lineHeight: 1.5 },
+  btn: { width: '100%', height: '46px', borderRadius: '8px', background: 'var(--cr-ink)', color: 'var(--cr-surface)', border: 'none', fontSize: '13px', fontWeight: 700, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer', marginBottom: '12px' },
+  btnAlt: { width: '100%', height: '46px', borderRadius: '8px', background: 'var(--cr-surface)', color: 'var(--cr-ink)', border: '2px solid var(--cr-ink)', fontSize: '13px', fontWeight: 700, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer', marginBottom: '12px' },
+  tabs: { display: 'flex', gap: '6px', background: 'var(--cr-soft)', borderRadius: '10px', padding: '4px', margin: '4px 0 22px' },
+  tab: { flex: 1, height: '38px', borderRadius: '7px', border: 'none', background: 'transparent', color: 'var(--cr-muted)', fontSize: '12px', fontWeight: 700, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer' },
+  tabOn: { background: 'var(--cr-surface)', color: 'var(--cr-ink)', boxShadow: '0 1px 4px rgba(0,32,91,0.12)' },
   linkRow: { textAlign: 'center' },
-  linkBtn: { background: 'none', border: 'none', color: '#6b7a99', fontSize: '11px', fontWeight: 600, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer', padding: 0 },
-  footerRow: { textAlign: 'center', marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #f0f2f5' },
-  helpText: { textAlign: 'center', fontSize: '10px', color: '#6b7a99', margin: '8px 0 0' },
-  link: { color: '#00205B', fontWeight: 600, textDecoration: 'none' },
+  linkBtn: { background: 'none', border: 'none', color: 'var(--cr-muted)', fontSize: '11px', fontWeight: 600, fontFamily: "'Montserrat', sans-serif", cursor: 'pointer', padding: 0 },
+  footerRow: { textAlign: 'center', marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--cr-soft)' },
+  helpText: { textAlign: 'center', fontSize: '10px', color: 'var(--cr-muted)', margin: '8px 0 0' },
+  link: { color: 'var(--cr-ink)', fontWeight: 600, textDecoration: 'none' },
 }

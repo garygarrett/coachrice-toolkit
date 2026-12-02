@@ -8,16 +8,18 @@ import CohortsTab from '../components/CohortsTab'
 import { getDefaultClientPrompt } from '../lib/prompts'
 import { LOGIN_GROUPS, LOGIN_FIELDS } from '../lib/loginContent'
 import { TRANSCRIPT_START_DEFAULTS } from '../lib/transcriptStartDefaults'
+import { appConfirm } from '../lib/appConfirm'
+import { nameParts, joinName } from '../lib/names'
 
 const COLORS = {
-  navy: '#00205B',
-  teal: '#69cce6',
-  gray: '#7C7E7F',
-  'gray-light': '#f0f2f5',
-  'gray-border': '#e2e6ec',
-  white: '#ffffff',
-  'text-main': '#0f1c3a',
-  'text-muted': '#6b7a99',
+  navy: 'var(--cr-ink)',
+  teal: 'var(--cr-sky)',
+  gray: 'var(--cr-muted)',
+  'gray-light': 'var(--cr-soft)',
+  'gray-border': 'var(--cr-border)',
+  white: 'var(--cr-surface)',
+  'text-main': 'var(--cr-text)',
+  'text-muted': 'var(--cr-muted)',
 }
 
 const COMPETENCIES = [
@@ -537,7 +539,7 @@ export default function AdminPanel({ section = 'users' }) {
   }
 
   async function handleDeleteQuestion(q) {
-    if (!window.confirm(`Delete this question? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete this question? This cannot be undone.`))) return
     const { error } = await supabase.from('questions').delete().eq('id', q.id)
     if (error) alert(error.message)
     else {
@@ -568,8 +570,10 @@ export default function AdminPanel({ section = 'users' }) {
   }
 
   const sortedUsers = [...users].sort((a, b) => {
-    let aVal = a[sortColumn]
-    let bVal = b[sortColumn]
+    // First / last name columns sort by the shown value (older rows have only full_name).
+    const pick = (u) => (sortColumn === 'first_name' ? nameParts(u).first : sortColumn === 'last_name' ? nameParts(u).last : u[sortColumn])
+    let aVal = pick(a)
+    let bVal = pick(b)
 
     // Handle null values
     if (aVal === null || aVal === undefined) aVal = ''
@@ -591,7 +595,7 @@ export default function AdminPanel({ section = 'users' }) {
   })
 
   function openEditUser(user) {
-    setEditUserForm(user)
+    setEditUserForm({ ...user, first_name: nameParts(user).first, last_name: nameParts(user).last })
     setEditUserError(null)
     setEditingUser(user)
   }
@@ -608,7 +612,8 @@ export default function AdminPanel({ section = 'users' }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: editUserForm.id,
-          full_name: editUserForm.full_name,
+          first_name: editUserForm.first_name,
+          last_name: editUserForm.last_name,
           email: editUserForm.email,
           role: editUserForm.role,
           is_active: editUserForm.is_active,
@@ -619,7 +624,7 @@ export default function AdminPanel({ section = 'users' }) {
       if (!res.ok) {
         setEditUserError(result.error || 'Failed to update user')
       } else {
-        setSuccessMsg(`${editUserForm.full_name} updated.`)
+        setSuccessMsg(`${joinName(editUserForm.first_name, editUserForm.last_name)} updated.`)
         setEditingUser(null)
         await loadUsers()
       }
@@ -658,7 +663,7 @@ export default function AdminPanel({ section = 'users' }) {
   }
 
   async function handleDeleteUser(user) {
-    if (!window.confirm(`Remove ${user.full_name}? This cannot be undone.`)) return
+    if (!(await appConfirm(`Remove ${user.full_name}? This cannot be undone.`))) return
     const res = await authFetch('/api/delete-user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -747,7 +752,7 @@ export default function AdminPanel({ section = 'users' }) {
   }
 
   async function deleteAccessCode(id, code) {
-    if (!window.confirm(`Delete code "${code}"? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete code "${code}"? This cannot be undone.`))) return
     setAccessCodeError(null)
     setAccessCodeSuccess(null)
     try {
@@ -777,11 +782,11 @@ export default function AdminPanel({ section = 'users' }) {
         Give each mentor coach their own code: saved observations belong to the code, so people who share one code see each other&rsquo;s work.
       </p>
 
-      {accessCodeError && <div style={{ background: '#fff3e6', border: '1px solid #ffe0b2', borderRadius: '6px', padding: '10px 14px', fontSize: '12px', color: '#00205B', marginBottom: '16px' }}>{accessCodeError}</div>}
-      {accessCodeSuccess && <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '10px 14px', fontSize: '12px', color: '#15803d', marginBottom: '16px' }}>{accessCodeSuccess}</div>}
+      {accessCodeError && <div style={{ background: 'var(--cr-tint-orange)', border: '1px solid var(--cr-border-orange)', borderRadius: '6px', padding: '10px 14px', fontSize: '12px', color: 'var(--cr-ink)', marginBottom: '16px' }}>{accessCodeError}</div>}
+      {accessCodeSuccess && <div style={{ background: 'var(--cr-tint-success)', border: '1px solid var(--cr-border-success)', borderRadius: '6px', padding: '10px 14px', fontSize: '12px', color: 'var(--cr-success)', marginBottom: '16px' }}>{accessCodeSuccess}</div>}
 
       {/* Add new code form */}
-      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '24px', marginBottom: '28px' }}>
+      <div style={{ background: 'var(--cr-surface)', border: '1px solid var(--cr-border)', borderRadius: '10px', padding: '24px', marginBottom: '28px' }}>
         <h3 style={{ fontSize: '13px', fontWeight: 700, color: COLORS.navy, margin: '0 0 16px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Add New Access Code</h3>
         <form onSubmit={createAccessCode} style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <div style={{ flex: '1', minWidth: '160px' }}>
@@ -792,7 +797,7 @@ export default function AdminPanel({ section = 'users' }) {
               onChange={e => setNewCodeForm(v => ({ ...v, code: e.target.value }))}
               placeholder="e.g. CoachRICE2026"
               required
-              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #e2e6ec', padding: '0 12px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', boxSizing: 'border-box' }}
+              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid var(--cr-border)', padding: '0 12px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', boxSizing: 'border-box' }}
             />
           </div>
           <div style={{ flex: '2', minWidth: '200px' }}>
@@ -803,7 +808,7 @@ export default function AdminPanel({ section = 'users' }) {
               onChange={e => setNewCodeForm(v => ({ ...v, label: e.target.value }))}
               placeholder="e.g. CoachRICE Spring 2026 Cohort"
               required
-              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #e2e6ec', padding: '0 12px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', boxSizing: 'border-box' }}
+              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid var(--cr-border)', padding: '0 12px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', boxSizing: 'border-box' }}
             />
           </div>
           <div style={{ minWidth: '140px' }}>
@@ -811,7 +816,7 @@ export default function AdminPanel({ section = 'users' }) {
             <select
               value={newCodeForm.role}
               onChange={e => setNewCodeForm(v => ({ ...v, role: e.target.value }))}
-              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #e2e6ec', padding: '0 8px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', background: '#fff' }}
+              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid var(--cr-border)', padding: '0 8px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', background: 'var(--cr-surface)' }}
             >
               <option value="student">Student</option>
               <option value="mentor">Mentor coach (one-time sign-up)</option>
@@ -825,13 +830,13 @@ export default function AdminPanel({ section = 'users' }) {
               type="date"
               value={newCodeForm.expiresAt}
               onChange={e => setNewCodeForm(v => ({ ...v, expiresAt: e.target.value }))}
-              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid #e2e6ec', padding: '0 10px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', boxSizing: 'border-box' }}
+              style={{ width: '100%', height: '38px', borderRadius: '6px', border: '1px solid var(--cr-border)', padding: '0 10px', fontSize: '13px', fontFamily: 'Montserrat, sans-serif', boxSizing: 'border-box' }}
             />
           </div>
           <button
             type="submit"
             disabled={accessCodeSubmitting || !newCodeForm.code.trim() || !newCodeForm.label.trim()}
-            style={{ height: '38px', padding: '0 20px', background: COLORS.navy, color: '#fff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: 700, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', whiteSpace: 'nowrap', opacity: accessCodeSubmitting ? 0.7 : 1 }}
+            style={{ height: '38px', padding: '0 20px', background: COLORS.navy, color: 'var(--cr-surface)', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: 700, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', whiteSpace: 'nowrap', opacity: accessCodeSubmitting ? 0.7 : 1 }}
           >
             {accessCodeSubmitting ? 'Adding…' : '+ Add Code'}
           </button>
@@ -839,10 +844,10 @@ export default function AdminPanel({ section = 'users' }) {
       </div>
 
       {/* Existing codes table */}
-      <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: '10px', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--cr-surface)', border: '1px solid var(--cr-border)', borderRadius: '10px', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
           <thead>
-            <tr style={{ background: '#f7f8fa' }}>
+            <tr style={{ background: 'var(--cr-soft)' }}>
               <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '10px', fontWeight: 700, color: COLORS['text-muted'], textTransform: 'uppercase', letterSpacing: '0.5px' }}>Code</th>
               <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '10px', fontWeight: 700, color: COLORS['text-muted'], textTransform: 'uppercase', letterSpacing: '0.5px' }}>Label</th>
               <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '10px', fontWeight: 700, color: COLORS['text-muted'], textTransform: 'uppercase', letterSpacing: '0.5px' }}>Type</th>
@@ -855,11 +860,11 @@ export default function AdminPanel({ section = 'users' }) {
           </thead>
           <tbody>
             {accessCodesLoading ? (
-              <tr><td colSpan={8} style={{ padding: '24px', textAlign: 'center', color: '#999' }}>Loading…</td></tr>
+              <tr><td colSpan={8} style={{ padding: '24px', textAlign: 'center', color: 'var(--cr-muted)' }}>Loading…</td></tr>
             ) : accessCodes.length === 0 ? (
-              <tr><td colSpan={8} style={{ padding: '24px', textAlign: 'center', color: '#999' }}>No access codes yet. Add one above.</td></tr>
+              <tr><td colSpan={8} style={{ padding: '24px', textAlign: 'center', color: 'var(--cr-muted)' }}>No access codes yet. Add one above.</td></tr>
             ) : accessCodes.map(ac => (
-              <tr key={ac.id} style={{ borderTop: '1px solid #f0f2f5' }}>
+              <tr key={ac.id} style={{ borderTop: '1px solid var(--cr-soft)' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 700, color: COLORS.navy, fontFamily: 'monospace', fontSize: '13px' }}>{ac.code}</td>
                 <td style={{ padding: '12px 16px', color: COLORS['text-main'] }}>{ac.label}</td>
                 <td style={{ padding: '12px 16px', fontSize: '12px', color: COLORS['text-main'] }}>
@@ -871,7 +876,7 @@ export default function AdminPanel({ section = 'users' }) {
                     const on = ac.active && !expired && !ac.used_at
                     return (
                       <>
-                        <span style={{ display: 'inline-block', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 700, background: on ? '#dcfce7' : '#f3f4f6', color: on ? '#16a34a' : '#6b7a99' }}>
+                        <span style={{ display: 'inline-block', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 700, background: on ? 'var(--cr-tint-success)' : 'var(--cr-soft)', color: on ? 'var(--cr-success)' : 'var(--cr-muted)' }}>
                           {ac.used_at ? 'Used' : expired ? 'Expired' : ac.active ? 'Active' : 'Inactive'}
                         </span>
                         {ac.used_at && (
@@ -897,7 +902,7 @@ export default function AdminPanel({ section = 'users' }) {
                     if (u.assessments) parts.push(`${u.assessments} assessment${u.assessments === 1 ? '' : 's'}`)
                     if (u.transcriptions) parts.push(`${u.transcriptions} transcription${u.transcriptions === 1 ? '' : 's'}`)
                     if (u.reviews) parts.push(`${u.reviews} review${u.reviews === 1 ? '' : 's'}`)
-                    return parts.length ? parts.map((p) => <div key={p}>{p}</div>) : <span style={{ color: '#999' }}>Not used yet</span>
+                    return parts.length ? parts.map((p) => <div key={p}>{p}</div>) : <span style={{ color: 'var(--cr-muted)' }}>Not used yet</span>
                   })()}
                 </td>
                 <td style={{ padding: '12px 16px', color: COLORS['text-muted'], fontSize: '12px' }}>
@@ -910,21 +915,21 @@ export default function AdminPanel({ section = 'users' }) {
                   <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                     <button
                       onClick={() => toggleAccessCode(ac.id, !ac.active)}
-                      style={{ padding: '5px 12px', borderRadius: '5px', border: '1px solid #e2e6ec', background: '#fff', fontSize: '11px', fontWeight: 600, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', color: COLORS['text-main'] }}
+                      style={{ padding: '5px 12px', borderRadius: '5px', border: '1px solid var(--cr-border)', background: 'var(--cr-surface)', fontSize: '11px', fontWeight: 600, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', color: COLORS['text-main'] }}
                     >
                       {ac.active ? 'Deactivate' : 'Activate'}
                     </button>
                     {ac.role && ac.role !== 'student' && (
                       <button
                         onClick={() => clearCodeData(ac.id, ac.label)}
-                        style={{ padding: '5px 12px', borderRadius: '5px', border: '1px solid #e2e6ec', background: '#fff', fontSize: '11px', fontWeight: 600, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', color: COLORS['text-main'] }}
+                        style={{ padding: '5px 12px', borderRadius: '5px', border: '1px solid var(--cr-border)', background: 'var(--cr-surface)', fontSize: '11px', fontWeight: 600, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', color: COLORS['text-main'] }}
                       >
                         Delete saved data
                       </button>
                     )}
                     <button
                       onClick={() => deleteAccessCode(ac.id, ac.code)}
-                      style={{ padding: '5px 12px', borderRadius: '5px', border: '1px solid #fecaca', background: '#fff', fontSize: '11px', fontWeight: 600, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', color: '#dc2626' }}
+                      style={{ padding: '5px 12px', borderRadius: '5px', border: '1px solid var(--cr-border-red)', background: 'var(--cr-surface)', fontSize: '11px', fontWeight: 600, fontFamily: 'Montserrat, sans-serif', cursor: 'pointer', color: 'var(--cr-text-red)' }}
                     >
                       Delete
                     </button>
@@ -987,7 +992,7 @@ export default function AdminPanel({ section = 'users' }) {
     <div key={tool.id}>
       <div style={s.titleRow}>
         <h1 style={s.heading}>{tool.label}</h1>
-        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 10px', borderRadius: '10px', background: tool.group === 'published' ? '#edf7d0' : '#fff1de', color: tool.group === 'published' ? '#4d5b00' : '#a45a00' }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 10px', borderRadius: '10px', background: tool.group === 'published' ? 'var(--cr-tint-lime)' : 'var(--cr-tint-orange)', color: tool.group === 'published' ? 'var(--cr-text-lime)' : 'var(--cr-text-orange)' }}>
           {tool.group === 'published' ? 'Published' : 'In progress'}
         </span>
       </div>
@@ -1086,7 +1091,7 @@ export default function AdminPanel({ section = 'users' }) {
         </div>
 
         {/* Tile Colors */}
-        <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid #e2e6ec' }}>
+        <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid var(--cr-border)' }}>
           <h3 style={{ fontSize: '13px', fontWeight: 600, marginBottom: '12px', color: COLORS['text-main'] }}>Tile Colors</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px' }}>
             <label style={s.label}>
@@ -1181,7 +1186,7 @@ export default function AdminPanel({ section = 'users' }) {
             gap: '12px',
           }}>
             {(contentValues[`${tool.contentPrefix}_start_badge`] ?? TOOL_PAGE_DEFAULTS[tool.id]?.badge) && (
-              <div style={{ display: 'inline-block', background: '#e0e7ff', color: '#3730a3', padding: '3px 8px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, letterSpacing: '0.5px', width: 'fit-content' }}>
+              <div style={{ display: 'inline-block', background: 'var(--cr-tint-blue)', color: 'var(--cr-text-blue)', padding: '3px 8px', borderRadius: '4px', fontSize: '9px', fontWeight: 700, letterSpacing: '0.5px', width: 'fit-content' }}>
                 {contentValues[`${tool.contentPrefix}_start_badge`] ?? TOOL_PAGE_DEFAULTS[tool.id]?.badge}
               </div>
             )}
@@ -1402,14 +1407,14 @@ export default function AdminPanel({ section = 'users' }) {
             <tbody>
               {filteredQuestions.map(q => (
                 <tr key={q.id} style={{ ...s.trBody, opacity: q.is_active ? 1 : 0.5 }}>
-                  <td style={{ ...s.td, color: '#999', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>{q.id}</td>
+                  <td style={{ ...s.td, color: 'var(--cr-muted)', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>{q.id}</td>
                   <td style={s.td}>
                     <span style={s.compBadge}>{q.competency}</span>
                   </td>
                   <td style={{ ...s.td, maxWidth: '380px' }}>
                     <span style={s.qText}>{q.question.length > 120 ? q.question.slice(0, 120) + '…' : q.question}</span>
                   </td>
-                  <td style={{ ...s.td, fontWeight: '700', color: '#00205B', textAlign: 'center' }}>{q.correct}</td>
+                  <td style={{ ...s.td, fontWeight: '700', color: 'var(--cr-ink)', textAlign: 'center' }}>{q.correct}</td>
                   <td style={s.td}>
                     <span style={q.is_active ? s.badgeActive : s.badgeInactive}>
                       {q.is_active ? 'Active' : 'Inactive'}
@@ -1427,7 +1432,7 @@ export default function AdminPanel({ section = 'users' }) {
                 </tr>
               ))}
               {filteredQuestions.length === 0 && (
-                <tr><td colSpan={6} style={{ ...s.td, textAlign: 'center', color: '#999' }}>
+                <tr><td colSpan={6} style={{ ...s.td, textAlign: 'center', color: 'var(--cr-muted)' }}>
                   {questions.length === 0 ? 'No questions yet — add one above.' : 'No questions match your filter.'}
                 </td></tr>
               )}
@@ -1452,8 +1457,11 @@ export default function AdminPanel({ section = 'users' }) {
           <h2 style={s.formHeading}>Edit User: {editingUser.full_name}</h2>
           <form onSubmit={handleEditUserSubmit}>
             <div style={s.formGrid}>
-              <label style={s.label}>Full Name
-                <input name="full_name" value={editUserForm.full_name} onChange={handleEditUserChange} required style={s.input} />
+              <label style={s.label}>First Name
+                <input name="first_name" value={editUserForm.first_name || ''} onChange={handleEditUserChange} required style={s.input} />
+              </label>
+              <label style={s.label}>Last Name
+                <input name="last_name" value={editUserForm.last_name || ''} onChange={handleEditUserChange} style={s.input} />
               </label>
               <label style={s.label}>Email
                 <input name="email" type="email" value={editUserForm.email} onChange={handleEditUserChange} required style={s.input} />
@@ -1476,8 +1484,8 @@ export default function AdminPanel({ section = 'users' }) {
             {editUserError && <p style={s.errorMsg}>{editUserError}</p>}
             <div style={s.formActions}>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <button type="button" onClick={() => handleResendInvite(editingUser)} style={{ ...s.actionBtn, background: '#fff', border: `1px solid #d1d5db` }}>Resend Invite</button>
-                <button type="button" onClick={() => handleResetPassword(editingUser)} style={{ ...s.actionBtn, background: '#fff', border: `1px solid #d1d5db` }}>Reset Password</button>
+                <button type="button" onClick={() => handleResendInvite(editingUser)} style={{ ...s.actionBtn, background: 'var(--cr-surface)', border: `1px solid var(--cr-border-strong)` }}>Resend Invite</button>
+                <button type="button" onClick={() => handleResetPassword(editingUser)} style={{ ...s.actionBtn, background: 'var(--cr-surface)', border: `1px solid var(--cr-border-strong)` }}>Reset Password</button>
                 <button type="button" onClick={() => handleDeleteUser(editingUser)} style={s.deleteBtn}>Remove</button>
               </div>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
@@ -1495,7 +1503,8 @@ export default function AdminPanel({ section = 'users' }) {
         <thead>
           <tr>
             {[
-              { label: 'Name', col: 'full_name' },
+              { label: 'First Name', col: 'first_name' },
+              { label: 'Last Name', col: 'last_name' },
               { label: 'Email', col: 'email' },
               { label: 'Role', col: 'role' },
               { label: 'Added', col: 'created_at' },
@@ -1518,7 +1527,8 @@ export default function AdminPanel({ section = 'users' }) {
         <tbody>
           {sortedUsers.map(u => (
             <tr key={u.id} style={s.trBody}>
-              <td style={s.td}>{u.full_name}</td>
+              <td style={s.td}>{nameParts(u).first}</td>
+              <td style={s.td}>{nameParts(u).last}</td>
               <td style={s.td}>{u.email}</td>
               <td style={s.td}>
                 <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1536,7 +1546,7 @@ export default function AdminPanel({ section = 'users' }) {
             </tr>
           ))}
           {sortedUsers.length === 0 && (
-            <tr><td colSpan={7} style={{ ...s.td, textAlign: 'center', color: '#999' }}>No users yet.</td></tr>
+            <tr><td colSpan={8} style={{ ...s.td, textAlign: 'center', color: 'var(--cr-muted)' }}>No users yet.</td></tr>
           )}
         </tbody>
       </table>
@@ -1544,7 +1554,7 @@ export default function AdminPanel({ section = 'users' }) {
   )
 
   return (
-    <Layout active={section === 'config' ? 'admin-config' : 'admin-users'} pageTitle={section === 'config' ? 'Tool Configuration' : 'Users / Access Codes'}>
+    <Layout themed active={section === 'config' ? 'admin-config' : 'admin-users'} pageTitle={section === 'config' ? 'Tool Configuration' : 'Users / Access Codes'}>
       <div style={s.tabBar}>
         {(section === 'config'
           ? [
@@ -1586,7 +1596,7 @@ const s = {
     flexWrap: 'wrap',
     rowGap: '4px',
     gap: 0,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '10px',
     marginBottom: 0,
     padding: '4px',
@@ -1612,18 +1622,18 @@ const s = {
     overflowY: 'auto',
   },
   titleRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' },
-  heading: { fontSize: '1.75rem', fontWeight: '700', color: '#00205B', display: 'flex', alignItems: 'center', gap: '0.5rem' },
+  heading: { fontSize: '1.75rem', fontWeight: '700', color: 'var(--cr-ink)', display: 'flex', alignItems: 'center', gap: '0.5rem' },
   countBadge: {
     fontSize: '0.85rem',
     fontWeight: '600',
-    background: '#e8ecf5',
-    color: '#00205B',
+    background: 'var(--cr-border)',
+    color: 'var(--cr-ink)',
     borderRadius: '20px',
     padding: '0.15rem 0.6rem',
   },
   addBtn: {
-    background: '#00205B',
-    color: '#fff',
+    background: 'var(--cr-ink)',
+    color: 'var(--cr-surface)',
     border: 'none',
     borderRadius: '6px',
     padding: '0.55rem 1.1rem',
@@ -1642,56 +1652,56 @@ const s = {
     fontFamily: 'Montserrat, sans-serif',
   },
   successBanner: {
-    background: '#f0fdf4',
-    border: '1px solid #bbf7d0',
-    color: '#15803d',
+    background: 'var(--cr-tint-success)',
+    border: '1px solid var(--cr-border-success)',
+    color: 'var(--cr-success)',
     borderRadius: '6px',
     padding: '0.75rem 1rem',
     marginBottom: '1.5rem',
     fontSize: '0.9rem',
   },
   errorMsg: {
-    color: '#b91c1c',
+    color: 'var(--cr-text-red)',
     fontSize: '0.875rem',
-    background: '#fef2f2',
-    border: '1px solid #fecaca',
+    background: 'var(--cr-tint-red)',
+    border: '1px solid var(--cr-border-red)',
     borderRadius: '6px',
     padding: '0.6rem 0.8rem',
     marginBottom: '1rem',
   },
   formCard: {
-    background: '#fff',
-    border: '1px solid #e5e7eb',
+    background: 'var(--cr-surface)',
+    border: '1px solid var(--cr-border)',
     borderRadius: '10px',
     padding: '1.75rem',
     marginBottom: '1.75rem',
   },
-  formHeading: { fontSize: '1.1rem', fontWeight: '600', color: '#00205B', marginBottom: '1.25rem' },
+  formHeading: { fontSize: '1.1rem', fontWeight: '600', color: 'var(--cr-ink)', marginBottom: '1.25rem' },
   formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.25rem' },
   formGrid2: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem' },
-  label: { display: 'flex', flexDirection: 'column', gap: '0.375rem', fontSize: '0.875rem', fontWeight: '500', color: '#374151' },
-  input: { padding: '0.6rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.9rem', color: '#111', background: '#fff', outline: 'none', fontFamily: 'Montserrat, sans-serif' },
-  textarea: { padding: '0.6rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '0.875rem', color: '#111', background: '#fff', outline: 'none', resize: 'vertical', fontFamily: 'Montserrat, sans-serif', lineHeight: '1.5' },
-  formActions: { display: 'flex', gap: '1.5rem', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', paddingTop: '1.5rem', borderTop: '1px solid #e5e7eb' },
-  cancelBtn: { background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', padding: '0.6rem 1.2rem', fontSize: '0.9rem', cursor: 'pointer', color: '#555', fontFamily: 'Montserrat, sans-serif' },
-  submitBtn: { background: '#00205B', color: '#fff', border: 'none', borderRadius: '6px', padding: '0.6rem 1.4rem', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'Montserrat, sans-serif' },
+  label: { display: 'flex', flexDirection: 'column', gap: '0.375rem', fontSize: '0.875rem', fontWeight: '500', color: 'var(--cr-text)' },
+  input: { padding: '0.6rem 0.75rem', border: '1px solid var(--cr-border-strong)', borderRadius: '6px', fontSize: '0.9rem', color: 'var(--cr-text)', background: 'var(--cr-surface)', outline: 'none', fontFamily: 'Montserrat, sans-serif' },
+  textarea: { padding: '0.6rem 0.75rem', border: '1px solid var(--cr-border-strong)', borderRadius: '6px', fontSize: '0.875rem', color: 'var(--cr-text)', background: 'var(--cr-surface)', outline: 'none', resize: 'vertical', fontFamily: 'Montserrat, sans-serif', lineHeight: '1.5' },
+  formActions: { display: 'flex', gap: '1.5rem', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', paddingTop: '1.5rem', borderTop: '1px solid var(--cr-border)' },
+  cancelBtn: { background: 'var(--cr-surface)', border: '1px solid var(--cr-border-strong)', borderRadius: '6px', padding: '0.6rem 1.2rem', fontSize: '0.9rem', cursor: 'pointer', color: 'var(--cr-muted)', fontFamily: 'Montserrat, sans-serif' },
+  submitBtn: { background: 'var(--cr-ink)', color: 'var(--cr-surface)', border: 'none', borderRadius: '6px', padding: '0.6rem 1.4rem', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer', fontFamily: 'Montserrat, sans-serif' },
   filterRow: { display: 'flex', gap: '0.75rem', marginBottom: '1.25rem', flexWrap: 'wrap' },
-  table: { width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: '10px', overflow: 'hidden', border: '1px solid #e5e7eb', fontSize: '0.9rem' },
-  th: { textAlign: 'left', padding: '0.85rem 1rem', background: '#f9fafb', color: '#6b7280', fontWeight: '600', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid #e5e7eb' },
-  trBody: { borderBottom: '1px solid #f3f4f6' },
-  td: { padding: '0.85rem 1rem', color: '#374151', verticalAlign: 'middle' },
+  table: { width: '100%', borderCollapse: 'collapse', background: 'var(--cr-surface)', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--cr-border)', fontSize: '0.9rem' },
+  th: { textAlign: 'left', padding: '0.85rem 1rem', background: 'var(--cr-soft)', color: 'var(--cr-muted)', fontWeight: '600', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid var(--cr-border)' },
+  trBody: { borderBottom: '1px solid var(--cr-soft)' },
+  td: { padding: '0.85rem 1rem', color: 'var(--cr-text)', verticalAlign: 'middle' },
   actions: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' },
-  actionBtn: { background: 'none', border: '1px solid #d1d5db', borderRadius: '4px', padding: '0.25rem 0.6rem', fontSize: '0.8rem', cursor: 'pointer', color: '#374151', whiteSpace: 'nowrap', fontFamily: 'Montserrat, sans-serif' },
-  deleteBtn: { background: 'none', border: '1px solid #fca5a5', borderRadius: '4px', padding: '0.25rem 0.6rem', fontSize: '0.8rem', cursor: 'pointer', color: '#dc2626', whiteSpace: 'nowrap', fontFamily: 'Montserrat, sans-serif' },
-  badgeCoach: { background: '#eff6ff', color: '#1d4ed8', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
-  badgeAdmin: { background: '#faf5ff', color: '#7e22ce', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
-  badgePaused: { background: '#fef9c3', color: '#854d0e', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
-  badgeActive: { background: '#f0fdf4', color: '#15803d', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
-  badgeInactive: { background: '#f9fafb', color: '#9ca3af', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
-  compBadge: { display: 'inline-block', background: '#e8ecf5', color: '#00205B', fontSize: '0.72rem', fontWeight: '600', padding: '0.2rem 0.5rem', borderRadius: '4px', whiteSpace: 'nowrap' },
-  qText: { fontSize: '0.85rem', color: '#374151', lineHeight: '1.4' },
+  actionBtn: { background: 'none', border: '1px solid var(--cr-border-strong)', borderRadius: '4px', padding: '0.25rem 0.6rem', fontSize: '0.8rem', cursor: 'pointer', color: 'var(--cr-text)', whiteSpace: 'nowrap', fontFamily: 'Montserrat, sans-serif' },
+  deleteBtn: { background: 'none', border: '1px solid var(--cr-border-red)', borderRadius: '4px', padding: '0.25rem 0.6rem', fontSize: '0.8rem', cursor: 'pointer', color: 'var(--cr-text-red)', whiteSpace: 'nowrap', fontFamily: 'Montserrat, sans-serif' },
+  badgeCoach: { background: 'var(--cr-tint-blue)', color: 'var(--cr-text-blue)', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
+  badgeAdmin: { background: 'var(--cr-tint-purple)', color: 'var(--cr-text-purple)', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
+  badgePaused: { background: 'var(--cr-tint-orange)', color: 'var(--cr-text-orange)', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
+  badgeActive: { background: 'var(--cr-tint-success)', color: 'var(--cr-success)', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
+  badgeInactive: { background: 'var(--cr-soft)', color: 'var(--cr-muted)', borderRadius: '4px', padding: '0.2rem 0.55rem', fontSize: '0.8rem', fontWeight: '500' },
+  compBadge: { display: 'inline-block', background: 'var(--cr-border)', color: 'var(--cr-ink)', fontSize: '0.72rem', fontWeight: '600', padding: '0.2rem 0.5rem', borderRadius: '4px', whiteSpace: 'nowrap' },
+  qText: { fontSize: '0.85rem', color: 'var(--cr-text)', lineHeight: '1.4' },
   tilePreview: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: 10,
     padding: '16px 16px',

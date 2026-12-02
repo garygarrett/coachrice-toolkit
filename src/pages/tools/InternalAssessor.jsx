@@ -10,15 +10,15 @@ import { recomputeScores, validateEvaluation } from '../../lib/assessor/scoring'
 import { buildAssessorPdf } from '../../lib/assessor/pdf'
 
 const C = {
-  navy: '#00205B',
-  gray: '#7C7E7F',
-  white: '#FFFFFF',
-  sky: '#69cce6',
-  blue: '#78b3e0',
-  orange: '#ff8200',
-  green: '#c9d647',
-  border: '#e2e6ec',
-  soft: '#f0f2f5',
+  navy: 'var(--cr-ink)',
+  gray: 'var(--cr-muted)',
+  white: 'var(--cr-surface)',
+  sky: 'var(--cr-sky)',
+  blue: 'var(--cr-blue)',
+  orange: 'var(--cr-orange)',
+  green: 'var(--cr-lime)',
+  border: 'var(--cr-border)',
+  soft: 'var(--cr-soft)',
 }
 
 const font = "'Montserrat', sans-serif"
@@ -217,8 +217,8 @@ export default function InternalAssessor() {
   const card = { background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: 24, marginBottom: 20 }
 
   return (
-    <Layout active="assessor" pageTitle="Internal Assessor">
-      <div style={{ maxWidth: 960, margin: '0 auto', padding: 32, fontFamily: font, color: '#0f1c3a' }}>
+    <Layout themed active="assessor" pageTitle="Internal Assessor">
+      <div style={{ maxWidth: 960, margin: '0 auto', padding: 32, fontFamily: font, color: 'var(--cr-text)' }}>
         <div style={card}>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.gray, marginBottom: 10 }}>1. CHOOSE THE RUBRIC</div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -230,7 +230,7 @@ export default function InternalAssessor() {
                 style={{
                   flex: '1 1 260px', textAlign: 'left', padding: '14px 18px', borderRadius: 10, fontFamily: font,
                   border: `2px solid ${versionId === v.id ? C.navy : C.border}`,
-                  background: versionId === v.id ? '#eef3fb' : C.white,
+                  background: versionId === v.id ? 'var(--cr-tint-blue)' : C.white,
                   cursor: running ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -294,7 +294,7 @@ export default function InternalAssessor() {
               </div>
             </div>
           )}
-          {error && <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: '#fff3e6', border: '1px solid #ffe0b2', fontSize: 13 }}>{error}</div>}
+          {error && <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: 'var(--cr-tint-orange)', border: '1px solid var(--cr-border-orange)', fontSize: 13 }}>{error}</div>}
         </div>
 
         {results.length > 0 && (
@@ -313,12 +313,12 @@ export default function InternalAssessor() {
                     {r.status === 'done' ? (
                       <div style={{ fontSize: 12, marginTop: 2 }}>
                         Final score <strong>{r.evaluation.score_calculation.final_score.toFixed(2)}</strong> ·{' '}
-                        <strong style={{ color: r.evaluation.score_calculation.result === 'Pass' ? '#3b7d23' : '#c2410c' }}>
+                        <strong style={{ color: r.evaluation.score_calculation.result === 'Pass' ? 'var(--cr-success)' : 'var(--cr-text-orange)' }}>
                           {r.evaluation.score_calculation.result === 'Pass' ? 'PASS' : 'BELOW PASSING STANDARD'}
                         </strong>{' '}· {VERSIONS[r.versionId].shortLabel}
                       </div>
                     ) : (
-                      <div style={{ fontSize: 12, marginTop: 2, color: '#c2410c' }}>Could not finish: {r.error}</div>
+                      <div style={{ fontSize: 12, marginTop: 2, color: 'var(--cr-text-orange)' }}>Could not finish: {r.error}</div>
                     )}
                   </div>
                   {r.status === 'done' && (

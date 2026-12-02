@@ -6,8 +6,13 @@ import { useAuth } from '../../context/AuthContext'
 import { authFetch } from '../../lib/authFetch'
 import { emptyReview, prefillFromObservations, missingReviewItems } from '../../lib/crf/crfSpec'
 import { downloadCompetencyReview } from '../../lib/crf/fillCrfDocx'
+import { appConfirm } from '../../lib/appConfirm'
+import GuidedTour from '../../components/GuidedTour'
+import { usePageTour } from '../../lib/helpTour'
+import { REVIEW_TOUR } from '../../lib/tourSteps'
+import { setLeaveGuard, askUnsaved } from '../../lib/leaveGuard'
 
-const C = { navy: '#00205B', gray: '#7C7E7F', white: '#FFFFFF', orange: '#ff8200', border: '#e2e6ec', soft: '#f0f2f5' }
+const C = { navy: 'var(--cr-ink)', gray: 'var(--cr-muted)', white: 'var(--cr-surface)', orange: 'var(--cr-orange)', border: 'var(--cr-border)', soft: 'var(--cr-soft)' }
 const font = "'Montserrat', sans-serif"
 const btn = (primary, disabled) => ({
   fontFamily: font, fontWeight: 700, fontSize: 13, padding: '10px 18px', borderRadius: 8,
@@ -171,10 +176,19 @@ export default function CompetencyReview({ request = null, onStageChange = null,
     return () => clearTimeout(t)
   }, [stage, dirty, review, save])
 
+  // Leaving the page with unsaved changes asks first (src/lib/leaveGuard.js).
+  const guardState = useRef({})
+  guardState.current = { dirty: stage === 'form' && dirty, save: () => save(true) }
+  useEffect(() => setLeaveGuard({ isDirty: () => guardState.current.dirty, save: () => guardState.current.save() }), [])
+
   async function goBack() {
     if (dirty) {
-      const ok = await save(true)
-      if (!ok && !window.confirm('Your latest changes could not be saved. Leave anyway?')) return
+      const choice = await askUnsaved()
+      if (choice === 'stay') return
+      if (choice === 'save') {
+        const ok = await save(true)
+        if (!ok && !(await appConfirm({ title: 'Could not save', message: 'Your latest changes could not be saved. Leave anyway?', confirmLabel: 'Leave anyway', danger: true }))) return
+      }
     }
     setStage('start'); setRecordId(null); setLink(null); setNotice(''); setDirty(false); setSofs([]); setPanel(null)
     loadAll(); onChanged?.()
@@ -182,7 +196,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
 
   async function refreshFromSofs() {
     if (!link) return
-    if (!window.confirm('Re-apply the Session Observation Form ratings? This replaces your Proficiency answers with what the forms show.')) return
+    if (!(await appConfirm('Re-apply the Session Observation Form ratings? This replaces your Proficiency answers with what the forms show.'))) return
     setBusy('refresh'); setError('')
     try {
       const sofs = await sofsFor(link.participantId)
@@ -199,7 +213,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
   }
 
   async function remove(id, title) {
-    if (!window.confirm(`Delete "${title}" for good? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete "${title}" for good? This cannot be undone.`))) return
     try { await call('crf-delete', { id }); await loadAll(); onChanged?.() } catch (e) { setError(e.message) }
   }
 
@@ -232,22 +246,26 @@ export default function CompetencyReview({ request = null, onStageChange = null,
   }
 
   const missing = useMemo(() => missingReviewItems(review), [review])
+  // Guided tour of the open review. It never starts by itself: the "?" menu's Tour bubble starts it.
+  const [tour, setTour] = useState(false)
+  usePageTour(stage === 'form' ? () => setTour(true) : null, tour)
   const isDone = (row) => !!row.review && missingReviewItems({ ...emptyReview(), ...row.review }).length === 0
   const existingForPick = pickId ? saved.find((s) => s.participant_id === pickId) : null
 
   if (stage === 'form') {
     return (
       <>
+        {tour && <GuidedTour steps={REVIEW_TOUR} onClose={() => setTour(false)} font={font} />}
         <div ref={rootRef} style={{ paddingRight: panel ? Math.max(0, shownW + 12 - slack.right) : 0 }}>
         <div style={{ maxWidth: 960, margin: panel ? 0 : '0 auto', fontFamily: font }}>
-          <div style={{ position: 'sticky', top: 0, zIndex: 5, background: '#fff', border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 14px', marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div data-tour="crf-toolbar" style={{ position: 'sticky', top: 0, zIndex: 5, background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 14px', marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' , boxShadow: '0 0 0 14px var(--cr-canvas)'}}>
             <button style={btn(false)} onClick={goBack}>← Back to my reviews</button>
             <button style={btn(true, busy === 'save')} disabled={busy === 'save'} onClick={() => save(false)}>{busy === 'save' ? 'Saving…' : 'Save progress'}</button>
             {link && <button style={btn(false, !!busy)} disabled={!!busy} onClick={refreshFromSofs}>Refresh from Session Observation Forms</button>}
             <button style={btn(false, busy === 'docx')} disabled={busy === 'docx'} onClick={download}>{busy === 'docx' ? 'Preparing…' : 'Download form (.docx)'}</button>
             <span style={{ ...small, marginLeft: 'auto' }}>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
             {sofs.length > 0 && (
-              <div style={{ flexBasis: '100%', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <div data-tour="crf-sofs" style={{ flexBasis: '100%', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <span style={small}>View a Session Observation Form beside this review:</span>
                 {sofs.map((x) => {
                   const done = missingItems({ ...emptyForm(), ...x.form }).length === 0
@@ -266,10 +284,10 @@ export default function CompetencyReview({ request = null, onStageChange = null,
             <h1 style={{ fontSize: 20, color: C.navy, margin: 0 }}>{link ? `${link.participantName} – ` : ''}Competency Review Form</h1>
             <div style={small}>ICF Mentor Coaching Competency Review Form – ACC</div>
           </div>
-          {notice && <div role="status" style={{ background: '#eef7fb', border: '1px solid #69cce6', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: C.navy, marginBottom: 12 }}>{notice}</div>}
-          {error && <div role="alert" style={{ background: '#fdecec', border: '1px solid #e8a0a0', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: '#8a1c1c', marginBottom: 12 }}>{error}</div>}
+          {notice && <div role="status" style={{ background: 'var(--cr-tint-blue)', border: '1px solid var(--cr-sky)', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: C.navy, marginBottom: 12 }}>{notice}</div>}
+          {error && <div role="alert" style={{ background: 'var(--cr-tint-red)', border: '1px solid var(--cr-border-red)', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: 'var(--cr-text-red)', marginBottom: 12 }}>{error}</div>}
           <ReviewFields review={review} setReview={setForm} sofs={sofs} onOpenSof={openSof} />
-          <div style={{ ...card, background: missing.length ? '#fff8f0' : '#f6fae6' }}>
+          <div data-tour="crf-missing" style={{ ...card, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)' }}>
             <h2 style={h2}>{missing.length ? `Still open (${missing.length})` : 'Everything is filled in'}</h2>
             {missing.length > 0 ? (
               <ul style={{ margin: '6px 0 0 18px', padding: 0, fontSize: 13 }}>{missing.map((m) => <li key={m}>{m}</li>)}</ul>
@@ -279,7 +297,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
         </div>
         {panel && (
           <aside role="complementary" aria-label={`SOF #${panel.sof.formNumber}`}
-            style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: shownW, background: '#fff', borderLeft: `1px solid ${C.border}`, boxShadow: '-6px 0 24px rgba(0,32,91,0.12)', zIndex: 30, display: 'flex', flexDirection: 'column', fontFamily: font }}>
+            style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: shownW, background: 'var(--cr-surface)', borderLeft: `1px solid ${C.border}`, boxShadow: '-6px 0 24px rgba(0,32,91,0.12)', zIndex: 30, display: 'flex', flexDirection: 'column', fontFamily: font }}>
             <div role="separator" aria-orientation="vertical" aria-label="Drag to resize the side panel" title="Drag to resize" onPointerDown={startDrag}
               style={{ position: 'absolute', left: -5, top: 0, bottom: 0, width: 10, cursor: 'col-resize', zIndex: 31 }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderBottom: `1px solid ${C.border}` }}>
@@ -287,7 +305,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
               <button type="button" aria-label="Close side panel" onClick={() => setPanel(null)} style={{ ...btn(false), padding: '6px 12px', fontSize: 12 }}>Close ✕</button>
             </div>
             <div style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
-              {panel.error && <div role="alert" style={{ color: '#8a1c1c', fontSize: 13 }}>{panel.error}</div>}
+              {panel.error && <div role="alert" style={{ color: 'var(--cr-text-red)', fontSize: 13 }}>{panel.error}</div>}
               {!panel.record && !panel.error && <div style={small}>Loading…</div>}
               {panel.record && <ObservationViewer record={panel.record} embedded focusId={panel.focusId} onBack={() => setPanel(null)} />}
             </div>
@@ -300,7 +318,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
   return (
     <>
       <div style={{ fontFamily: font }}>
-        {error && <div role="alert" style={{ background: '#fdecec', border: '1px solid #e8a0a0', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: '#8a1c1c', marginBottom: 12 }}>{error}</div>}
+        {error && <div role="alert" style={{ background: 'var(--cr-tint-red)', border: '1px solid var(--cr-border-red)', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: 'var(--cr-text-red)', marginBottom: 12 }}>{error}</div>}
         <div style={card}>
           <h2 style={h2}>Start a Competency Review Form</h2>
           <p style={small}>
@@ -315,7 +333,7 @@ export default function CompetencyReview({ request = null, onStageChange = null,
             {people.map((p) => <option key={p.id} value={p.id}>{p.name}{cohorts.length > 1 ? ` (${p.cohortName})` : ''}</option>)}
           </select>
           {existingForPick && (
-            <div style={{ marginTop: 12, background: '#fff8f0', border: `1px solid ${C.orange}`, borderRadius: 8, padding: '10px 12px', fontSize: 13 }}>
+            <div style={{ marginTop: 12, background: 'var(--cr-tint-orange)', border: `1px solid ${C.orange}`, borderRadius: 8, padding: '10px 12px', fontSize: 13 }}>
               <strong>{pickPerson?.name} already has a Competency Review Form.</strong>{' '}
               <button style={{ ...btn(false), padding: '6px 12px', fontSize: 12 }} onClick={() => openSaved(existingForPick.id)}>Open saved review</button>
             </div>

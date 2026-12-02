@@ -7,9 +7,10 @@ import { invalidateGuide } from '../lib/guideAvailability'
 import { GuideBody, guideDocumentHtml, CONTACT_LINE } from '../lib/guideMarkdown'
 import { STARTER_SECTIONS } from '../lib/guideDefaults'
 import GuideEditor from '../components/GuideEditor'
+import { appConfirm } from '../lib/appConfirm'
 
 const font = 'Montserrat, sans-serif'
-const C = { navy: '#00205B', teal: '#69cce6', gray: '#7C7E7F', orange: '#ff8200', lime: '#c9d647', border: '#e2e6ec', muted: '#6b7a99' }
+const C = { navy: 'var(--cr-ink)', teal: 'var(--cr-sky)', gray: 'var(--cr-muted)', orange: 'var(--cr-orange)', lime: 'var(--cr-lime)', border: 'var(--cr-border)', muted: 'var(--cr-muted)' }
 const AUDIENCES = [
   { id: 'participant', label: 'Participants' },
   { id: 'mentor', label: 'Mentor coaches' },
@@ -17,8 +18,8 @@ const AUDIENCES = [
 ]
 const label = (id) => AUDIENCES.find((a) => a.id === id)?.label || id
 
-const card = { background: '#fff', border: `1px solid ${C.border}`, borderRadius: 12, padding: 24, marginBottom: 16 }
-const btn = (primary) => ({ fontFamily: font, fontWeight: 700, fontSize: 13, padding: '9px 16px', borderRadius: 8, cursor: 'pointer', border: `1.5px solid ${C.navy}`, background: primary ? C.navy : '#fff', color: primary ? '#fff' : C.navy })
+const card = { background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: 24, marginBottom: 16 }
+const btn = (primary) => ({ fontFamily: font, fontWeight: 700, fontSize: 13, padding: '9px 16px', borderRadius: 8, cursor: 'pointer', border: `1.5px solid ${C.navy}`, background: primary ? C.navy : 'var(--cr-surface)', color: primary ? 'var(--cr-surface)' : C.navy })
 const input = { fontFamily: font, fontSize: 14, padding: '10px 12px', borderRadius: 8, border: `1px solid ${C.border}`, width: '100%', boxSizing: 'border-box' }
 
 export default function FAQGuide() {
@@ -59,7 +60,7 @@ export default function FAQGuide() {
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
   async function remove(s) {
-    if (!window.confirm(`Delete the section "${s.title}"? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete the section "${s.title}"? This cannot be undone.`))) return
     try { await call('guide-delete', { id: s.id }); if (draft?.id === s.id) setDraft(null); await changed('Section deleted.') } catch (e) { setError(e.message) }
   }
   async function move(i, dir) {
@@ -94,7 +95,7 @@ export default function FAQGuide() {
   const toggleAudience = (id) => setDraft((d) => ({ ...d, audiences: d.audiences.includes(id) ? d.audiences.filter((a) => a !== id) : [...d.audiences, id] }))
 
   return (
-    <Layout active="guide" pageTitle="FAQ / Guide">
+    <Layout themed active="guide" pageTitle="FAQ / Guide">
       <div style={{ fontFamily: font, maxWidth: editing ? 960 : 1180, margin: '0 auto', padding: 32 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <div style={{ flex: 1, minWidth: 260 }}>
@@ -106,8 +107,8 @@ export default function FAQGuide() {
           {isAdmin && <button style={btn(!editing)} onClick={() => { setEditing((v) => !v); setDraft(null); setNotice(''); setError('') }}>{editing ? 'Done editing' : 'Edit guide'}</button>}
         </div>
 
-        {notice && <div role="status" style={{ background: '#eef7fb', border: `1px solid ${C.teal}`, color: C.navy, padding: '10px 14px', borderRadius: 8, marginBottom: 14, fontSize: 13 }}>{notice}</div>}
-        {error && <div role="alert" style={{ background: '#fff4e5', border: `1px solid ${C.orange}`, color: '#7a3d00', padding: '10px 14px', borderRadius: 8, marginBottom: 14, fontSize: 13 }}>{error}</div>}
+        {notice && <div role="status" style={{ background: 'var(--cr-tint-blue)', border: `1px solid ${C.teal}`, color: C.navy, padding: '10px 14px', borderRadius: 8, marginBottom: 14, fontSize: 13 }}>{notice}</div>}
+        {error && <div role="alert" style={{ background: 'var(--cr-tint-orange)', border: `1px solid ${C.orange}`, color: 'var(--cr-text-orange)', padding: '10px 14px', borderRadius: 8, marginBottom: 14, fontSize: 13 }}>{error}</div>}
 
         {sections === null && <p style={{ color: C.muted }}>Loading…</p>}
 
@@ -127,12 +128,12 @@ export default function FAQGuide() {
         {/* ---- Reading view ---- */}
         {sections && sections.length > 0 && !editing && (
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <nav aria-label="In this guide" style={{ flex: '0 0 230px', position: 'sticky', top: 16, maxHeight: 'calc(100vh - 120px)', overflowY: 'auto', background: '#fff', border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 10px' }}>
+            <nav aria-label="In this guide" style={{ flex: '0 0 230px', position: 'sticky', top: 16, maxHeight: 'calc(100vh - 120px)', overflowY: 'auto', background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 10px' }}>
               <div style={{ fontWeight: 800, color: C.navy, margin: '0 8px 8px', fontSize: 13, letterSpacing: '0.03em', textTransform: 'uppercase' }}>In this guide</div>
               {toc.map((t, i) => (
                 <a key={t.id} href={`#guide-${t.id}`} onClick={(e) => { e.preventDefault(); scrollTo(t.id) }}
                   style={{ display: 'flex', gap: 8, alignItems: 'baseline', padding: '7px 8px', borderRadius: 6, color: C.navy, fontWeight: 600, fontSize: 13, lineHeight: 1.35, textDecoration: 'none' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = '#eef6ff' }} onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}>
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--cr-tint-blue)' }} onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}>
                   <span style={{ color: C.muted, minWidth: 16 }}>{i + 1}.</span><span>{t.title}</span>
                 </a>
               ))}
@@ -141,10 +142,10 @@ export default function FAQGuide() {
             {sections.map((s, i) => (
               <section key={s.id} id={`guide-${s.id}`} style={card}>
                 <h2 style={{ margin: '0 0 10px', fontSize: 19, color: C.navy, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <span style={{ background: C.navy, color: '#fff', borderRadius: '50%', width: 28, height: 28, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>{i + 1}</span>
+                  <span style={{ background: C.navy, color: 'var(--cr-surface)', borderRadius: '50%', width: 28, height: 28, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>{i + 1}</span>
                   {s.title}
-                  {isAdmin && (s.audiences || []).length === 0 && <span style={{ fontSize: 11, background: '#fff4e5', color: '#7a3d00', border: `1px solid ${C.orange}`, borderRadius: 999, padding: '2px 8px' }}>Hidden from everyone</span>}
-                  {isAdmin && (s.audiences || []).map((a) => <span key={a} style={{ fontSize: 11, fontWeight: 600, background: '#eef7fb', color: C.navy, borderRadius: 999, padding: '2px 8px' }}>{label(a)}</span>)}
+                  {isAdmin && (s.audiences || []).length === 0 && <span style={{ fontSize: 11, background: 'var(--cr-tint-orange)', color: 'var(--cr-text-orange)', border: `1px solid ${C.orange}`, borderRadius: 999, padding: '2px 8px' }}>Hidden from everyone</span>}
+                  {isAdmin && (s.audiences || []).map((a) => <span key={a} style={{ fontSize: 11, fontWeight: 600, background: 'var(--cr-tint-blue)', color: C.navy, borderRadius: 999, padding: '2px 8px' }}>{label(a)}</span>)}
                 </h2>
                 <GuideBody text={s.body} font={font} />
               </section>
@@ -169,7 +170,7 @@ export default function FAQGuide() {
                     <button style={{ ...btn(false), padding: '6px 10px' }} aria-label={`Move ${s.title} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
                     <button style={{ ...btn(false), padding: '6px 10px' }} aria-label={`Move ${s.title} down`} disabled={i === sections.length - 1} onClick={() => move(i, 1)}>↓</button>
                     <button style={{ ...btn(false), padding: '6px 12px' }} onClick={() => { setDraft({ id: s.id, title: s.title, body: s.body, audiences: s.audiences || [] }); setNotice(''); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }) }}>Edit</button>
-                    <button style={{ ...btn(false), padding: '6px 12px', color: '#a03030', borderColor: '#a03030' }} onClick={() => remove(s)}>Delete</button>
+                    <button style={{ ...btn(false), padding: '6px 12px', color: 'var(--cr-text-red)', borderColor: 'var(--cr-text-red)' }} onClick={() => remove(s)}>Delete</button>
                   </div>
                 ))}
               </div>
@@ -202,7 +203,7 @@ export default function FAQGuide() {
         )}
 
         {sections && (sections.length > 0 || editing) && (
-          <div style={{ marginTop: 8, padding: '14px 18px', borderRadius: 10, background: '#eef7fb', borderLeft: `5px solid ${C.teal}`, color: C.navy, fontWeight: 600, fontSize: 14 }}>
+          <div style={{ marginTop: 8, padding: '14px 18px', borderRadius: 10, background: 'var(--cr-tint-blue)', borderLeft: `5px solid ${C.teal}`, color: C.navy, fontWeight: 600, fontSize: 14 }}>
             For any questions, email <a href="mailto:CoachRICE@rice.edu" style={{ color: C.navy }}>CoachRICE@rice.edu</a>
           </div>
         )}

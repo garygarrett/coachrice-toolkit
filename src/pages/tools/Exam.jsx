@@ -34,10 +34,10 @@ function pickQuestions(allQuestions) {
 }
 
 function proficiencyLabel(pct) {
-  if (pct === 100) return { label: 'Exceeding', color: '#15803d', bg: '#f0fdf4' }
-  if (pct >= 75)   return { label: 'Meeting',   color: '#1d4ed8', bg: '#eff6ff' }
-  if (pct >= 50)   return { label: 'Approaching', color: '#b45309', bg: '#fffbeb' }
-  return                   { label: 'Developing', color: '#b91c1c', bg: '#fef2f2' }
+  if (pct === 100) return { label: 'Exceeding', color: 'var(--cr-success)', bg: 'var(--cr-tint-success)' }
+  if (pct >= 75)   return { label: 'Meeting',   color: 'var(--cr-text-blue)', bg: 'var(--cr-tint-blue)' }
+  if (pct >= 50)   return { label: 'Approaching', color: 'var(--cr-text-orange)', bg: 'var(--cr-tint-orange)' }
+  return                   { label: 'Developing', color: 'var(--cr-text-red)', bg: 'var(--cr-tint-red)' }
 }
 
 const CONTENT_DEFAULTS = {
@@ -47,8 +47,8 @@ const CONTENT_DEFAULTS = {
   exam_start_info_1:   '',
   exam_start_info_2:   '',
   exam_start_info_3:   '',
-  theme_primary_color: '#00205B',
-  theme_page_bg:       '#f0f2f5',
+  theme_primary_color: 'var(--cr-ink)',
+  theme_page_bg:       'var(--cr-soft)',
   theme_font_family:   'system-ui, -apple-system, sans-serif',
 }
 
@@ -218,11 +218,11 @@ export default function Exam() {
   // ─── START SCREEN ───
   if (phase === 'start') {
     return (
-      <Layout active="exam" pageTitle="ACC Practice Exam">
+      <Layout themed active="exam" pageTitle="ACC Practice Exam">
         <div style={{ maxWidth: '900px', margin: '0 auto', padding: '48px 32px', opacity: contentLoaded ? 1 : 0, transition: 'opacity 0.3s ease-in-out' }}>
           <div style={{ marginBottom: '32px' }}>
-            <p style={{ ...s.badge, background: '#e8ecf5', color: '#00205B' }}>{content.exam_start_badge}</p>
-            <h1 style={{ ...s.title, color: '#00205B' }}>{content.exam_start_title}</h1>
+            <p style={{ ...s.badge, background: 'var(--cr-border)', color: 'var(--cr-ink)' }}>{content.exam_start_badge}</p>
+            <h1 style={{ ...s.title, color: 'var(--cr-ink)' }}>{content.exam_start_title}</h1>
             <p style={s.subtitle}>{content.exam_start_subtitle}</p>
             <ul style={s.infoList}>
               {[content.exam_start_info_1, content.exam_start_info_2, content.exam_start_info_3]
@@ -244,14 +244,14 @@ export default function Exam() {
   // ─── SUBMITTING SCREEN ───
   if (submitting) {
     return (
-      <Layout active="exam" pageTitle="ACC Practice Exam">
+      <Layout themed active="exam" pageTitle="ACC Practice Exam">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 200px)' }}>
           <div style={{ textAlign: 'center' }}>
             <div style={{ marginBottom: '24px' }}>
               <LoadingBar />
             </div>
-            <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#00205B', margin: '0 0 8px' }}>Saving your results</h2>
-            <p style={{ fontSize: '14px', color: '#666' }}>Please wait while we process your exam submission...</p>
+            <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--cr-ink)', margin: '0 0 8px' }}>Saving your results</h2>
+            <p style={{ fontSize: '14px', color: 'var(--cr-muted)' }}>Please wait while we process your exam submission...</p>
           </div>
         </div>
       </Layout>
@@ -264,7 +264,7 @@ export default function Exam() {
     const overall = proficiencyLabel(pct)
 
     return (
-      <Layout active="exam" pageTitle="ACC Practice Exam">
+      <Layout themed active="exam" pageTitle="ACC Practice Exam">
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <div style={{ ...s.card, maxWidth: '600px' }}>
             <p style={s.badge}>Exam Complete</p>
@@ -293,18 +293,18 @@ export default function Exam() {
             <h2 style={s.sectionTitle}>Question Review</h2>
             <div style={s.reviewList}>
               {results.scored.map((q, i) => (
-                <div key={q.id} style={{ ...s.reviewItem, borderLeftColor: q.isCorrect ? '#15803d' : '#b91c1c' }}>
+                <div key={q.id} style={{ ...s.reviewItem, borderLeftColor: q.isCorrect ? 'var(--cr-success)' : 'var(--cr-text-red)' }}>
                   <p style={s.reviewQ}><strong>Q{i + 1}.</strong> {q.question}</p>
                   {q.isCorrect ? (
-                    <p style={{ color: '#15803d', fontSize: '0.8rem', margin: '0.3rem 0 0' }}>
+                    <p style={{ color: 'var(--cr-success)', fontSize: '0.8rem', margin: '0.3rem 0 0' }}>
                       ✓ Correct — {q.options[q.correct]}
                     </p>
                   ) : (
                     <>
-                      <p style={{ color: '#b91c1c', fontSize: '0.8rem', margin: '0.3rem 0 0.1rem' }}>
+                      <p style={{ color: 'var(--cr-text-red)', fontSize: '0.8rem', margin: '0.3rem 0 0.1rem' }}>
                         ✗ You chose ({q.userAnswer}) {q.options[q.userAnswer]}
                       </p>
-                      <p style={{ color: '#15803d', fontSize: '0.8rem', margin: '0 0 0.3rem' }}>
+                      <p style={{ color: 'var(--cr-success)', fontSize: '0.8rem', margin: '0 0 0.3rem' }}>
                         ✓ Correct: ({q.correct}) {q.options[q.correct]}
                       </p>
                       <p style={s.reviewExpl}>{q.explanation}</p>
@@ -331,7 +331,7 @@ export default function Exam() {
   const progress = (currentIndex / questions.length) * 100
 
   return (
-    <Layout active="exam" pageTitle="ACC Practice Exam">
+    <Layout themed active="exam" pageTitle="ACC Practice Exam">
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         <div style={s.card}>
           <div style={s.quizHeader}>
@@ -379,14 +379,14 @@ export default function Exam() {
 const s = {
   page: {
     minHeight: '100vh',
-    background: '#f0f2f5',
+    background: 'var(--cr-soft)',
     display: 'flex',
     alignItems: 'flex-start',
     justifyContent: 'center',
     padding: '2rem 1rem',
   },
   card: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '10px',
     boxShadow: '0 2px 16px rgba(0,0,0,0.09)',
     padding: '2rem',
@@ -395,8 +395,8 @@ const s = {
   },
   badge: {
     display: 'inline-block',
-    background: '#e8ecf5',
-    color: '#00205B',
+    background: 'var(--cr-border)',
+    color: 'var(--cr-ink)',
     fontSize: '0.75rem',
     fontWeight: '600',
     letterSpacing: '0.05em',
@@ -408,17 +408,17 @@ const s = {
   title: {
     fontSize: '1.6rem',
     fontWeight: '700',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     margin: '0 0 0.5rem',
   },
   subtitle: {
-    color: '#555',
+    color: 'var(--cr-muted)',
     fontSize: '0.9rem',
     lineHeight: '1.6',
     margin: '0 0 1.25rem',
   },
   infoList: {
-    color: '#444',
+    color: 'var(--cr-text)',
     fontSize: '0.875rem',
     paddingLeft: '1.25rem',
     margin: '0 0 1.75rem',
@@ -426,8 +426,8 @@ const s = {
   },
   primaryBtn: {
     padding: '0.7rem 1.5rem',
-    background: '#00205B',
-    color: '#fff',
+    background: 'var(--cr-ink)',
+    color: 'var(--cr-surface)',
     border: 'none',
     borderRadius: '6px',
     fontSize: '0.95rem',
@@ -436,9 +436,9 @@ const s = {
   },
   secondaryBtn: {
     padding: '0.7rem 1.25rem',
-    background: '#fff',
-    color: '#00205B',
-    border: '1.5px solid #00205B',
+    background: 'var(--cr-surface)',
+    color: 'var(--cr-ink)',
+    border: '1.5px solid var(--cr-ink)',
     borderRadius: '6px',
     fontSize: '0.9rem',
     fontWeight: '600',
@@ -446,8 +446,8 @@ const s = {
   },
   backBtn: {
     padding: '0.7rem 1.25rem',
-    background: '#f5821f',
-    color: '#fff',
+    background: 'var(--cr-orange)',
+    color: 'var(--cr-surface)',
     border: 'none',
     borderRadius: '6px',
     fontSize: '0.9rem',
@@ -461,26 +461,26 @@ const s = {
     marginBottom: '0.75rem',
   },
   counter: {
-    color: '#888',
+    color: 'var(--cr-muted)',
     fontSize: '0.8rem',
   },
   progressTrack: {
     height: '5px',
-    background: '#e5e7eb',
+    background: 'var(--cr-border)',
     borderRadius: '3px',
     marginBottom: '1.5rem',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    background: '#00205B',
+    background: 'var(--cr-ink)',
     borderRadius: '3px',
     transition: 'width 0.3s ease',
   },
   questionText: {
     fontSize: '0.975rem',
     lineHeight: '1.65',
-    color: '#1a1a1a',
+    color: 'var(--cr-text)',
     marginBottom: '1.25rem',
     fontWeight: '500',
   },
@@ -495,24 +495,24 @@ const s = {
     alignItems: 'flex-start',
     gap: '0.75rem',
     padding: '0.75rem 1rem',
-    border: '1.5px solid #d1d5db',
+    border: '1.5px solid var(--cr-border-strong)',
     borderRadius: '7px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     cursor: 'pointer',
     textAlign: 'left',
     transition: 'border-color 0.15s, background 0.15s',
   },
   optionSelected: {
-    border: '2px solid #00205B',
-    background: '#f0f3f9',
+    border: '2px solid var(--cr-ink)',
+    background: 'var(--cr-soft)',
   },
   optionLetter: {
     flexShrink: 0,
     width: '22px',
     height: '22px',
     borderRadius: '50%',
-    background: '#00205B',
-    color: '#fff',
+    background: 'var(--cr-ink)',
+    color: 'var(--cr-surface)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -523,7 +523,7 @@ const s = {
   },
   optionText: {
     fontSize: '0.875rem',
-    color: '#222',
+    color: 'var(--cr-text)',
     lineHeight: '1.5',
   },
   navRow: {
@@ -539,13 +539,13 @@ const s = {
     width: '120px',
     height: '120px',
     borderRadius: '50%',
-    border: '4px solid #00205B',
+    border: '4px solid var(--cr-ink)',
     margin: '1rem auto 1.5rem',
   },
   scoreNumber: {
     fontSize: '1.5rem',
     fontWeight: '700',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
   },
   scoreLabel: {
     fontSize: '0.7rem',
@@ -556,11 +556,11 @@ const s = {
   sectionTitle: {
     fontSize: '0.8rem',
     fontWeight: '700',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     textTransform: 'uppercase',
     letterSpacing: '0.06em',
     margin: '1.5rem 0 0.6rem',
-    borderBottom: '1px solid #e5e7eb',
+    borderBottom: '1px solid var(--cr-border)',
     paddingBottom: '0.4rem',
   },
   breakdownList: {
@@ -576,7 +576,7 @@ const s = {
   },
   competencyName: {
     fontSize: '0.85rem',
-    color: '#333',
+    color: 'var(--cr-text)',
   },
   profBadge: {
     fontSize: '0.78rem',
@@ -595,13 +595,13 @@ const s = {
   },
   reviewQ: {
     fontSize: '0.82rem',
-    color: '#333',
+    color: 'var(--cr-text)',
     margin: 0,
     lineHeight: '1.5',
   },
   reviewExpl: {
     fontSize: '0.8rem',
-    color: '#555',
+    color: 'var(--cr-muted)',
     margin: '0.25rem 0 0',
     lineHeight: '1.5',
     fontStyle: 'italic',

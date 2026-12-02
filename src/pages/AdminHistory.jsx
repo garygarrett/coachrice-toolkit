@@ -9,17 +9,18 @@ import DataPurgePanel from '../components/DataPurgePanel'
 import SavedObservations from '../components/SavedObservations'
 import EvidenceReports from '../components/EvidenceReports'
 import FeedbackReports from '../components/FeedbackReports'
+import { appConfirm } from '../lib/appConfirm'
 
 const COLORS = {
-  navy: '#00205B',
-  teal: '#69cce6',
-  orange: '#ff8200',
-  gray: '#7C7E7F',
-  'gray-light': '#f0f2f5',
-  'gray-border': '#e2e6ec',
-  white: '#ffffff',
-  'text-main': '#0f1c3a',
-  'text-muted': '#6b7a99',
+  navy: 'var(--cr-ink)',
+  teal: 'var(--cr-sky)',
+  orange: 'var(--cr-orange)',
+  gray: 'var(--cr-muted)',
+  'gray-light': 'var(--cr-soft)',
+  'gray-border': 'var(--cr-border)',
+  white: 'var(--cr-surface)',
+  'text-main': 'var(--cr-text)',
+  'text-muted': 'var(--cr-muted)',
 }
 
 export default function AdminHistory() {
@@ -70,7 +71,7 @@ export default function AdminHistory() {
   }
 
   async function deleteGuestAnalysis(id) {
-    if (!window.confirm('Delete this guest analysis? This cannot be undone.')) return
+    if (!(await appConfirm('Delete this guest analysis? This cannot be undone.'))) return
     try {
       await authFetch('/api/access-codes', {
         method: 'DELETE',
@@ -182,7 +183,7 @@ export default function AdminHistory() {
   }
 
   async function deleteExam(examId) {
-    if (!window.confirm('Are you sure you want to delete this exam attempt?')) return
+    if (!(await appConfirm('Are you sure you want to delete this exam attempt?'))) return
     try {
       const res = await authFetch(`/api/exam-history?userId=${user.id}&attemptId=${examId}`, { method: 'DELETE' })
       if (res.ok) {
@@ -197,7 +198,7 @@ export default function AdminHistory() {
   }
 
   async function deleteTranscript(analysisId) {
-    if (!window.confirm('Are you sure you want to delete this transcript analysis?')) return
+    if (!(await appConfirm('Are you sure you want to delete this transcript analysis?'))) return
     try {
       const res = await authFetch(`/api/transcript-history?userId=${user.id}&analysisId=${analysisId}`, { method: 'DELETE' })
       if (res.ok) {
@@ -212,7 +213,7 @@ export default function AdminHistory() {
   }
 
   async function deleteChat(sessionId) {
-    if (!window.confirm('Are you sure you want to delete this chat session?')) return
+    if (!(await appConfirm('Are you sure you want to delete this chat session?'))) return
     try {
       const res = await authFetch(`/api/chat-history?userId=${user.id}&sessionId=${sessionId}`, { method: 'DELETE' })
       if (res.ok) {
@@ -227,7 +228,7 @@ export default function AdminHistory() {
   }
 
   return (
-    <Layout active="admin-history" pageTitle="History / Data">
+    <Layout themed active="admin-history" pageTitle="History / Data">
       <div style={s.page}>
         {/* Tabs */}
         <div style={s.viewSelector}>
@@ -261,7 +262,7 @@ export default function AdminHistory() {
               <div style={{ border: `1px solid ${COLORS['gray-border']}`, borderRadius: 8, overflow: 'hidden', maxHeight: 320, overflowY: 'auto', marginBottom: 20 }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ background: '#f7f8fa', textAlign: 'left' }}>
+                    <tr style={{ background: 'var(--cr-soft)', textAlign: 'left' }}>
                       {['Name', 'Type', 'Email', 'Last active'].map(h => <th key={h} style={{ padding: '10px 14px', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px', color: COLORS['text-muted'] }}>{h}</th>)}
                     </tr>
                   </thead>
@@ -270,7 +271,7 @@ export default function AdminHistory() {
                       const on = person && person.key === r.key
                       return (
                         <tr key={r.key} onClick={() => { setPerson(r); if (r.kind === 'user') setSelectedUserId(r.id) }}
-                          style={{ cursor: 'pointer', borderTop: '1px solid #f0f2f5', background: on ? '#e6f7fc' : '#fff' }}>
+                          style={{ cursor: 'pointer', borderTop: '1px solid var(--cr-soft)', background: on ? 'var(--cr-tint-blue)' : 'var(--cr-surface)' }}>
                           <td style={{ padding: '10px 14px', fontWeight: 600, color: COLORS.navy }}>{r.name}</td>
                           <td style={{ padding: '10px 14px' }}>{TYPE[r.type] || 'Participant'}</td>
                           <td style={{ padding: '10px 14px', color: COLORS['text-muted'] }}>{r.email || '—'}</td>
@@ -278,7 +279,7 @@ export default function AdminHistory() {
                         </tr>
                       )
                     })}
-                    {rows.length === 0 && <tr><td colSpan={4} style={{ padding: 20, textAlign: 'center', color: '#999' }}>Nobody matches.</td></tr>}
+                    {rows.length === 0 && <tr><td colSpan={4} style={{ padding: 20, textAlign: 'center', color: 'var(--cr-muted)' }}>Nobody matches.</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -308,7 +309,7 @@ export default function AdminHistory() {
                     ) : (
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                         <thead>
-                          <tr style={{ background: '#f7f8fa', textAlign: 'left' }}>
+                          <tr style={{ background: 'var(--cr-soft)', textAlign: 'left' }}>
                             {['Tool', 'Saved now', 'Times run'].map(h => <th key={h} style={{ padding: '8px 12px', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px', color: COLORS['text-muted'] }}>{h}</th>)}
                           </tr>
                         </thead>
@@ -320,7 +321,7 @@ export default function AdminHistory() {
                             ['Audio to Transcript', d.saved.audio, d.runs.audio],
                             ['Session Observation Form', d.saved.observations, d.runs.observations],
                           ].map(([tool, saved, runs]) => (
-                            <tr key={tool} style={{ borderTop: '1px solid #f0f2f5' }}>
+                            <tr key={tool} style={{ borderTop: '1px solid var(--cr-soft)' }}>
                               <td style={{ padding: '8px 12px', fontWeight: 600, color: COLORS.navy }}>{tool}</td>
                               <td style={{ padding: '8px 12px' }}>{saved === null ? '—' : saved}</td>
                               <td style={{ padding: '8px 12px' }}>{runs === null ? '—' : runs}</td>
@@ -366,7 +367,7 @@ export default function AdminHistory() {
                               <div style={s.itemDate}>{formatDate(exam.created_at)}</div>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                              <div style={{ ...s.scoreCircle, color: exam.overall_score >= 70 ? '#15803d' : exam.overall_score >= 50 ? '#b45309' : '#b91c1c' }}>
+                              <div style={{ ...s.scoreCircle, color: exam.overall_score >= 70 ? 'var(--cr-success)' : exam.overall_score >= 50 ? 'var(--cr-text-orange)' : 'var(--cr-text-red)' }}>
                                 {exam.overall_score}%
                               </div>
                               <button onClick={(e) => { e.stopPropagation(); deleteExam(exam.id) }} style={s.deleteBtn} title="Delete exam">
@@ -378,18 +379,18 @@ export default function AdminHistory() {
                             <div style={s.itemDetails}>
                               <div style={s.reviewList}>
                                 {userDetails[exam.id].answers?.map((q, i) => (
-                                  <div key={q.id} style={{ ...s.reviewItem, borderLeftColor: q.isCorrect ? '#15803d' : '#b91c1c' }}>
+                                  <div key={q.id} style={{ ...s.reviewItem, borderLeftColor: q.isCorrect ? 'var(--cr-success)' : 'var(--cr-text-red)' }}>
                                     <p style={s.reviewQ}><strong>Q{i + 1}.</strong> {q.question}</p>
                                     {q.isCorrect ? (
-                                      <p style={{ color: '#15803d', fontSize: '0.8rem', margin: '0.3rem 0 0' }}>
+                                      <p style={{ color: 'var(--cr-success)', fontSize: '0.8rem', margin: '0.3rem 0 0' }}>
                                         ✓ Correct — {q.options[q.correct]}
                                       </p>
                                     ) : (
                                       <>
-                                        <p style={{ color: '#b91c1c', fontSize: '0.8rem', margin: '0.3rem 0 0.1rem' }}>
+                                        <p style={{ color: 'var(--cr-text-red)', fontSize: '0.8rem', margin: '0.3rem 0 0.1rem' }}>
                                           ✗ You chose ({q.userAnswer}) {q.options[q.userAnswer]}
                                         </p>
-                                        <p style={{ color: '#15803d', fontSize: '0.8rem', margin: '0 0 0.3rem' }}>
+                                        <p style={{ color: 'var(--cr-success)', fontSize: '0.8rem', margin: '0 0 0.3rem' }}>
                                           ✓ Correct: ({q.correct}) {q.options[q.correct]}
                                         </p>
                                         <p style={s.reviewExpl}>{q.explanation}</p>
@@ -432,7 +433,7 @@ export default function AdminHistory() {
                               {typeof t.competency_scores === 'object' && (
                                 <div style={s.competencyList}>
                                   {Object.entries(t.competency_scores).map(([code, result]) => (
-                                    <span key={code} style={{ ...s.badge, color: result === 'Observed' ? '#15803d' : '#b91c1c' }}>
+                                    <span key={code} style={{ ...s.badge, color: result === 'Observed' ? 'var(--cr-success)' : 'var(--cr-text-red)' }}>
                                       {code}: {result}
                                     </span>
                                   ))}
@@ -557,10 +558,10 @@ export default function AdminHistory() {
                               <div style={{ marginBottom: '20px' }}>
                                 <div style={{ fontSize: '11px', fontWeight: '700', color: COLORS['text-muted'], textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>1. Demonstrates Ethical Practice</div>
                                 {rows.map((row, i) => (
-                                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', marginBottom: '2px', background: '#f9fafc', borderRadius: '4px' }}>
+                                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', marginBottom: '2px', background: 'var(--cr-soft)', borderRadius: '4px' }}>
                                     <span style={{ fontSize: '11px', fontWeight: '700', color: COLORS.navy, width: '70px', flexShrink: 0 }}>Q{i + 1}</span>
                                     <span style={{ fontSize: '11px', color: COLORS['text-main'], flex: 1 }}>{row.label}</span>
-                                    <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 7px', borderRadius: '3px', whiteSpace: 'nowrap', background: row.result === 'Observed' ? '#dcfce7' : row.result === 'Not Observed' ? '#fee2e2' : '#f3f4f6', color: row.result === 'Observed' ? '#16a34a' : row.result === 'Not Observed' ? '#dc2626' : '#9ca3af' }}>
+                                    <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 7px', borderRadius: '3px', whiteSpace: 'nowrap', background: row.result === 'Observed' ? 'var(--cr-tint-success)' : row.result === 'Not Observed' ? 'var(--cr-tint-red)' : 'var(--cr-soft)', color: row.result === 'Observed' ? 'var(--cr-success)' : row.result === 'Not Observed' ? 'var(--cr-text-red)' : 'var(--cr-muted)' }}>
                                       {row.result === 'Observed' ? '✓ Observed' : row.result === 'Not Observed' ? '✗ Not Observed' : '—'}
                                     </span>
                                   </div>
@@ -591,10 +592,10 @@ export default function AdminHistory() {
                                         <span style={{ color: COLORS['text-muted'] }}>{obs}/{skills.length}</span>
                                       </div>
                                       {skills.map(sk => (
-                                        <div key={sk.code} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', marginBottom: '2px', background: '#f9fafc', borderRadius: '4px' }}>
+                                        <div key={sk.code} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', marginBottom: '2px', background: 'var(--cr-soft)', borderRadius: '4px' }}>
                                           <span style={{ fontSize: '11px', fontWeight: '700', color: COLORS.navy, width: '28px', flexShrink: 0 }}>{sk.code}</span>
                                           <span style={{ fontSize: '11px', color: COLORS['text-main'], flex: 1 }}>{sk.title}</span>
-                                          <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 7px', borderRadius: '3px', background: sk.result === 'Observed' ? '#dcfce7' : '#fee2e2', color: sk.result === 'Observed' ? '#16a34a' : '#dc2626', whiteSpace: 'nowrap' }}>
+                                          <span style={{ fontSize: '10px', fontWeight: '700', padding: '2px 7px', borderRadius: '3px', background: sk.result === 'Observed' ? 'var(--cr-tint-success)' : 'var(--cr-tint-red)', color: sk.result === 'Observed' ? 'var(--cr-success)' : 'var(--cr-text-red)', whiteSpace: 'nowrap' }}>
                                             {sk.result === 'Observed' ? '✓' : '✗'} {sk.result}
                                           </span>
                                         </div>
@@ -611,7 +612,7 @@ export default function AdminHistory() {
                             <div style={{ marginBottom: '16px' }}>
                               <div style={{ fontSize: '11px', fontWeight: '700', color: COLORS['text-muted'], textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Strengths</div>
                               {evalData.strengths.map((st, i) => (
-                                <div key={i} style={{ padding: '10px 12px', background: '#f0fdf4', borderLeft: '3px solid #16a34a', borderRadius: '0 4px 4px 0', marginBottom: '6px', fontSize: '12px', color: '#374151', lineHeight: '1.5' }}>
+                                <div key={i} style={{ padding: '10px 12px', background: 'var(--cr-tint-success)', borderLeft: '3px solid var(--cr-success)', borderRadius: '0 4px 4px 0', marginBottom: '6px', fontSize: '12px', color: 'var(--cr-text)', lineHeight: '1.5' }}>
                                   <strong style={{ color: COLORS.navy }}>{st.code} — {st.statement_title}</strong><br />{st.explanation}
                                 </div>
                               ))}
@@ -623,7 +624,7 @@ export default function AdminHistory() {
                             <div>
                               <div style={{ fontSize: '11px', fontWeight: '700', color: COLORS['text-muted'], textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>Suggestions</div>
                               {evalData.suggestions.map((su, i) => (
-                                <div key={i} style={{ padding: '10px 12px', background: '#fef2f2', borderLeft: '3px solid #dc2626', borderRadius: '0 4px 4px 0', marginBottom: '6px', fontSize: '12px', color: '#374151', lineHeight: '1.5' }}>
+                                <div key={i} style={{ padding: '10px 12px', background: 'var(--cr-tint-red)', borderLeft: '3px solid var(--cr-text-red)', borderRadius: '0 4px 4px 0', marginBottom: '6px', fontSize: '12px', color: 'var(--cr-text)', lineHeight: '1.5' }}>
                                   <strong style={{ color: COLORS.navy }}>{su.code} — {su.statement_title}</strong><br />{su.missed_opportunity}
                                 </div>
                               ))}
@@ -680,7 +681,7 @@ const s = {
   viewSelector: {
     display: 'flex',
     gap: 0,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '10px',
     marginBottom: '20px',
     padding: '4px',
@@ -705,7 +706,7 @@ const s = {
     boxShadow: 'none',
   },
   section: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '10px',
     border: `1px solid ${COLORS['gray-border']}`,
     padding: '20px',
@@ -833,7 +834,7 @@ const s = {
     borderLeft: '3px solid',
     paddingLeft: '8px',
     padding: '8px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '3px',
     fontSize: '11px',
   },
@@ -879,7 +880,7 @@ const s = {
     borderLeft: '3px solid',
     paddingLeft: '12px',
     padding: '12px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '4px',
     fontSize: '13px',
   },
@@ -891,7 +892,7 @@ const s = {
   reviewExpl: {
     margin: '8px 0 0',
     fontSize: '12px',
-    color: '#666',
+    color: 'var(--cr-muted)',
     fontStyle: 'italic',
     lineHeight: '1.4',
   },

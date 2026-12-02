@@ -59,6 +59,11 @@ export function AuthProvider({ children }) {
       })
   }, [user])
 
+  // Settings page: show a changed name or email right away, without reloading.
+  function updateProfile(fields) {
+    setProfile((p) => (p ? { ...p, ...fields } : p))
+  }
+
   async function signOut() {
     await supabase.auth.signOut()
     setUser(null)
@@ -66,7 +71,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signOut }}>
+    <AuthContext.Provider value={{ user, profile, loading, signOut, updateProfile }}>
       {children}
     </AuthContext.Provider>
   )

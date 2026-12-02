@@ -144,8 +144,8 @@ export default function Agreements() {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', fontFamily: "'Montserrat', sans-serif" }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '18px', fontWeight: '600', color: '#00205B', marginBottom: '8px' }}>Loading…</div>
-          <div style={{ fontSize: '13px', color: '#6b7a99' }}>Verifying your session</div>
+          <div style={{ fontSize: '18px', fontWeight: '600', color: 'var(--cr-ink)', marginBottom: '8px' }}>Loading…</div>
+          <div style={{ fontSize: '13px', color: 'var(--cr-muted)' }}>Verifying your session</div>
         </div>
       </div>
     )
@@ -166,7 +166,7 @@ export default function Agreements() {
         </div>
         <div style={s.brandHelp}>
           <div style={s.brandHelpTitle}>Questions?</div>
-          <div style={s.brandHelpBody}>Contact <a href="mailto:coachrice@rice.edu" style={{ color: '#69cce6', textDecoration: 'none' }}>coachrice@rice.edu</a></div>
+          <div style={s.brandHelpBody}>Contact <a href="mailto:coachrice@rice.edu" style={{ color: 'var(--cr-sky)', textDecoration: 'none' }}>coachrice@rice.edu</a></div>
         </div>
       </div>
 
@@ -195,8 +195,8 @@ export default function Agreements() {
                   key={a.id}
                   style={{
                     ...s.card,
-                    borderColor: isChecked ? "#69cce6" : "#e2e8f0",
-                    background: isChecked ? "#f0fbfe" : "#ffffff",
+                    borderColor: isChecked ? "var(--cr-sky)" : "var(--cr-border)",
+                    background: isChecked ? "var(--cr-tint-blue)" : "var(--cr-surface)",
                   }}
                 >
                   <div style={s.cardTop}>
@@ -247,7 +247,7 @@ export default function Agreements() {
                       onChange={() => toggle(a.id)}
                       style={s.checkbox}
                     />
-                    <span style={{ ...s.checkLabel, color: isChecked ? "#00205B" : "#7C7E7F" }}>
+                    <span style={{ ...s.checkLabel, color: isChecked ? "var(--cr-ink)" : "var(--cr-muted)" }}>
                       {isChecked ? "✓ Acknowledged" : "I have read and acknowledge this agreement"}
                     </span>
                   </label>
@@ -263,7 +263,7 @@ export default function Agreements() {
             disabled={!allChecked || submitting}
             style={{
               ...s.btnSignin,
-              background: (allChecked && !submitting) ? "#00205B" : "#c9d4e3",
+              background: (allChecked && !submitting) ? "var(--cr-ink)" : "var(--cr-border-strong)",
               cursor: (allChecked && !submitting) ? "pointer" : "not-allowed",
             }}
           >
@@ -283,8 +283,8 @@ const s = {
   },
   brandPanel: {
     flex: '1',
-    background: 'linear-gradient(135deg, #00205B 0%, #002a7a 100%)',
-    color: '#fff',
+    background: 'linear-gradient(135deg, var(--cr-ink) 0%, var(--cr-ink) 100%)',
+    color: 'var(--cr-surface)',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
@@ -326,7 +326,7 @@ const s = {
   brandTitle: {
     fontSize: '26px',
     fontWeight: '800',
-    color: '#fff',
+    color: 'var(--cr-surface)',
     lineHeight: '1.2',
     marginBottom: '16px',
     letterSpacing: '-0.5px',
@@ -341,7 +341,7 @@ const s = {
     fontWeight: '700',
     letterSpacing: '1.6px',
     textTransform: 'uppercase',
-    color: '#69cce6',
+    color: 'var(--cr-sky)',
     marginBottom: '14px',
   },
   brandHelp: {
@@ -355,7 +355,7 @@ const s = {
   brandHelpTitle: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#69cce6',
+    color: 'var(--cr-sky)',
     marginBottom: '4px',
   },
   brandHelpBody: {
@@ -365,7 +365,7 @@ const s = {
   },
   formPanel: {
     flex: '1',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     display: 'flex',
     flexDirection: 'column',
     padding: '40px 32px',
@@ -381,20 +381,20 @@ const s = {
   progressLabel: {
     fontSize: '12px',
     fontWeight: '600',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     letterSpacing: '0.05em',
     display: 'block',
     marginBottom: '8px',
   },
   progressBar: {
     height: '4px',
-    background: '#e2e8f0',
+    background: 'var(--cr-border)',
     borderRadius: '99px',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    background: '#00205B',
+    background: 'var(--cr-ink)',
     borderRadius: '99px',
     transition: 'width 0.4s ease',
   },
@@ -431,7 +431,7 @@ const s = {
   cardTitle: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     marginBottom: '2px',
     display: 'flex',
     alignItems: 'center',
@@ -440,12 +440,12 @@ const s = {
   cardNumber: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#78b3e0',
+    color: 'var(--cr-blue)',
     letterSpacing: '0.08em',
   },
   cardSummary: {
     fontSize: '12px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     fontWeight: '400',
     lineHeight: '1.4',
   },
@@ -454,8 +454,8 @@ const s = {
   },
   readBtn: {
     background: 'none',
-    border: '1px solid #78b3e0',
-    color: '#00205B',
+    border: '1px solid var(--cr-blue)',
+    color: 'var(--cr-ink)',
     borderRadius: '5px',
     padding: '4px 10px',
     fontSize: '10px',
@@ -468,16 +468,16 @@ const s = {
   fullText: {
     marginTop: '12px',
     paddingTop: '12px',
-    borderTop: '1px solid #e2e8f0',
+    borderTop: '1px solid var(--cr-border)',
   },
   para: {
     fontSize: '12px',
     lineHeight: '1.6',
-    color: '#374151',
+    color: 'var(--cr-text)',
     margin: '0 0 10px',
   },
   link: {
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontWeight: '600',
     textDecoration: 'underline',
   },
@@ -488,12 +488,12 @@ const s = {
     marginTop: '12px',
     cursor: 'pointer',
     paddingTop: '12px',
-    borderTop: '1px dashed #e2e8f0',
+    borderTop: '1px dashed var(--cr-border)',
   },
   checkbox: {
     width: '16px',
     height: '16px',
-    accentColor: '#00205B',
+    accentColor: 'var(--cr-ink)',
     cursor: 'pointer',
     flexShrink: 0,
   },
@@ -506,7 +506,7 @@ const s = {
     width: '100%',
     height: '44px',
     borderRadius: '7px',
-    color: '#fff',
+    color: 'var(--cr-surface)',
     border: 'none',
     cursor: 'pointer',
     fontSize: '13px',
@@ -516,10 +516,10 @@ const s = {
     transition: 'background 0.15s',
   },
   errorMsg: {
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontSize: '10px',
-    background: '#fff3e6',
-    border: '1px solid #ffe0b2',
+    background: 'var(--cr-tint-orange)',
+    border: '1px solid var(--cr-border-orange)',
     borderRadius: '6px',
     padding: '10px 12px',
     marginBottom: '12px',

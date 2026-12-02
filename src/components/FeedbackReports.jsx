@@ -3,7 +3,7 @@ import { authFetch } from '../lib/authFetch'
 import LoadingBar from './LoadingBar'
 
 // Admin > History / Data > Feedback: bug reports and feedback sent from the "?" help menu. Read only.
-const C = { navy: '#00205B', border: '#e2e6ec', muted: '#6b7a99', soft: '#f0f2f5' }
+const C = { navy: 'var(--cr-ink)', border: 'var(--cr-border)', muted: 'var(--cr-muted)', soft: 'var(--cr-soft)' }
 const KIND = { bug: 'Bug', feedback: 'Feedback' }
 const ROLE = { admin: 'Admin', admin_tools: 'Admin (tools)', mentor: 'Mentor coach', coach: 'Participant' }
 const fmt = (d) => new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
@@ -41,13 +41,13 @@ export default function FeedbackReports() {
         </select>
         {rows && <span style={{ fontSize: 12.5, color: C.muted }}>{shown.length} message{shown.length === 1 ? '' : 's'}</span>}
       </div>
-      {error && <div role="alert" style={{ color: '#b42318', fontSize: 13, marginBottom: 8 }}>{error}</div>}
+      {error && <div role="alert" style={{ color: 'var(--cr-error)', fontSize: 13, marginBottom: 8 }}>{error}</div>}
       {rows === null && !error && <LoadingBar />}
       {rows && shown.length === 0 && <div style={{ fontSize: 13, color: C.muted }}>Nothing here yet.</div>}
       {shown.map((r) => (
-        <div key={r.id} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 10, background: '#fff' }}>
+        <div key={r.id} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 10, background: 'var(--cr-surface)' }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: r.kind === 'bug' ? '#fff1de' : '#e3f4fa', color: r.kind === 'bug' ? '#a45a00' : '#0b5f7a' }}>{KIND[r.kind] || r.kind}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: r.kind === 'bug' ? 'var(--cr-tint-orange)' : 'var(--cr-tint-blue)', color: r.kind === 'bug' ? 'var(--cr-text-orange)' : 'var(--cr-text-blue)' }}>{KIND[r.kind] || r.kind}</span>
             {r.page_path && <span style={{ fontSize: 11.5, color: C.muted }}>Page: {r.page_path}</span>}
             <span style={{ fontSize: 11.5, color: C.muted, marginLeft: 'auto' }}>{fmt(r.created_at)}</span>
           </div>

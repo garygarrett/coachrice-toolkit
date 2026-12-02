@@ -33,6 +33,64 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'action is required' })
   }
 
+  // ACCOUNT UPDATE - Settings page: any signed-in account changes its OWN name, email, or password.
+  // A new email or password needs the current password, checked by signing in with it on a separate client.
+  // The email changes at once (no confirmation email, the same choice as code sign-up) in auth and in users.
+  if (action === 'account-update') {
+    const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor', 'coach'] })
+    if (!auth) return
+    const { firstName, lastName, fullName, newEmail, newPassword, currentPassword } = req.body || {}
+    // First and last name go to users.first_name / last_name (and the auth metadata); users.full_name is "First Last".
+    const first = typeof firstName === 'string' ? firstName.trim() : undefined
+    const last = typeof lastName === 'string' ? lastName.trim() : undefined
+    if (first !== undefined && (!first || first.length > 60)) return res.status(400).json({ error: 'Enter a first name (up to 60 characters).' })
+    if (last !== undefined && last.length > 60) return res.status(400).json({ error: 'The last name can be up to 60 characters.' })
+    const name = first !== undefined ? [first, last || ''].join(' ').trim() : typeof fullName === 'string' ? fullName.trim() : undefined
+    const email = typeof newEmail === 'string' ? newEmail.trim().toLowerCase() : undefined
+    if (name !== undefined && (!name || name.length > 120)) return res.status(400).json({ error: 'Enter a name (up to 120 characters).' })
+    if (email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' })
+    if (newPassword !== undefined && (typeof newPassword !== 'string' || newPassword.length < 8)) {
+      return res.status(400).json({ error: 'Your new password must be at least 8 characters.' })
+    }
+    if (name === undefined && email === undefined && newPassword === undefined) return res.status(400).json({ error: 'Nothing to change.' })
+
+    if (email !== undefined || newPassword !== undefined) {
+      if (typeof currentPassword !== 'string' || !currentPassword) return res.status(400).json({ error: 'Enter your current password.' })
+      const checker = createClient(supabaseUrl, process.env.VITE_SUPABASE_ANON_KEY || serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
+      const { error: pwError } = await checker.auth.signInWithPassword({ email: auth.user.email, password: currentPassword })
+      if (pwError) return res.status(403).json({ error: 'Your current password is not correct.' })
+      await checker.auth.signOut().catch(() => {})
+    }
+
+    const authChanges = {}
+    if (email !== undefined && email !== (auth.user.email || '').toLowerCase()) { authChanges.email = email; authChanges.email_confirm = true }
+    if (newPassword !== undefined) authChanges.password = newPassword
+    if (name !== undefined) {
+      authChanges.user_metadata = { ...(auth.user.user_metadata || {}), full_name: name }
+      if (first !== undefined) Object.assign(authChanges.user_metadata, { first_name: first, last_name: last || '' })
+    }
+    if (Object.keys(authChanges).length) {
+      const { error } = await supabase.auth.admin.updateUserById(auth.user.id, authChanges)
+      if (error) {
+        const taken = /already|registered|exists/i.test(error.message)
+        return res.status(400).json({ error: taken ? 'That email address is already used by another account.' : error.message })
+      }
+    }
+    const row = {}
+    if (name !== undefined) row.full_name = name
+    if (first !== undefined) { row.first_name = first; row.last_name = last || null }
+    if (authChanges.email) row.email = email
+    if (Object.keys(row).length) {
+      let { error } = await supabase.from('users').update(row).eq('id', auth.user.id)
+      if (error && /first_name|last_name/.test(error.message)) { // migration not run yet
+        delete row.first_name; delete row.last_name
+        ;({ error } = await supabase.from('users').update(row).eq('id', auth.user.id))
+      }
+      if (error) return res.status(500).json({ error: error.message })
+    }
+    return res.status(200).json({ ok: true, full_name: name, email: authChanges.email ? email : undefined })
+  }
+
   // CODE PROMPTS - Hands signed-in tool accounts and student-code users the saved prompts from the
   // admin panel, whatever the database rules say. Only these prompt keys are returned, never API keys.
   if (action === 'code-prompts') {
@@ -135,7 +193,9 @@ export default async function handler(req, res) {
   if (action === 'profile') {
     if (!(await requireAdmin(req, res, supabase))) return
     try {
-      const { userId, full_name, email, role, cohort_id, mentor_coach_id, is_active } = req.body
+      const { userId, email, role, cohort_id, mentor_coach_id, is_active, first_name, last_name } = req.body
+      // First / last name (Dec 2026): full_name is kept as "First Last".
+      const full_name = first_name !== undefined ? [first_name, last_name].map((x) => String(x || '').trim()).filter(Boolean).join(' ') : req.body.full_name
 
       if (!userId) {
         return res.status(400).json({ error: 'userId is required' })
@@ -150,10 +210,16 @@ export default async function handler(req, res) {
       if (mentor_coach_id !== undefined) profileUpdates.mentor_coach_id = mentor_coach_id || null
       if (is_active !== undefined) profileUpdates.is_active = is_active
 
-      const { error: profileError } = await supabase
+      if (first_name !== undefined) { profileUpdates.first_name = String(first_name).trim(); profileUpdates.last_name = String(last_name || '').trim() || null }
+      let { error: profileError } = await supabase
         .from('users')
         .update(profileUpdates)
         .eq('id', userId)
+      // Before migrations/add_user_first_last_name.sql has run, save without the two new columns.
+      if (profileError && /first_name|last_name/.test(profileError.message)) {
+        delete profileUpdates.first_name; delete profileUpdates.last_name
+        ;({ error: profileError } = await supabase.from('users').update(profileUpdates).eq('id', userId))
+      }
 
       if (profileError) {
         return res.status(400).json({ error: profileError.message })
@@ -173,6 +239,7 @@ export default async function handler(req, res) {
       if (full_name !== undefined || role !== undefined) {
         const metadata = {}
         if (full_name !== undefined) metadata.full_name = full_name
+        if (first_name !== undefined) Object.assign(metadata, { first_name: String(first_name).trim(), last_name: String(last_name || '').trim() })
         if (role !== undefined) metadata.role = role
         await supabase.auth.admin.updateUserById(userId, {
           user_metadata: metadata,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { homeFor } from '../lib/roles'
-import logoImage from '../CoachRICE_White.png'
+import AuthShell from '../components/AuthShell'
 
 export default function SetPassword() {
   const navigate = useNavigate()
@@ -86,34 +86,19 @@ export default function SetPassword() {
   }
 
   return (
-    <div style={s.container}>
-      <div style={s.brandPanel}>
-        <div style={s.brandBlobTop} />
-        <div style={s.brandBlobBottom} />
-        <div style={s.brandLogo}>
-          <img src={logoImage} alt="CoachRICE" style={{ height: '44px', maxWidth: '160px', objectFit: 'contain' }} />
-        </div>
-        <div style={s.brandBody}>
-          <div style={s.brandEyebrow}>Account Setup</div>
-          <div style={s.brandTitle}>Activate Your Account</div>
-          <div style={s.brandSub}>Create a secure password to access the CoachRICE Toolkit and all its features.</div>
-        </div>
-      </div>
-
-      <div style={s.formPanel}>
-        <div style={s.formInner}>
-          <div style={s.formTitle}>Set Your Password</div>
+    <AuthShell eyebrow="Account Setup" title="Activate Your Account" subtitle="Create a secure password to access the CoachRICE Toolkit and all its features.">
+      <div style={s.formTitle}>Set Your Password</div>
 
           {linkState === 'checking' && <div style={s.formSub}>Checking your link…</div>}
 
           {linkState === 'expired' && (
             <form onSubmit={sendNewLink}>
-              <div style={{ ...s.formSub, color: '#00205B', fontWeight: 600 }}>This link has expired or was already used.</div>
+              <div style={{ ...s.formSub, color: 'var(--cr-ink)', fontWeight: 600 }}>This link has expired or was already used.</div>
               <div style={s.formSub}>
                 Some email programs open links automatically, which uses them up. Enter your email and we will send you a fresh link. Open it right away, in the same browser you want to use.
               </div>
               {resendSent ? (
-                <p style={{ ...s.formSub, color: '#00205B', fontWeight: 600 }}>If that email has an account, a new link is on its way. Check your inbox.</p>
+                <p style={{ ...s.formSub, color: 'var(--cr-ink)', fontWeight: 600 }}>If that email has an account, a new link is on its way. Check your inbox.</p>
               ) : (
                 <>
                   <div style={s.field}>
@@ -164,9 +149,7 @@ export default function SetPassword() {
               {submitting ? 'Saving…' : 'Set Password & Continue'}
             </button>
           </form>}
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }
 
@@ -178,8 +161,8 @@ const s = {
   },
   brandPanel: {
     flex: '1',
-    background: 'linear-gradient(135deg, #00205B 0%, #002a7a 100%)',
-    color: '#fff',
+    background: 'linear-gradient(135deg, var(--cr-ink) 0%, var(--cr-ink) 100%)',
+    color: 'var(--cr-surface)',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
@@ -221,7 +204,7 @@ const s = {
   brandTitle: {
     fontSize: '26px',
     fontWeight: '800',
-    color: '#fff',
+    color: 'var(--cr-surface)',
     lineHeight: '1.2',
     marginBottom: '16px',
     letterSpacing: '-0.5px',
@@ -236,12 +219,12 @@ const s = {
     fontWeight: '700',
     letterSpacing: '1.6px',
     textTransform: 'uppercase',
-    color: '#69cce6',
+    color: 'var(--cr-sky)',
     marginBottom: '14px',
   },
   formPanel: {
     flex: '1',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -255,13 +238,13 @@ const s = {
   formTitle: {
     fontSize: '24px',
     fontWeight: '800',
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     marginBottom: '28px',
     letterSpacing: '-0.3px',
   },
   formSub: {
     fontSize: '11px',
-    color: '#6b7a99',
+    color: 'var(--cr-muted)',
     marginBottom: '28px',
     lineHeight: '1.6',
   },
@@ -272,7 +255,7 @@ const s = {
     display: 'block',
     fontSize: '9px',
     fontWeight: '700',
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     marginBottom: '4px',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
@@ -281,11 +264,11 @@ const s = {
     width: '100%',
     height: '44px',
     borderRadius: '7px',
-    border: '1px solid #e2e6ec',
-    background: '#fafbfc',
+    border: '1px solid var(--cr-border)',
+    background: 'var(--cr-soft)',
     padding: '0 14px',
     fontSize: '13px',
-    color: '#0f1c3a',
+    color: 'var(--cr-text)',
     outline: 'none',
     transition: 'border-color 0.15s',
     boxSizing: 'border-box',
@@ -295,8 +278,8 @@ const s = {
     width: '100%',
     height: '44px',
     borderRadius: '7px',
-    background: '#00205B',
-    color: '#fff',
+    background: 'var(--cr-ink)',
+    color: 'var(--cr-surface)',
     border: 'none',
     cursor: 'pointer',
     fontSize: '13px',
@@ -307,10 +290,10 @@ const s = {
     fontFamily: "'Montserrat', sans-serif",
   },
   errorMsg: {
-    color: '#00205B',
+    color: 'var(--cr-ink)',
     fontSize: '10px',
-    background: '#fff3e6',
-    border: '1px solid #ffe0b2',
+    background: 'var(--cr-tint-orange)',
+    border: '1px solid var(--cr-border-orange)',
     borderRadius: '6px',
     padding: '10px 12px',
     marginBottom: '12px',

@@ -32,15 +32,15 @@ const CLIENT_NAMES = [
 ]
 
 const COLORS = {
-  navy: '#00205B',
-  teal: '#69cce6',
-  orange: '#ff8200',
-  gray: '#7C7E7F',
-  'gray-light': '#f7f8fa',
-  'gray-border': '#e5e7eb',
-  'text-main': '#0f1c3a',
-  'text-muted': '#6b7a99',
-  lime: '#c9d647',
+  navy: 'var(--cr-ink)',
+  teal: 'var(--cr-sky)',
+  orange: 'var(--cr-orange)',
+  gray: 'var(--cr-muted)',
+  'gray-light': 'var(--cr-soft)',
+  'gray-border': 'var(--cr-border)',
+  'text-main': 'var(--cr-text)',
+  'text-muted': 'var(--cr-muted)',
+  lime: 'var(--cr-lime)',
 }
 
 const CONTENT_DEFAULTS = {
@@ -50,7 +50,7 @@ const CONTENT_DEFAULTS = {
   ai_start_info_1: '',
   ai_start_info_2: '',
   ai_start_info_3: '',
-  theme_primary_color: '#00205B',
+  theme_primary_color: 'var(--cr-ink)',
 }
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
@@ -303,13 +303,13 @@ export default function AIClient() {
   // Setup screen
   if (stage === 'setup') {
     return (
-      <Layout active="ai" pageTitle="AI Client">
+      <Layout themed active="ai" pageTitle="AI Client">
         <div style={{ maxWidth: '900px', margin: '0 auto', padding: '48px 32px', opacity: contentLoaded ? 1 : 0, transition: 'opacity 0.3s ease-in-out' }}>
           <div style={{ marginBottom: '32px' }}>
-            <p style={{ ...s.badge, background: '#e8ecf5', color: '#00205B' }}>{content.ai_start_badge}</p>
-            <h1 style={{ ...s.title, color: '#00205B' }}>{content.ai_start_title}</h1>
+            <p style={{ ...s.badge, background: 'var(--cr-border)', color: 'var(--cr-ink)' }}>{content.ai_start_badge}</p>
+            <h1 style={{ ...s.title, color: 'var(--cr-ink)' }}>{content.ai_start_title}</h1>
             <p style={s.subtitle}>{content.ai_start_subtitle}</p>
-            <ul style={{ color: '#444', fontSize: '0.875rem', paddingLeft: '1.25rem', margin: '0 0 1.75rem', lineHeight: '1.8' }}>
+            <ul style={{ color: 'var(--cr-text)', fontSize: '0.875rem', paddingLeft: '1.25rem', margin: '0 0 1.75rem', lineHeight: '1.8' }}>
               {[content.ai_start_info_1, content.ai_start_info_2, content.ai_start_info_3]
                 .filter(Boolean)
                 .map((info, i) => (
@@ -468,7 +468,7 @@ export default function AIClient() {
               </div>
 
               {/* Acknowledgments */}
-              <div style={{ background: '#fff', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
+              <div style={{ background: 'var(--cr-surface)', border: `1px solid ${COLORS['gray-border']}`, borderRadius: '10px', padding: '20px', marginBottom: '16px' }}>
                 <h3 style={{ fontSize: '12px', fontWeight: 700, color: COLORS.navy, marginBottom: '14px', margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Acknowledgments</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer' }}>
@@ -507,7 +507,7 @@ export default function AIClient() {
                 style={{ ...s.startBtn, opacity: (!coachName.trim() || !allAcknowledged) ? 0.5 : 1 }}
               >
                 <div style={s.startBtnTitle}>Start session with {cfg.clientName}</div>
-                <ToolIcon id="arrow" size={18} color="#fff" />
+                <ToolIcon id="arrow" size={18} color="var(--cr-surface)" />
               </button>
 
               <div style={s.editNote}>
@@ -527,7 +527,7 @@ export default function AIClient() {
     : '0:00'
 
   return (
-    <Layout active="ai" pageTitle="AI Client">
+    <Layout themed active="ai" pageTitle="AI Client">
       <style>{`
         @keyframes spinHourglass {
           from { transform: rotate(0deg); }
@@ -563,7 +563,7 @@ export default function AIClient() {
                 </>
               ) : (
                 <>
-                  <ToolIcon id="spark" size={11} color="#fff" />
+                  <ToolIcon id="spark" size={11} color="var(--cr-surface)" />
                   End & Get Feedback
                 </>
               )}
@@ -626,7 +626,7 @@ export default function AIClient() {
               disabled={loading || !input.trim()}
               style={s.sendBtn}
             >
-              <ToolIcon id="send" size={15} color="#fff" />
+              <ToolIcon id="send" size={15} color="var(--cr-surface)" />
             </button>
           </div>
           <div style={s.composerFooter}>
@@ -653,11 +653,11 @@ export default function AIClient() {
     }
 
     return (
-      <Layout active="ai" pageTitle="AI Client">
+      <Layout themed active="ai" pageTitle="AI Client">
         <div style={{ maxWidth: '900px', margin: '0 auto', padding: '48px 32px' }}>
           <div style={{ marginBottom: '32px' }}>
-            <p style={{ ...s.badge, background: '#fde8d6', color: COLORS.orange }}>SESSION FEEDBACK</p>
-            <h1 style={{ fontSize: '1.6rem', fontWeight: '700', color: '#00205B', margin: '0 0 1.5rem' }}>Coaching Session Feedback</h1>
+            <p style={{ ...s.badge, background: 'var(--cr-tint-orange)', color: COLORS.orange }}>SESSION FEEDBACK</p>
+            <h1 style={{ fontSize: '1.6rem', fontWeight: '700', color: 'var(--cr-ink)', margin: '0 0 1.5rem' }}>Coaching Session Feedback</h1>
           </div>
 
           {isStructured ? (
@@ -665,12 +665,12 @@ export default function AIClient() {
               {/* Structured feedback display */}
               {feedback.behavioral_statements && (
                 <>
-                  <div style={{ background: '#fff', borderRadius: '10px', border: `1px solid ${COLORS['gray-border']}`, padding: '24px', marginBottom: '24px' }}>
+                  <div style={{ background: 'var(--cr-surface)', borderRadius: '10px', border: `1px solid ${COLORS['gray-border']}`, padding: '24px', marginBottom: '24px' }}>
                     <h3 style={{ fontSize: '14px', fontWeight: '700', color: COLORS.navy, margin: '0 0 16px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Skills Observed</h3>
                     <div style={{ fontSize: '32px', fontWeight: '700', color: COLORS.navy, marginBottom: '8px' }}>
                       {feedback.behavioral_statements.filter(s => s.result === 'Observed').length} / {feedback.behavioral_statements.length}
                     </div>
-                    <div style={{ background: '#e5e7eb', borderRadius: '999px', height: '8px', overflow: 'hidden' }}>
+                    <div style={{ background: 'var(--cr-border)', borderRadius: '999px', height: '8px', overflow: 'hidden' }}>
                       <div style={{ background: COLORS.teal, width: `${(feedback.behavioral_statements.filter(s => s.result === 'Observed').length / feedback.behavioral_statements.length) * 100}%`, height: '100%', transition: 'width 0.5s ease' }} />
                     </div>
                   </div>
@@ -682,24 +682,24 @@ export default function AIClient() {
                           {comp}. {compTitles[comp]}
                         </h3>
                         {grouped[comp].map(skill => (
-                          <div key={skill.code} style={{ background: '#fff', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, padding: '16px', marginBottom: '12px' }}>
+                          <div key={skill.code} style={{ background: 'var(--cr-surface)', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, padding: '16px', marginBottom: '12px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                               <div style={{ flex: 1 }}>
                                 <div style={{ fontSize: '12px', fontWeight: '700', color: COLORS.navy }}>{skill.code}</div>
-                                <div style={{ fontSize: '13px', lineHeight: '1.5', color: '#1a1a1a', marginTop: '4px' }}>{skill.title}</div>
+                                <div style={{ fontSize: '13px', lineHeight: '1.5', color: 'var(--cr-text)', marginTop: '4px' }}>{skill.title}</div>
                               </div>
-                              <span style={{ display: 'inline-block', padding: '4px 10px', fontSize: '11px', fontWeight: '700', borderRadius: '4px', background: skill.result === 'Observed' ? '#eff6ff' : '#fef2f2', color: skill.result === 'Observed' ? '#1d4ed8' : '#dc2626', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
+                              <span style={{ display: 'inline-block', padding: '4px 10px', fontSize: '11px', fontWeight: '700', borderRadius: '4px', background: skill.result === 'Observed' ? 'var(--cr-tint-blue)' : 'var(--cr-tint-red)', color: skill.result === 'Observed' ? 'var(--cr-text-blue)' : 'var(--cr-text-red)', whiteSpace: 'nowrap', marginLeft: '12px', flexShrink: 0 }}>
                                 {skill.result}
                               </span>
                             </div>
-                            {skill.note && <div style={{ fontSize: '12px', color: '#666', marginTop: '8px', fontStyle: 'italic' }}>{skill.note}</div>}
+                            {skill.note && <div style={{ fontSize: '12px', color: 'var(--cr-muted)', marginTop: '8px', fontStyle: 'italic' }}>{skill.note}</div>}
                             {skill.evidence && skill.evidence.length > 0 && (
-                              <div style={{ fontSize: '11px', color: '#555', marginTop: '8px', paddingTop: '8px', borderTop: `1px solid ${COLORS['gray-border']}` }}>
+                              <div style={{ fontSize: '11px', color: 'var(--cr-muted)', marginTop: '8px', paddingTop: '8px', borderTop: `1px solid ${COLORS['gray-border']}` }}>
                                 <strong>Evidence:</strong> {skill.evidence.map((e, i) => `${e.timestamp}: "${e.quote}"`).join(' · ')}
                               </div>
                             )}
                             {skill.contra_evidence && (
-                              <div style={{ fontSize: '11px', color: '#b45309', marginTop: '8px', paddingTop: '8px', borderTop: `1px dashed ${COLORS['gray-border']}` }}>
+                              <div style={{ fontSize: '11px', color: 'var(--cr-text-orange)', marginTop: '8px', paddingTop: '8px', borderTop: `1px dashed ${COLORS['gray-border']}` }}>
                                 <strong>Contra:</strong> {skill.contra_evidence}
                               </div>
                             )}
@@ -713,12 +713,12 @@ export default function AIClient() {
                     <div style={{ marginBottom: '28px' }}>
                       <h3 style={{ fontSize: '14px', fontWeight: '700', color: COLORS.navy, margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Coaching Strengths</h3>
                       {feedback.strengths.map((strength, idx) => (
-                        <div key={idx} style={{ background: '#fff', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, borderLeft: `4px solid ${COLORS.lime}`, padding: '16px', marginBottom: '12px' }}>
+                        <div key={idx} style={{ background: 'var(--cr-surface)', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, borderLeft: `4px solid ${COLORS.lime}`, padding: '16px', marginBottom: '12px' }}>
                           <div style={{ fontSize: '11px', color: COLORS['text-muted'], fontWeight: '700', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             {strength.competency_name} · {strength.code}
                           </div>
                           <div style={{ fontSize: '13px', fontWeight: '600', color: COLORS.navy, marginBottom: '8px' }}>{strength.statement_title}</div>
-                          <div style={{ fontSize: '13px', lineHeight: '1.6', color: '#374151' }}>{strength.explanation}</div>
+                          <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--cr-text)' }}>{strength.explanation}</div>
                         </div>
                       ))}
                     </div>
@@ -728,12 +728,12 @@ export default function AIClient() {
                     <div style={{ marginBottom: '28px' }}>
                       <h3 style={{ fontSize: '14px', fontWeight: '700', color: COLORS.navy, margin: '0 0 14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Suggestions for Development</h3>
                       {feedback.suggestions.map((suggestion, idx) => (
-                        <div key={idx} style={{ background: '#fff', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, borderLeft: `4px solid ${COLORS.teal}`, padding: '16px', marginBottom: '12px' }}>
+                        <div key={idx} style={{ background: 'var(--cr-surface)', borderRadius: '8px', border: `1px solid ${COLORS['gray-border']}`, borderLeft: `4px solid ${COLORS.teal}`, padding: '16px', marginBottom: '12px' }}>
                           <div style={{ fontSize: '11px', color: COLORS['text-muted'], fontWeight: '700', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             {suggestion.competency_name} · {suggestion.code}
                           </div>
                           <div style={{ fontSize: '13px', fontWeight: '600', color: COLORS.navy, marginBottom: '8px' }}>{suggestion.statement_title}</div>
-                          <div style={{ fontSize: '13px', lineHeight: '1.6', color: '#374151', marginBottom: '8px' }}>{suggestion.missed_opportunity}</div>
+                          <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--cr-text)', marginBottom: '8px' }}>{suggestion.missed_opportunity}</div>
                           {suggestion.example_prompts && suggestion.example_prompts.length > 0 && (
                             <div style={{ fontSize: '12px', color: COLORS['text-main'] }}>
                               <strong>Example prompts:</strong>
@@ -752,7 +752,7 @@ export default function AIClient() {
               )}
             </>
           ) : (
-            <div style={{ background: '#fff', borderRadius: '10px', border: `1px solid ${COLORS['gray-border']}`, padding: '24px', marginBottom: '24px' }}>
+            <div style={{ background: 'var(--cr-surface)', borderRadius: '10px', border: `1px solid ${COLORS['gray-border']}`, padding: '24px', marginBottom: '24px' }}>
               <div style={{ fontSize: '14px', lineHeight: '1.7', color: COLORS['text-main'], whiteSpace: 'pre-wrap' }}>
                 {typeof feedback === 'string' ? feedback : JSON.stringify(feedback, null, 2)}
               </div>
@@ -807,14 +807,14 @@ const s = {
     margin: '0 0 0.5rem',
   },
   subtitle: {
-    color: '#555',
+    color: 'var(--cr-muted)',
     fontSize: '0.9rem',
     lineHeight: 1.6,
     margin: '0 0 1.25rem',
   },
   badge: {
     display: 'inline-block',
-    background: '#fde8d6',
+    background: 'var(--cr-tint-orange)',
     color: COLORS.orange,
     fontSize: '0.75rem',
     fontWeight: '600',
@@ -841,7 +841,7 @@ const s = {
     gap: 16,
   },
   card: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: '10px',
     boxShadow: '0 2px 16px rgba(0,0,0,0.09)',
     padding: '2rem',
@@ -907,7 +907,7 @@ const s = {
     height: 36,
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: 6,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     fontSize: 14,
     color: COLORS.navy,
     cursor: 'pointer',
@@ -924,7 +924,7 @@ const s = {
     fontWeight: 600,
     borderRadius: 18,
     border: `1px solid ${COLORS['gray-border']}`,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     color: COLORS['text-main'],
     cursor: 'pointer',
     fontFamily: 'Montserrat, sans-serif',
@@ -932,7 +932,7 @@ const s = {
   topicBtnActive: {
     border: `1px solid ${COLORS.navy}`,
     background: COLORS.navy,
-    color: '#fff',
+    color: 'var(--cr-surface)',
   },
   randomizeAllBtn: {
     display: 'flex',
@@ -944,7 +944,7 @@ const s = {
     padding: '4px 11px',
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: 16,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     cursor: 'pointer',
   },
   dialsContainer: {
@@ -968,7 +968,7 @@ const s = {
     color: COLORS.navy,
   },
   dialBadge: {
-    color: '#fff',
+    color: 'var(--cr-surface)',
     padding: '3px 11px',
     borderRadius: 18,
     fontSize: 10,
@@ -996,7 +996,7 @@ const s = {
     transform: 'translateX(-50%)',
     width: 16,
     height: 16,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     border: `2px solid ${COLORS.navy}`,
     borderRadius: '50%',
     boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
@@ -1013,14 +1013,14 @@ const s = {
   },
   // Preview styles
   previewCard: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: 10,
     overflow: 'hidden',
   },
   previewHeader: {
     background: COLORS.navy,
-    color: '#fff',
+    color: 'var(--cr-surface)',
     padding: '16px 22px',
     display: 'flex',
     alignItems: 'center',
@@ -1116,8 +1116,8 @@ const s = {
     letterSpacing: '0.4px',
   },
   tipCard: {
-    background: '#FFF8EC',
-    border: '1px solid #F4D693',
+    background: 'var(--cr-tint-orange)',
+    border: '1px solid var(--cr-border-orange)',
     borderRadius: 10,
     padding: '14px 18px',
     display: 'flex',
@@ -1130,13 +1130,13 @@ const s = {
   },
   tipText: {
     fontSize: '10.5px',
-    color: '#7c4a09',
+    color: 'var(--cr-text-orange)',
     lineHeight: 1.6,
   },
   warningCard: {
-    background: '#fef2f2',
-    border: '1px solid #fecaca',
-    color: '#b91c1c',
+    background: 'var(--cr-tint-red)',
+    border: '1px solid var(--cr-border-red)',
+    color: 'var(--cr-text-red)',
     padding: '12px 18px',
     borderRadius: 8,
     fontSize: '0.9rem',
@@ -1151,7 +1151,7 @@ const s = {
     justifyContent: 'center',
     gap: '12px',
     cursor: 'pointer',
-    color: '#fff',
+    color: 'var(--cr-surface)',
     fontFamily: 'Montserrat, sans-serif',
     disabled: {
       opacity: 0.5,
@@ -1190,7 +1190,7 @@ const s = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    background: '#fff',
+    background: 'var(--cr-surface)',
   },
   clientHeaderLeft: {
     display: 'flex',
@@ -1202,7 +1202,7 @@ const s = {
     height: 40,
     borderRadius: '50%',
     background: COLORS.navy,
-    color: '#fff',
+    color: 'var(--cr-surface)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1232,14 +1232,14 @@ const s = {
     display: 'flex',
     alignItems: 'center',
     gap: 6,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     cursor: 'pointer',
     fontFamily: 'Montserrat, sans-serif',
   },
   feedbackBtn: {
     padding: '7px 14px',
     background: COLORS.orange,
-    color: '#fff',
+    color: 'var(--cr-surface)',
     borderRadius: 6,
     fontSize: 10,
     fontWeight: 700,
@@ -1267,7 +1267,7 @@ const s = {
     letterSpacing: 1,
     fontWeight: 600,
     padding: '4px 12px',
-    background: '#fff',
+    background: 'var(--cr-surface)',
     borderRadius: 12,
     border: `1px solid ${COLORS['gray-border']}`,
     marginBottom: 6,
@@ -1294,12 +1294,12 @@ const s = {
   },
   coachBubble: {
     background: COLORS.navy,
-    color: '#fff',
+    color: 'var(--cr-surface)',
     borderRadius: '12px 3px 12px 12px',
     alignSelf: 'flex-end',
   },
   clientBubble: {
-    background: '#fff',
+    background: 'var(--cr-surface)',
     color: COLORS['text-main'],
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: '3px 12px 12px 12px',
@@ -1319,7 +1319,7 @@ const s = {
   composerArea: {
     padding: '14px 28px 18px',
     borderTop: `1px solid ${COLORS['gray-border']}`,
-    background: '#fff',
+    background: 'var(--cr-surface)',
   },
   composerInputRow: {
     display: 'flex',
@@ -1331,7 +1331,7 @@ const s = {
     minHeight: 44,
     border: `1px solid ${COLORS['gray-border']}`,
     borderRadius: 8,
-    background: '#fff',
+    background: 'var(--cr-surface)',
     padding: '10px 14px',
     fontSize: 11,
     color: COLORS['text-muted'],
@@ -1349,7 +1349,7 @@ const s = {
     alignItems: 'center',
     justifyContent: 'center',
     cursor: 'pointer',
-    color: '#fff',
+    color: 'var(--cr-surface)',
   },
   composerFooter: {
     marginTop: 8,
