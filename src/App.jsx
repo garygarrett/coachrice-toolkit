@@ -17,6 +17,7 @@ import MentorHome from './pages/MentorHome'
 import Settings from './pages/Settings'
 import History from './pages/History'
 import AdminHistory from './pages/AdminHistory'
+import AdminParticipants from './pages/AdminParticipants'
 import AdminPanel from './pages/AdminPanel'
 import Exam from './pages/tools/Exam'
 import TranscriptScorer from './pages/tools/TranscriptScorer'
@@ -111,6 +112,14 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="admin">
               <AdminHistory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/participants"
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <AdminParticipants />
             </ProtectedRoute>
           }
         />

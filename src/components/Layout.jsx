@@ -264,6 +264,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
     ] },
     { label: 'Admin Tools', items: [
       { id: 'admin-users', label: 'Users / Access Codes', path: '/admin', icon: 'users' },
+      { id: 'admin-participants', label: 'Participants', path: '/admin/participants', icon: 'analytics' },
       { id: 'admin-history', label: 'History / Data', path: '/admin/history', icon: 'history' },
       { id: 'admin-config', label: 'Tool Configuration', path: '/admin/config', icon: 'settings' },
       { id: 'guide', label: 'FAQ / Guide', path: '/guide', icon: 'help' },
