@@ -8,6 +8,9 @@ import { GuideBody, guideDocumentHtml, CONTACT_LINE } from '../lib/guideMarkdown
 import { STARTER_SECTIONS } from '../lib/guideDefaults'
 import GuideEditor from '../components/GuideEditor'
 import { appConfirm } from '../lib/appConfirm'
+import GuidedTour from '../components/GuidedTour'
+import { usePageTour } from '../lib/helpTour'
+import { GUIDE_TOUR } from '../lib/tourSteps'
 
 const font = 'Montserrat, sans-serif'
 const C = { navy: 'var(--cr-ink)', teal: 'var(--cr-sky)', gray: 'var(--cr-muted)', orange: 'var(--cr-orange)', lime: 'var(--cr-lime)', border: 'var(--cr-border)', muted: 'var(--cr-muted)' }
@@ -94,16 +97,21 @@ export default function FAQGuide() {
 
   const toggleAudience = (id) => setDraft((d) => ({ ...d, audiences: d.audiences.includes(id) ? d.audiences.filter((a) => a !== id) : [...d.audiences, id] }))
 
+  // Guided tour of the reading view: opened from the "?" menu > Tour (not while editing).
+  const [tour, setTour] = useState(false)
+  usePageTour(!editing && sections && sections.length > 0 ? () => setTour(true) : null, tour)
+
   return (
     <Layout themed active="guide" pageTitle="FAQ / Guide">
+      {tour && <GuidedTour steps={GUIDE_TOUR} onClose={() => setTour(false)} />}
       <div style={{ fontFamily: font, maxWidth: editing ? 960 : 1180, margin: '0 auto', padding: 32 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <div style={{ flex: 1, minWidth: 260 }}>
             <h1 style={{ margin: 0, fontSize: 26, color: C.navy }}>FAQ / Guide</h1>
             <p style={{ margin: '6px 0 0', color: C.muted, fontSize: 14 }}>Step-by-step help for using the CoachRICE Toolkit.</p>
           </div>
-          {['mentor', 'admin_tools', 'admin'].includes(profile?.role) && !editing && <button style={btn(false)} onClick={() => navigate('/tools/session-observation?tour=home')}>Take a guided tour</button>}
-          {sections && sections.length > 0 && !editing && <button style={btn(false)} onClick={printGuide}>Print / Save as PDF</button>}
+          {['mentor', 'admin_tools', 'admin'].includes(profile?.role) && !editing && <button data-tour="guide-tour-btn" style={btn(false)} onClick={() => navigate('/tools/session-observation?tour=home')}>Take a guided tour</button>}
+          {sections && sections.length > 0 && !editing && <button data-tour="guide-print" style={btn(false)} onClick={printGuide}>Print / Save as PDF</button>}
           {isAdmin && <button style={btn(!editing)} onClick={() => { setEditing((v) => !v); setDraft(null); setNotice(''); setError('') }}>{editing ? 'Done editing' : 'Edit guide'}</button>}
         </div>
 
@@ -128,7 +136,7 @@ export default function FAQGuide() {
         {/* ---- Reading view ---- */}
         {sections && sections.length > 0 && !editing && (
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <nav aria-label="In this guide" style={{ flex: '0 0 230px', position: 'sticky', top: 16, maxHeight: 'calc(100vh - 120px)', overflowY: 'auto', background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 10px' }}>
+            <nav data-tour="guide-toc" aria-label="In this guide" style={{ flex: '0 0 230px', position: 'sticky', top: 16, maxHeight: 'calc(100vh - 120px)', overflowY: 'auto', background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 10px' }}>
               <div style={{ fontWeight: 800, color: C.navy, margin: '0 8px 8px', fontSize: 13, letterSpacing: '0.03em', textTransform: 'uppercase' }}>In this guide</div>
               {toc.map((t, i) => (
                 <a key={t.id} href={`#guide-${t.id}`} onClick={(e) => { e.preventDefault(); scrollTo(t.id) }}

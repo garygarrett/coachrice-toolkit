@@ -4,7 +4,7 @@ import { announceParticipantsChanged } from '../../lib/useMentorParticipants'
 import CompetencyReview from './CompetencyReview'
 import GuidedTour from '../../components/GuidedTour'
 import { usePageTour } from '../../lib/helpTour'
-import { HOME_TOUR, FORM_TOUR } from '../../lib/tourSteps'
+import { HOME_TOUR, PERSON_TOUR, FORM_TOUR } from '../../lib/tourSteps'
 import { markTourSeen } from '../../lib/tourSeen'
 import Layout from '../../components/Layout'
 import { useAuth } from '../../context/AuthContext'
@@ -132,7 +132,7 @@ export default function SessionObservation() {
   const [report, setReport] = useState(null)
   // "What would you like to create?": the bottom half of the start screen is either the Session Observation Form
   // or the Competency Review Form, on this same page. ?form=review (the old Competency Review link) starts on the review.
-  const [tour, setTour] = useState(null) // 'home' | 'form' | null: the guided tour that is open
+  const [tour, setTour] = useState(null) // 'home' | 'person' | 'form' | null: the guided tour that is open
   const [listsLoaded, setListsLoaded] = useState({ drafts: false, cohorts: false }) // the home tour waits for these
   const [mode, setMode] = useState(() => (new URLSearchParams(window.location.search).get('form') === 'review' ? 'review' : 'sof'))
   const [crfRequest, setCrfRequest] = useState(() => {
@@ -246,9 +246,11 @@ export default function SessionObservation() {
   const startHomeTour = () => { setMode('sof'); setTimeout(() => setTour('home'), 80) }
   const closeTour = () => { if (profile?.id && tour) markTourSeen(profile.id, tour); setTour(null) }
   // The "?" help menu's Tour bubble starts this page's tour: the form tour on an open form, the home tour on the start screen.
-  // The competency review form has no tour yet, so the menu hides the Tour bubble there.
+  // In the participant view (?person=) it starts the participant tour. An open Competency Review Form registers its own tour.
   usePageTour(
-    stage === 'form' ? () => setTour('form') : stage === 'input' && !personParam && !(mode === 'review' && crfStage === 'form') ? startHomeTour : null,
+    stage === 'form' ? () => setTour('form')
+      : stage === 'input' && !(mode === 'review' && crfStage === 'form') ? (personParam ? () => setTour('person') : startHomeTour)
+      : null,
     !!tour,
   )
   // Tours never start by themselves (Dec 2026); people open them from the "?" menu > Tour.
@@ -869,6 +871,7 @@ export default function SessionObservation() {
     return (
       <Layout themed active="observation" pageTitle={crfForm ? 'Competency Review Form Mentor Coaching' : focusPerson ? focusPerson.name : 'All SOF/CRF forms'}>
         {tour === 'home' && <GuidedTour steps={HOME_TOUR} onClose={closeTour} font={font} />}
+        {tour === 'person' && <GuidedTour steps={PERSON_TOUR} onClose={closeTour} font={font} />}
         <div style={crfForm ? { fontFamily: font, padding: '16px 32px 32px' } : { fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
           {/* Until the saved forms and participants have loaded, show only this line. Otherwise the lists and the
               start card flash open for a moment (with no participants loaded yet, the page looks like an unlinked start). */}
@@ -877,14 +880,14 @@ export default function SessionObservation() {
             <div style={card}>
               {focusLoading ? <div style={small}>Loading…</div> : (<>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-                  <div>
+                  <div data-tour="person-header">
                     <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, color: C.gray }}>PARTICIPANT</div>
                     <h2 style={{ ...h2, fontSize: 22, margin: '2px 0 0' }}>{focusPerson.name}</h2>
                     {cohorts.length > 1 && <div style={small}>{cohorts.find((c) => c.id === focusPerson.cohortId)?.name}</div>}
                   </div>
-                  <button style={{ ...btn(false), padding: '7px 14px' }} onClick={() => navigate('/tools/session-observation')}>See all my forms</button>
+                  <button data-tour="person-all" style={{ ...btn(false), padding: '7px 14px' }} onClick={() => navigate('/tools/session-observation')}>See all my forms</button>
                 </div>
-                {formCards(focusPerson)}
+                <div data-tour="person-cards">{formCards(focusPerson)}</div>
               </>)}
             </div>
           )}
@@ -1449,6 +1452,7 @@ export default function SessionObservation() {
                                 style={{ border: `1px solid ${C.border}`, background: C.white, borderRadius: 6, cursor: 'pointer', width: 24, height: 24 }}>&times;</button>
                               {e.source === 'ai' && (
                                 <button
+                                  data-tour="form-report"
                                   title={e.reported ? 'Reported. Thank you for helping us improve.' : 'Report inaccurate evidence'}
                                   aria-label={e.reported ? 'Reported. Thank you for helping us improve.' : 'Report inaccurate evidence'}
                                   disabled={!!e.reported}

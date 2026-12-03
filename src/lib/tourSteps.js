@@ -1,4 +1,7 @@
-// The guided tours for the Session Observation Form page. `target` is a CSS selector for the item to highlight;
+// The guided tours. Every page a mentor coach can open has one, started from the "?" menu > Tour:
+// Home (MENTOR_HOME_TOUR), All SOF/CRF forms (HOME_TOUR), one participant's forms (PERSON_TOUR), an open SOF
+// (FORM_TOUR), an open CRF (REVIEW_TOUR), FAQ / Guide (GUIDE_TOUR) and Settings (SETTINGS_TOUR).
+// The first tours below are for the Session Observation Form page. `target` is a CSS selector for the item to highlight;
 // steps whose item is not on the screen (for example the cohort filter for someone with one cohort) are skipped.
 // If you change the screen, update the matching step here and its data-tour marker in SessionObservation.jsx.
 
@@ -67,6 +70,11 @@ export const FORM_TOUR = [
     target: '[data-tour="form-add-turn"]',
     title: 'Add evidence',
     body: 'Select + to add a whole turn as evidence for the selected behavior. You can also select words in the transcript and press Add selected words above. Select the same button again to remove evidence. Under each behavior, + Type evidence lets you write evidence in your own words.',
+  },
+  {
+    target: '[data-tour="form-report"]',
+    title: 'Report evidence that looks wrong',
+    body: 'Evidence the tool found has a thumbs-down button beside the × (remove) button. If it does not show the behavior, fits a different one, is from the wrong speaker, or does not match the transcript, select it, choose a reason, add a note if you like (please leave out names), and send. The button turns solid once it is reported. Reporting does not change your form, so also remove or edit the evidence yourself. Evidence you added by hand has no button.',
   },
   {
     target: '[data-tour="form-jump"]',
@@ -148,5 +156,149 @@ export const REVIEW_TOUR = [
   {
     title: 'You are ready',
     body: 'To replay this tour, select the round ? button at the bottom right, then Tour. FAQ / Guide has written steps and screenshots, and you can email CoachRICE@rice.edu with any question.',
+  },
+]
+
+// Mentor coach Home (MentorHome.jsx) and the parts of the page frame (sidebar, top bar, "?" button) every page shares.
+export const MENTOR_HOME_TOUR = [
+  {
+    title: 'Welcome to the CoachRICE Toolkit',
+    body: 'This short tour shows where everything is. You can leave at any time. To replay it, select the round ? button at the bottom right, then Tour. Every page has its own tour.',
+  },
+  {
+    target: '[data-tour="sidebar-nav"]',
+    title: 'Your pages',
+    body: 'Home brings you back here. All SOF/CRF forms lists every Session Observation Form and Competency Review Form you have saved, and is where you start a form that is not tied to one person.',
+  },
+  {
+    target: '[data-tour="sidebar-people"]',
+    title: 'Your participants',
+    body: 'Everyone assigned to you is listed here. The four dots under each name are SOF #1, #2, #3 and the Competency Review Form: green is Complete, orange is In progress, and an empty circle is Not started. Select a name to work on that person’s forms.',
+  },
+  {
+    target: '[data-tour="mh-people"]',
+    title: 'Your participants at a glance',
+    body: 'The same people, with the status of each of their four forms spelled out. Select a card to open that participant. If you see no one, email CoachRICE@rice.edu to be assigned.',
+  },
+  {
+    target: '[data-tour="mh-how"]',
+    title: 'How it works',
+    body: 'The order to work in: pick a participant, complete SOF #1, #2, and #3 from their session transcripts, then finish with the Competency Review Form, which fills itself in from the three observations.',
+  },
+  {
+    target: '[data-tour="sidebar-help"]',
+    title: 'FAQ / Guide',
+    body: 'Written steps with screenshots for every part of the toolkit. You can also print it or save it as a PDF.',
+  },
+  {
+    target: '[data-tour="topbar-user"]',
+    title: 'Light or dark, and your settings',
+    body: 'The moon or sun button switches between light and dark. Select your name to open Settings, where you can change your name, email, and password.',
+  },
+  {
+    target: '[data-tour="help-button"]',
+    title: 'Help is always here',
+    body: 'This ? button is on every page. It opens Report a bug / give feedback, the FAQ, and the tour for the page you are on.',
+  },
+  {
+    target: '[data-tour="sidebar-signout"]',
+    title: 'Sign out',
+    body: 'Sign out when you are done, especially on a shared computer. If a form has unsaved changes, you are asked first.',
+  },
+  {
+    title: 'You are ready',
+    body: 'Select a participant to begin. You can email CoachRICE@rice.edu with any question.',
+  },
+]
+
+// One participant's four forms (/tools/session-observation?person=<id>, the "focusPerson" view in SessionObservation.jsx).
+export const PERSON_TOUR = [
+  {
+    title: 'One participant’s forms',
+    body: 'This page shows everything for one participant: their three Session Observation Forms and their Competency Review Form.',
+  },
+  {
+    target: '[data-tour="person-header"]',
+    title: 'Who you are working on',
+    body: 'The participant’s name, and their cohort if you work with more than one. To switch to someone else, select another name in the sidebar.',
+  },
+  {
+    target: '[data-tour="person-cards"]',
+    title: 'Their four forms',
+    body: 'Each card shows one form and its status: green Complete, orange In progress, or gray Not started. Select Start to begin a form, or Continue to keep working on a saved one. “Saved by another mentor coach” means someone else has that form, so there is no button.',
+  },
+  {
+    target: '[data-tour="person-cards"]',
+    title: 'Work in order',
+    body: 'Start SOF #1, #2, and #3 as you observe each session. The Competency Review Form is last: it fills itself in from the observations you have saved, so start it once the three SOFs are done. The trash can in a card’s top right corner deletes that saved form for good.',
+  },
+  {
+    target: '[data-tour="person-all"]',
+    title: 'See all my forms',
+    body: 'Go back to the full list of every form you have saved, for all your participants.',
+  },
+  {
+    title: 'That is the participant page',
+    body: 'Open a form and select ? > Tour again for a walk-through of that form. You can email CoachRICE@rice.edu with any question.',
+  },
+]
+
+// FAQ / Guide reading view (FAQGuide.jsx). Not shown while an admin is editing.
+export const GUIDE_TOUR = [
+  {
+    title: 'The FAQ / Guide',
+    body: 'Written steps and screenshots for the toolkit. This short tour shows how to find your way around it.',
+  },
+  {
+    target: '[data-tour="guide-toc"]',
+    title: 'In this guide',
+    body: 'Every section is listed here. Select one to jump to it. The list stays beside you as you scroll.',
+  },
+  {
+    target: 'section[id^="guide-"]',
+    title: 'The sections',
+    body: 'Each section covers one task, with numbered steps and pictures of the screen.',
+  },
+  {
+    target: '[data-tour="guide-tour-btn"]',
+    title: 'Take a guided tour',
+    body: 'Opens your forms page and starts its tour. Every page has its own tour under the ? button at the bottom right.',
+  },
+  {
+    target: '[data-tour="guide-print"]',
+    title: 'Print or save as PDF',
+    body: 'Opens a clean copy of the guide and your browser’s print window. Choose Save as PDF to keep a copy. It is always the current version.',
+  },
+  {
+    title: 'Still have a question?',
+    body: 'Select ? > Report a bug / give feedback, or email CoachRICE@rice.edu.',
+  },
+]
+
+// Settings (Settings.jsx).
+export const SETTINGS_TOUR = [
+  {
+    title: 'Your settings',
+    body: 'Change how your account looks and signs in. Each part saves on its own.',
+  },
+  {
+    target: '[data-tour="settings-name"]',
+    title: 'Your name',
+    body: 'Your first and last name. It fills in Mentor Coach Name on new forms and shows in the top bar.',
+  },
+  {
+    target: '[data-tour="settings-email"]',
+    title: 'Email',
+    body: 'The email you sign in with. It also fills in Mentor Coach Email on new forms. To change it, type your current password too.',
+  },
+  {
+    target: '[data-tour="settings-password"]',
+    title: 'Password',
+    body: 'Type your current password, then the new one (at least 8 characters) twice. Forgot it? Sign out and use Forgot password on the sign-in page.',
+  },
+  {
+    target: '[data-tour="settings-theme"]',
+    title: 'Appearance',
+    body: 'Choose Light or Dark. This browser remembers your choice. The moon or sun button in the top bar does the same thing.',
   },
 ]

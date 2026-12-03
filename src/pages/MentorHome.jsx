@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Layout from '../components/Layout'
 import { useAuth } from '../context/AuthContext'
 import { nameParts } from '../lib/names'
+import GuidedTour from '../components/GuidedTour'
+import { usePageTour } from '../lib/helpTour'
+import { MENTOR_HOME_TOUR } from '../lib/tourSteps'
 import { useMentorParticipants, STEP_LABELS, STATUS_TEXT, initials, avatarColor } from '../lib/useMentorParticipants'
 
 // Mentor coach Home (Workbench redesign, Dec 2026): a greeting, a note on how to start, the
@@ -33,11 +37,15 @@ export default function MentorHome() {
   const { people, loaded, error } = useMentorParticipants(true)
   const first = nameParts(profile).first
   const open = (id) => navigate(`/tools/session-observation?person=${id}`)
+  // Guided tour of this page: opened from the "?" menu > Tour.
+  const [tour, setTour] = useState(false)
+  usePageTour(() => setTour(true), tour)
 
   return (
     <Layout active="home" pageTitle="Home" themed>
+      {tour && <GuidedTour steps={MENTOR_HOME_TOUR} onClose={() => setTour(false)} />}
       <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <section style={s.hero}>
+        <section data-tour="mh-hero" style={s.hero}>
           <svg style={{ position: 'absolute', right: -20, top: -30 }} width="340" height="340" viewBox="0 0 340 340" aria-hidden="true">
             <path d="M250 20l12 78 78 12-78 12-12 78-12-78-78-12 78-12z" style={{ fill: C.teal }} opacity="0.28" />
             <path d="M110 190l7 40 40 7-40 7-7 40-7-40-40-7 40-7z" style={{ fill: C.blue }} opacity="0.30" />
@@ -53,7 +61,7 @@ export default function MentorHome() {
         </section>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
-          <section style={{ ...s.card, flex: '999 1 460px', minWidth: 0 }}>
+          <section data-tour="mh-people" style={{ ...s.card, flex: '999 1 460px', minWidth: 0 }}>
             <h2 style={s.h2}>Your participants</h2>
             <p style={s.sub}>Each participant has three Session Observation Forms and one Competency Review Form.</p>
             {error && <p style={{ ...s.sub, color: 'var(--cr-error)' }}>{error}</p>}
@@ -84,7 +92,7 @@ export default function MentorHome() {
             </div>
           </section>
 
-          <section style={{ ...s.card, flex: '1 1 300px', minWidth: 0 }}>
+          <section data-tour="mh-how" style={{ ...s.card, flex: '1 1 300px', minWidth: 0 }}>
             <h2 style={s.h2}>How it works</h2>
             <ol style={{ listStyle: 'none', margin: '18px 0 0', padding: 0 }}>
               {STEPS.map((st, i) => (

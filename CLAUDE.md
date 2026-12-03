@@ -425,3 +425,13 @@ Groups, top to bottom: **Student** (Transcript Reviewer), **Mentor Coach** (the 
   - **Student access codes**: `CompetencyByCode` (moved here from History / Data; loads `/api/access-codes?action=list-analyses`).
 - Readiness (`src/lib/crf/readiness.js`, `participantProgress`) runs `prefillFromObservations` from `crfSpec.js`, so it always matches what the Competency Review Form pre-fills: a behavior is Demonstrated if ANY saved SOF rated it Meets or Exceeds; Below, Does not meet and N/A count as Not yet. A competency is met at the `NEEDED` count. On track = Competency 1 Yes and all six of 3-8 met. In-progress SOFs are included. If the CRF rule changes, this page follows automatically.
 - Data: `cohort-admin-load` only. No new API action and no database change. Admin > Users / Access Codes > Cohorts is unchanged and stays the setup / high-level view.
+
+## Tours on every mentor coach page (Dec 2026)
+
+- Every page a mentor coach can open now has a tour, started from the "?" menu > Tour (`usePageTour` + `GuidedTour`; all steps in `src/lib/tourSteps.js`):
+  - Home (`MentorHome.jsx`): `MENTOR_HOME_TOUR`, which also covers the shared frame: sidebar pages (`data-tour="sidebar-nav"`), participants (`sidebar-people`), FAQ / Guide link (`sidebar-help`), theme button and name chip (`topbar-user` in `Layout.jsx`), the ? button (`help-button` in `HelpMenu.jsx`), and Sign out (`sidebar-signout`). Page markers: `mh-hero`, `mh-people`, `mh-how`.
+  - One participant's forms (`/tools/session-observation?person=<id>`): `PERSON_TOUR` (`tour === 'person'` in `SessionObservation.jsx`; markers `person-header`, `person-cards`, `person-all`). Before this, Tour on that view sent people to the full forms page.
+  - All SOF/CRF forms: `HOME_TOUR` (unchanged). Open SOF: `FORM_TOUR`, which now has a "Report evidence that looks wrong" step on the thumbs-down button (`data-tour="form-report"`; skipped when the form has no AI-found evidence). Open CRF: `REVIEW_TOUR` (unchanged).
+  - FAQ / Guide reading view: `GUIDE_TOUR` (markers `guide-toc`, `guide-tour-btn`, `guide-print`, and the first `section[id^="guide-"]`); not offered while an admin is editing.
+  - Settings: `SETTINGS_TOUR` (markers `settings-name`, `settings-email`, `settings-password`, `settings-theme`). Settings is open to every role, so this tour shows for everyone.
+- If you change one of these screens, update its steps and markers. Steps whose marker is not on screen are skipped automatically.
