@@ -162,9 +162,9 @@ All endpoints enforce RLS: coaches see only their own data, admins see all.
 - Chat Sessions (messages + feedback)
 - Transcripts uploaded to audio transcriber
 
-**Admin History / Data** (`/admin/history`, `src/pages/AdminHistory.jsx`), full admins only, three tabs:
+**Admin History / Data** (`/admin/history`, `src/pages/AdminHistory.jsx`), full admins only. Tabs: By person, Evidence reports, Feedback, Delete data (Competency by access code moved to Participants, Dec 2026):
 - **By person**: one list of every user account plus every student access code (search and type filter). Student code → its transcript evaluations (same cards as before, from `guest_analyses`). Mentor coach → counts only (observations run, saved in progress). Admin (tools or full) → table of what is saved by tool and times run. Participant (`coach`) → exam, transcript and chat history as before. The summary comes from `POST /api/user-actions?action=history-summary` (admin accounts only; counts, never text).
-- **Competency by access code** (`src/components/CompetencyByCode.jsx`, replaces the old Analytics page): each behavior the Transcript Reviewer marks Observed earns one point for its competency (Competency 1 uses its 3 qualifiers). Bars show points earned out of possible as a percent, per student code and for all codes combined, so competencies with different numbers of behaviors compare fairly. Competency 2 is not scored by the Reviewer, so it is not shown.
+- **Competency by access code** (`src/components/CompetencyByCode.jsx`, replaces the old Analytics page; now on Admin Tools > Participants > Student access codes): each behavior the Transcript Reviewer marks Observed earns one point for its competency (Competency 1 uses its 3 qualifiers). Bars show points earned out of possible as a percent, per student code and for all codes combined, so competencies with different numbers of behaviors compare fairly. Competency 2 is not scored by the Reviewer, so it is not shown.
 - **Delete data**: the permanent-delete panel (`DataPurgePanel`).
 The old "By Tool" and "Internal Assessments" views and the `/api/admin-analytics` endpoint were removed. `/admin/analytics` redirects to `/admin/history`.
 
@@ -291,7 +291,7 @@ Phase 3 = Auth + User Management | Phase 4 = DB setup | Phases 5–8 = individua
 
 ## Admin sidebar (full admins)
 
-Groups, top to bottom: **Student** (Transcript Reviewer), **Mentor Coach** (the Session Observation Form page, sidebar label "SOF/CRF"), **Admin** (Internal Assessor, Audio to Transcript), **In progress** (ACC Practice Exam, AI Client), **Admin Tools** (Users / Access Codes → `/admin`, History / Data → `/admin/history`, Tool Configuration → `/admin/config`). Full admins no longer see the participant Dashboard or History links, and sign-in sends them to `/admin` (`homeFor`). The Users tab no longer has Cohort or Mentor Coach fields (the `cohorts` and `mentor_coaches` tables and `users.cohort_id` / `mentor_coach_id` columns remain, unused by the admin screens). Participant (`coach`) accounts keep the old Dashboard / History / Toolkit sidebar.
+Groups, top to bottom: **Student** (Transcript Reviewer), **Mentor Coach** (the Session Observation Form page, sidebar label "SOF/CRF"), **Admin** (Internal Assessor, Audio to Transcript), **In progress** (ACC Practice Exam, AI Client), **Admin Tools** (Users / Access Codes → `/admin`, Participants → `/admin/participants`, History / Data → `/admin/history`, Tool Configuration → `/admin/config`). Full admins no longer see the participant Dashboard or History links, and sign-in sends them to `/admin` (`homeFor`). The Users tab no longer has Cohort or Mentor Coach fields (the `cohorts` and `mentor_coaches` tables and `users.cohort_id` / `mentor_coach_id` columns remain, unused by the admin screens). Participant (`coach`) accounts keep the old Dashboard / History / Toolkit sidebar.
 
 ## Sign-in: Student, Mentor Coach, Admin (NEW, Nov 2026)
 
@@ -417,3 +417,21 @@ Groups, top to bottom: **Student** (Transcript Reviewer), **Mentor Coach** (the 
 - Sidebar legend (Complete / In progress / Not started) is stacked vertically.
 - Tours no longer start by themselves (Dec 2026): the first-visit auto-start effect in `SessionObservation.jsx` was removed. Every tour opens only from the "?" menu > Tour (or FAQ / Guide's "Take a guided tour"). `markTourSeen` is still recorded when a tour is closed, but nothing reads it now.
 - Competency Review Form tour (`REVIEW_TOUR` in `src/lib/tourSteps.js`): `CompetencyReview.jsx` registers it with `usePageTour` while a review is open (the SOF page registers nothing then). Steps: toolbar (`data-tour="crf-toolbar"`, incl. Refresh), the SOF #n side-panel buttons (`crf-sofs`, skipped when there are no saved SOFs), form details (`#crf-info`), session log (`#crf-log`), Competency 1 (`#crf-c1`), the rating chips (`crf-chips` in `ReviewFields.jsx`, first one on the page), statements and the competency Yes / No (`#crf-c3`), cumulative feedback (`#crf-strengths`), signatures (`#crf-sign`), and the Still open box (`crf-missing`). If you change the review screen, update the matching step and marker.
+
+## Participants page (Dec 2026)
+
+- Admin Tools > **Participants** (`/admin/participants`, `src/pages/AdminParticipants.jsx`, full admins only; sidebar id `admin-participants`). Two tabs:
+  - **Cohort participants**: every cohort participant (cohort filter remembered per browser tab, name search) with SOFs complete / in progress, behaviors rated (of 20), competencies 3-8 met, and a CRF readiness pill (On track to pass / Not passing yet / No SOFs yet). Clicking a name opens `src/components/ParticipantProgress.jsx`: the readiness verdict with reasons, cards for SOF #1-#3 and the CRF (Open uses the existing read-only `ObservationViewer` / `ReviewViewer` via `obs-admin-get` / `crf-admin-get`), and a grid of every qualifier and behavior by SOF with the result the CRF would show.
+  - **Student access codes**: `CompetencyByCode` (moved here from History / Data; loads `/api/access-codes?action=list-analyses`).
+- Readiness (`src/lib/crf/readiness.js`, `participantProgress`) runs `prefillFromObservations` from `crfSpec.js`, so it always matches what the Competency Review Form pre-fills: a behavior is Demonstrated if ANY saved SOF rated it Meets or Exceeds; Below, Does not meet and N/A count as Not yet. A competency is met at the `NEEDED` count. On track = Competency 1 Yes and all six of 3-8 met. In-progress SOFs are included. If the CRF rule changes, this page follows automatically.
+- Data: `cohort-admin-load` only. No new API action and no database change. Admin > Users / Access Codes > Cohorts is unchanged and stays the setup / high-level view.
+
+## Tours on every mentor coach page (Dec 2026)
+
+- Every page a mentor coach can open now has a tour, started from the "?" menu > Tour (`usePageTour` + `GuidedTour`; all steps in `src/lib/tourSteps.js`):
+  - Home (`MentorHome.jsx`): `MENTOR_HOME_TOUR`, which also covers the shared frame: sidebar pages (`data-tour="sidebar-nav"`), participants (`sidebar-people`), FAQ / Guide link (`sidebar-help`), theme button and name chip (`topbar-user` in `Layout.jsx`), the ? button (`help-button` in `HelpMenu.jsx`), and Sign out (`sidebar-signout`). Page markers: `mh-hero`, `mh-people`, `mh-how`.
+  - One participant's forms (`/tools/session-observation?person=<id>`): `PERSON_TOUR` (`tour === 'person'` in `SessionObservation.jsx`; markers `person-header`, `person-cards`, `person-all`). Before this, Tour on that view sent people to the full forms page.
+  - All SOF/CRF forms: `HOME_TOUR` (unchanged). Open SOF: `FORM_TOUR`, which now has a "Report evidence that looks wrong" step on the thumbs-down button (`data-tour="form-report"`; skipped when the form has no AI-found evidence). Open CRF: `REVIEW_TOUR` (unchanged).
+  - FAQ / Guide reading view: `GUIDE_TOUR` (markers `guide-toc`, `guide-tour-btn`, `guide-print`, and the first `section[id^="guide-"]`); not offered while an admin is editing.
+  - Settings: `SETTINGS_TOUR` (markers `settings-name`, `settings-email`, `settings-password`, `settings-theme`). Settings is open to every role, so this tour shows for everyone.
+- If you change one of these screens, update its steps and markers. Steps whose marker is not on screen are skipped automatically.

@@ -264,6 +264,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
     ] },
     { label: 'Admin Tools', items: [
       { id: 'admin-users', label: 'Users / Access Codes', path: '/admin', icon: 'users' },
+      { id: 'admin-participants', label: 'Participants', path: '/admin/participants', icon: 'analytics' },
       { id: 'admin-history', label: 'History / Data', path: '/admin/history', icon: 'history' },
       { id: 'admin-config', label: 'Tool Configuration', path: '/admin/config', icon: 'settings' },
       { id: 'guide', label: 'FAQ / Guide', path: '/guide', icon: 'help' },
@@ -305,7 +306,9 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
 
             {isCode && (
               <>
-                {codeTools.map((n) => <NavLink key={n.id} item={n} active={active} onGo={go} />)}
+                <div data-tour="sidebar-nav" style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  {codeTools.map((n) => <NavLink key={n.id} item={n} active={active} onGo={go} />)}
+                </div>
                 {cohorts.length > 1 && (
                   <label style={styles.cohortLabel}>
                     Cohort
@@ -354,13 +357,15 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
 
             {!isAdmin && hasGuide && (
               <>
-                <div style={styles.navLabel}>Help</div>
-                <NavLink item={{ id: 'guide', label: 'FAQ / Guide', path: '/guide', icon: 'help' }} active={active} onGo={go} />
+                <div data-tour="sidebar-help" style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <div style={styles.navLabel}>Help</div>
+                  <NavLink item={{ id: 'guide', label: 'FAQ / Guide', path: '/guide', icon: 'help' }} active={active} onGo={go} />
+                </div>
               </>
             )}
           </div>
 
-          <button type="button" className="wb-signout" onClick={leaveAndSignOut} style={styles.signOut}>
+          <button type="button" data-tour="sidebar-signout" className="wb-signout" onClick={leaveAndSignOut} style={styles.signOut}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" /></svg>
             Sign out
           </button>
@@ -369,7 +374,7 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
         <div style={styles.main}>
           <header style={styles.topbar}>
             <h1 style={styles.pageTitle}>{pageTitle}</h1>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div data-tour="topbar-user" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <ThemeToggle />
               <button type="button" className="wb-nav" onClick={() => go('/settings')} title="Settings" aria-label={`Settings for ${displayName}`} style={{ ...styles.userChip, ...(active === 'settings' ? { borderColor: COLORS.navy } : {}), cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
                 <span style={styles.userAvatar} aria-hidden="true">{initials(displayName)}</span>

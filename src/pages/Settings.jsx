@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext'
 import { authFetch } from '../lib/authFetch'
 import { getTheme, setTheme } from '../lib/theme'
 import { nameParts } from '../lib/names'
+import GuidedTour from '../components/GuidedTour'
+import { usePageTour } from '../lib/helpTour'
+import { SETTINGS_TOUR } from '../lib/tourSteps'
 
 // Settings (opened from the name in the top right). Every signed-in account can change its own
 // name, email, and password (email and password need the current password), and pick light or dark mode.
@@ -84,10 +87,15 @@ export default function Settings() {
   }
   const pickTheme = (t) => { setTheme(t); setThemeState(t) }
 
+  // Guided tour of this page: opened from the "?" menu > Tour.
+  const [tour, setTour] = useState(false)
+  usePageTour(() => setTour(true), tour)
+
   return (
     <Layout active="settings" pageTitle="Settings" themed>
+      {tour && <GuidedTour steps={SETTINGS_TOUR} onClose={() => setTour(false)} />}
       <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <section style={card}>
+        <section data-tour="settings-name" style={card}>
           <h2 style={h2}>Your name</h2>
           <p style={sub}>Your first name is used in the greeting on Home. Your full name fills in &ldquo;Mentor Coach Name&rdquo; on new forms and shows in the top right.</p>
           <form onSubmit={saveName} style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
@@ -103,7 +111,7 @@ export default function Settings() {
           <Status msg={msg.name} />
         </section>
 
-        <section style={card}>
+        <section data-tour="settings-email" style={card}>
           <h2 style={h2}>Email</h2>
           <p style={sub}>You sign in with <strong style={{ color: C.navy }}>{currentEmail}</strong>. To change it, enter the new address and your current password.</p>
           <form onSubmit={saveEmail} style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
@@ -118,7 +126,7 @@ export default function Settings() {
           <Status msg={msg.email} />
         </section>
 
-        <section style={card}>
+        <section data-tour="settings-password" style={card}>
           <h2 style={h2}>Password</h2>
           <p style={sub}>Enter your current password, then your new one twice. Use at least 8 characters.</p>
           <form onSubmit={savePassword} style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
@@ -136,7 +144,7 @@ export default function Settings() {
           <Status msg={msg.pw} />
         </section>
 
-        <section style={card}>
+        <section data-tour="settings-theme" style={card}>
           <h2 style={h2}>Appearance</h2>
           <p style={sub}>Choose light or dark mode for this browser. You can also switch with the moon and sun button at the top.</p>
           <div role="radiogroup" aria-label="Appearance" style={{ marginTop: 16, display: 'flex', gap: 6, background: C.soft, borderRadius: 12, padding: 5, width: 'fit-content' }}>

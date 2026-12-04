@@ -79,7 +79,7 @@ export default function HelpMenu({ hasGuide }) {
             </div>
           )
         })}
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label="Help" title="Help"
+        <button type="button" data-tour="help-button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" aria-label="Help" title="Help"
           style={{
             width: 52, height: 52, borderRadius: '50%', cursor: 'pointer', border: '2px solid var(--cr-surface)', background: C.navy, color: 'var(--cr-surface)',
             fontFamily: font, fontWeight: 800, fontSize: open ? 22 : 24, lineHeight: 1, boxShadow: '0 4px 14px rgba(0,32,91,0.35)',
