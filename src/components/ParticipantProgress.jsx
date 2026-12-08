@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { BEHAVIORS, COMPETENCIES, QUALIFIERS, RATINGS } from '../lib/sof/formSpec'
 import { emptyReview, missingReviewItems } from '../lib/crf/crfSpec'
 import { participantProgress, VERDICT } from '../lib/crf/readiness'
+import ProgressGrid, { TriadFeedback } from './ProgressGrid'
 
 // Admin > Participants > one participant: how many SOFs their mentor coach has done, every behavior's
 // rating on each SOF, and whether a Competency Review Form would pass with what is saved today.
@@ -9,28 +9,10 @@ const font = 'Montserrat, sans-serif'
 const C = { navy: 'var(--cr-ink)', muted: 'var(--cr-muted)', border: 'var(--cr-border)', soft: 'var(--cr-soft)' }
 const card = { background: 'var(--cr-surface)', border: `1px solid ${C.border}`, borderRadius: 10, padding: '16px 18px', marginBottom: 16 }
 const ghost = { background: 'var(--cr-surface)', border: '1px solid var(--cr-border-strong)', borderRadius: 6, padding: '0.45rem 0.9rem', fontSize: '0.85rem', cursor: 'pointer', color: 'var(--cr-text)', fontFamily: font }
-const th = { whiteSpace: 'nowrap', textAlign: 'left', padding: '0.55rem 0.7rem', background: C.soft, color: C.muted, fontWeight: 600, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: `1px solid ${C.border}` }
-const td = { padding: '0.55rem 0.7rem', color: 'var(--cr-text)', fontSize: '0.84rem', borderBottom: `1px solid ${C.soft}`, verticalAlign: 'top' }
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')
-
-const RATING_STYLE = {
-  exceeds: { bg: 'var(--cr-tint-success)', fg: 'var(--cr-success)' },
-  meets: { bg: 'var(--cr-tint-success)', fg: 'var(--cr-success)' },
-  below: { bg: 'var(--cr-tint-orange)', fg: 'var(--cr-text-orange)' },
-  does_not_meet: { bg: 'var(--cr-tint-red)', fg: 'var(--cr-text-red)' },
-  na: { bg: C.soft, fg: C.muted },
-}
-const SHORT = { exceeds: 'Exceeds', meets: 'Meets', below: 'Below', does_not_meet: 'Does not meet', na: 'N/A' }
-const RATING_HINT = Object.fromEntries(RATINGS.map((r) => [r.id, r.label]))
 
 function Chip({ bg, fg, children, title }) {
   return <span title={title} style={{ display: 'inline-block', background: bg, color: fg, borderRadius: 999, padding: '2px 9px', fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap' }}>{children}</span>
-}
-
-function RatingCell({ value }) {
-  if (!value) return <span style={{ color: 'var(--cr-faint)' }}>—</span>
-  const s = RATING_STYLE[value] || RATING_STYLE.na
-  return <Chip bg={s.bg} fg={s.fg} title={RATING_HINT[value]}>{SHORT[value] || value}</Chip>
 }
 
 function ResultCell({ value }) {
@@ -39,7 +21,7 @@ function ResultCell({ value }) {
   return <Chip bg={C.soft} fg={C.muted}>Not rated</Chip>
 }
 
-export default function ParticipantProgress({ person, cohortName, mentorLabel, observations, review, mentorName, onBack, onOpenObservation, onOpenReview, busy }) {
+export default function ParticipantProgress({ person, cohortName, mentorLabel, observations, triads, review, mentorName, onBack, onOpenObservation, onOpenReview, busy }) {
   const p = useMemo(() => participantProgress(observations), [observations])
   const bySlot = Object.fromEntries(p.sofs.map((s) => [s.formNumber, s]))
   const v = VERDICT[p.verdict]
@@ -115,62 +97,27 @@ export default function ParticipantProgress({ person, cohortName, mentorLabel, o
         </div>
       </div>
 
-      {/* Every behavior, every SOF */}
+      {/* Every behavior: Observation Triads #1-#2, then SOF #1-#3 */}
       <div style={card}>
-        <h3 style={{ fontSize: '1rem', fontWeight: 700, color: C.navy, margin: '0 0 6px' }}>Skills evaluated</h3>
+        <h3 style={{ fontSize: '1rem', fontWeight: 700, color: C.navy, margin: '0 0 6px' }}>Skills over time</h3>
         <p style={{ fontSize: 12.5, color: C.muted, margin: '0 0 12px', lineHeight: 1.6 }}>
-          A behavior counts as <strong>Demonstrated</strong> when any SOF rated it Meets or Exceeds, the same rule the Competency Review Form uses
-          to fill itself in. Below, Does not meet, and N/A count as <strong>Not yet</strong>. In-progress SOFs are included.
+          The two Observation Triads come before mentor coaching and are shown for reference only: the Competency Review Form never uses them.
+          For the CRF column, a behavior is <strong>Demonstrated</strong> when any SOF rated it Meets or Exceeds (the rule the review uses to fill
+          itself in); Below, Does not meet, and N/A count as <strong>Not yet</strong>. In-progress SOFs are included.
         </p>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
-            <thead>
-              <tr>
-                <th style={th}>Behavior</th>
-                <th style={th}>SOF #1</th>
-                <th style={th}>SOF #2</th>
-                <th style={th}>SOF #3</th>
-                <th style={th}>For the CRF</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td colSpan={5} style={{ ...td, background: 'var(--cr-tint-blue)', fontWeight: 700, color: C.navy }}>
-                Competency 1. Demonstrates Ethical Practice
-                <span style={{ float: 'right' }}>{p.c1 === 'yes' ? <Chip bg="var(--cr-tint-success)" fg="var(--cr-success)">Met</Chip> : p.c1 === 'no' ? <Chip bg="var(--cr-tint-red)" fg="var(--cr-text-red)">Not met</Chip> : <Chip bg={C.soft} fg={C.muted}>Not answered</Chip>}</span>
-              </td></tr>
-              {QUALIFIERS.map((q) => (
-                <tr key={q.id}>
-                  <td style={td}>{q.text}</td>
-                  {[1, 2, 3].map((n) => {
-                    const val = bySlot[n]?.form.q?.[q.id]
-                    return <td key={n} style={td}>{val === 'observed' ? <Chip bg="var(--cr-tint-success)" fg="var(--cr-success)">Observed</Chip> : val === 'not_observed' ? <Chip bg="var(--cr-tint-red)" fg="var(--cr-text-red)">Not observed</Chip> : <span style={{ color: 'var(--cr-faint)' }}>—</span>}</td>
-                  })}
-                  <td style={td}></td>
-                </tr>
-              ))}
-              {COMPETENCIES.map((c) => {
-                const sum = p.competencies.find((x) => x.n === c.n)
-                return [
-                  <tr key={`h${c.n}`}><td colSpan={5} style={{ ...td, background: 'var(--cr-tint-blue)', fontWeight: 700, color: C.navy }}>
-                    Competency {c.n}. {c.name}
-                    <span style={{ float: 'right', display: 'flex', gap: 8, alignItems: 'center', fontWeight: 600, fontSize: 12, color: 'var(--cr-text)' }}>
-                      {sum.demonstrated} demonstrated · {sum.needed} needed
-                      {sum.met ? <Chip bg="var(--cr-tint-success)" fg="var(--cr-success)">Met</Chip> : <Chip bg="var(--cr-tint-orange)" fg="var(--cr-text-orange)">Not yet</Chip>}
-                    </span>
-                  </td></tr>,
-                  ...BEHAVIORS.filter((b) => b.comp === c.n).map((b) => (
-                    <tr key={b.id}>
-                      <td style={td}><strong style={{ color: C.navy }}>{b.id}</strong> {b.text}</td>
-                      {[1, 2, 3].map((n) => <td key={n} style={td}><RatingCell value={bySlot[n]?.form.ratings?.[b.id]} /></td>)}
-                      <td style={td}><ResultCell value={p.statements[b.id]} /></td>
-                    </tr>
-                  )),
-                ]
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ProgressGrid
+          triads={triads}
+          observations={p.sofs.map((s) => ({ form_number: s.formNumber, form: s.form }))}
+          extraColumn={{ label: 'For the CRF', render: (id) => (id === 'q1' || id === 'q2' ? null : <ResultCell value={p.statements[id]} />) }}
+        />
       </div>
+
+      {triads?.length > 0 && (
+        <div style={card}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: C.navy, margin: '0 0 12px' }}>Observation Triad feedback</h3>
+          <TriadFeedback triads={triads} />
+        </div>
+      )}
     </div>
   )
 }

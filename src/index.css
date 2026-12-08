@@ -34,6 +34,7 @@ body {
   --cr-hero: #00205B; --cr-shadow: rgba(0,32,91,0.10);
   --cr-success: #15803d; --cr-tint-success: #EEF9F1; --cr-border-success: #BBF7D0; --cr-border-orange: #FFE0B2;
   --cr-text-blue: #1d4ed8; --cr-text-purple: #6d28d9; --cr-tint-purple: #F3EEFF;
+  --cr-chart-mine: #1B4F9C; --cr-chart-cohort: #C46A00; /* Trends lines, checked for color-blind separation */
 }
 html.dark {
   --cr-ink: #E8EEF9; --cr-text: #E8EEF9; --cr-muted: #AAB5C8; --cr-faint: #6E7A90;
@@ -47,6 +48,7 @@ html.dark {
   --cr-hero: #12295A; --cr-shadow: rgba(0,0,0,0.45);
   --cr-success: #7EE2A0; --cr-tint-success: #15301F; --cr-border-success: #2E5A3C; --cr-border-orange: #6B4A22;
   --cr-text-blue: #9DBEFF; --cr-text-purple: #C9B1FF; --cr-tint-purple: #2A2142;
+  --cr-chart-mine: #6E93EC; --cr-chart-cohort: #B8891F;
   background: #090E18;
 }
 html.dark .cr-shell { color-scheme: dark; }
@@ -68,6 +70,7 @@ html.dark img.theme-invert { filter: brightness(0) invert(1); }
     --cr-hero: #00205B; --cr-shadow: rgba(0,32,91,0.10);
     --cr-success: #15803d; --cr-tint-success: #EEF9F1; --cr-border-success: #BBF7D0; --cr-border-orange: #FFE0B2;
     --cr-text-blue: #1d4ed8; --cr-text-purple: #6d28d9; --cr-tint-purple: #F3EEFF;
+    --cr-chart-mine: #1B4F9C; --cr-chart-cohort: #C46A00;
   }
 }
 .cr-theme-toggle:focus-visible { outline: 3px solid #69cce6; outline-offset: 2px; }

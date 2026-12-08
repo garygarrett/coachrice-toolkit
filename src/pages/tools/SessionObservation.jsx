@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { announceParticipantsChanged } from '../../lib/useMentorParticipants'
 import CompetencyReview from './CompetencyReview'
+import ParticipantSkills from '../../components/ParticipantSkills'
 import GuidedTour from '../../components/GuidedTour'
 import { usePageTour } from '../../lib/helpTour'
 import { HOME_TOUR, PERSON_TOUR, FORM_TOUR } from '../../lib/tourSteps'
@@ -1104,6 +1105,10 @@ export default function SessionObservation() {
           </div>
           )}
           </div>
+          {/* Participant view: their Observation Triads and SOFs side by side (refreshes when a form is saved) */}
+          {listsReady && !crfForm && focusPerson && (
+            <ParticipantSkills participantId={focusPerson.id} refreshKey={drafts.filter((d) => d.participant_id === focusPerson.id).map((d) => d.updated_at).join('|')} />
+          )}
         </div>
       </Layout>
     )

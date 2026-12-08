@@ -5,12 +5,14 @@ import CompetencyByCode from '../components/CompetencyByCode'
 import ParticipantProgress from '../components/ParticipantProgress'
 import ObservationViewer from '../components/ObservationViewer'
 import ReviewViewer from '../components/ReviewViewer'
+import TriadUpload from '../components/TriadUpload'
 import { authFetch } from '../lib/authFetch'
 import { participantProgress, VERDICT } from '../lib/crf/readiness'
 
-// Admin Tools > Participants (full admins). Two tabs:
+// Admin Tools > Participants (full admins). Three tabs:
 //  - Cohort participants: every cohort participant with their SOF count, behaviors rated, and whether a
 //    Competency Review Form would pass today. Click a name for the full picture (ParticipantProgress).
+//  - Observation Triads: upload the triad PDFs (TriadUpload), several at once.
 //  - Student access codes: the competency bars per student code (moved here from History / Data).
 // Admin > Users / Access Codes > Cohorts stays as the high-level setup view. No new API action: this
 // reads cohort-admin-load and list-analyses, which already exist.
@@ -41,11 +43,11 @@ export default function AdminParticipants() {
     <Layout themed active="admin-participants" pageTitle="Participants">
       <div style={{ fontFamily: font }}>
         <div style={tabBar}>
-          {[['cohort', 'Cohort participants'], ['codes', 'Student access codes']].map(([id, label]) => (
+          {[['cohort', 'Cohort participants'], ['triads', 'Observation Triads'], ['codes', 'Student access codes']].map(([id, label]) => (
             <button key={id} onClick={() => setTab(id)} style={{ ...tabBtn, ...(tab === id ? tabOn : {}) }}>{label}</button>
           ))}
         </div>
-        {tab === 'cohort' ? <CohortParticipants /> : <StudentCodes />}
+        {tab === 'cohort' ? <CohortParticipants /> : tab === 'triads' ? <TriadUpload /> : <StudentCodes />}
       </div>
     </Layout>
   )
@@ -105,6 +107,7 @@ function CohortParticipants() {
       person: p,
       observations: obsBy[p.id] || [],
       review: reviewBy[p.id] || null,
+      triads: (data.triads || []).filter((t) => t.participant_id === p.id),
       progress: participantProgress(obsBy[p.id] || []),
     }))
   }, [data])
@@ -138,6 +141,7 @@ function CohortParticipants() {
           cohortName={cohortName[current.person.cohort_id] || 'No cohort'}
           mentorLabel={mentorLabel(current.person)}
           observations={current.observations}
+          triads={current.triads}
           review={current.review}
           mentorName={mentorName}
           busy={busy}
