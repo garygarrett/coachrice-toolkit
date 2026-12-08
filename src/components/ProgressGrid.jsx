@@ -161,7 +161,8 @@ export function TriadFeedback({ triads }) {
         <div key={t.id || t.triad_number} style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: '14px 16px', background: 'var(--cr-surface)' }}>
           <div style={{ fontWeight: 800, color: C.navy }}>Observation Triad #{t.triad_number}</div>
           <div style={{ fontSize: 12, color: C.muted, margin: '2px 0 10px' }}>
-            {[t.assessor && `Assessor: ${t.assessor}`, t.session_date && `Date: ${t.session_date}`].filter(Boolean).join(' · ') || 'No assessor or date on the form'}
+            {/* The assessor's name reaches the browser only for full admins (participant-progress removes it for everyone else). */}
+            {[t.assessor && `Assessor: ${t.assessor}`, t.session_date && `Date: ${t.session_date}`].filter(Boolean).join(' · ') || 'No date on the form'}
           </div>
           {[['Strengths', t.strengths], ['Suggestions for development', t.suggestions], ['Ethical concerns', t.ethical_concerns]].map(([label, text]) => (
             <div key={label} style={{ marginBottom: 10 }}>

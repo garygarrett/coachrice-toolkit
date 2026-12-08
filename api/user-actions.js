@@ -1370,6 +1370,7 @@ export default async function handler(req, res) {
 
   // One participant's progress for the participant page: Triad #1 and #2 (with the assessor's feedback) and the
   // ratings of every saved SOF #1-#3 (by any mentor coach; ratings and qualifiers only). Same access rule as crf-sofs.
+  // The assessor's name is removed for everyone except full admins.
   if (action === 'participant-progress') {
     const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor'] })
     if (!auth) return
@@ -1390,7 +1391,8 @@ export default async function handler(req, res) {
     if (drafts.error) return res.status(500).json({ error: drafts.error.message })
     return res.status(200).json({
       participantName: resolved.participant.full_name,
-      triads: triads.data || [],
+      // Only full admins see who assessed a triad (and the file / uploader details); mentor coaches and tool admins never get them.
+      triads: (triads.data || []).map((t) => (auth.role === 'admin' ? t : { ...t, assessor: '', source_filename: '', uploaded_by: null })),
       observations: (drafts.data || []).map((d) => ({ form_number: d.form_number, updated_at: d.updated_at, form: { ratings: d.ratings || {}, q: d.q || {} } })),
     })
   }
