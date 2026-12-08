@@ -14,6 +14,7 @@ import SetPassword from './pages/SetPassword'
 import Agreements from './pages/Agreements'
 import CoachDashboard from './pages/CoachDashboard'
 import MentorHome from './pages/MentorHome'
+import Trends from './pages/Trends'
 import Settings from './pages/Settings'
 import History from './pages/History'
 import AdminHistory from './pages/AdminHistory'
@@ -72,6 +73,14 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole={['mentor', 'admin_tools']}>
               <MentorHome />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/trends"
+          element={
+            <ProtectedRoute allowedRole={['mentor', 'admin_tools', 'admin']}>
+              <Trends />
             </ProtectedRoute>
           }
         />

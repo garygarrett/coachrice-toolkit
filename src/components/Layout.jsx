@@ -248,12 +248,16 @@ export default function Layout({ children, active = 'dashboard', pageTitle = 'Da
       { id: 'audio', label: 'Audio to Transcript', path: '/tools/audio', icon: 'transcript' },
     ] : []),
     { id: 'observation', label: 'All SOF/CRF forms', path: '/tools/session-observation', icon: 'transcript' },
+    { id: 'trends', label: 'Trends', path: '/trends', icon: 'analytics' },
   ]
 
   // Full admins see every tool, grouped by who it is for, then the Admin Tools pages.
   const adminGroups = [
     { label: 'Student', items: [{ id: 'transcript', label: 'Transcript Reviewer', path: '/tools/transcript', icon: 'transcript' }] },
-    { label: 'Mentor Coach', items: [{ id: 'observation', label: 'SOF/CRF', path: '/tools/session-observation', icon: 'transcript' }] },
+    { label: 'Mentor Coach', items: [
+      { id: 'observation', label: 'SOF/CRF', path: '/tools/session-observation', icon: 'transcript' },
+      { id: 'trends', label: 'Trends', path: '/trends', icon: 'analytics' },
+    ] },
     { label: 'Admin', items: [
       { id: 'assessor', label: 'Internal Assessor', path: '/tools/assessor', icon: 'transcript' },
       { id: 'audio', label: 'Audio to Transcript', path: '/tools/audio', icon: 'transcript' },

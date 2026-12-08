@@ -168,7 +168,7 @@ export const MENTOR_HOME_TOUR = [
   {
     target: '[data-tour="sidebar-nav"]',
     title: 'Your pages',
-    body: 'Home brings you back here. All SOF/CRF forms lists every Session Observation Form and Competency Review Form you have saved, and is where you start a form that is not tied to one person.',
+    body: 'Home brings you back here. All SOF/CRF forms lists every Session Observation Form and Competency Review Form you have saved, and is where you start a form that is not tied to one person. Trends compares how your participants are doing with the whole cohort.',
   },
   {
     target: '[data-tour="sidebar-people"]',
@@ -231,6 +231,16 @@ export const PERSON_TOUR = [
     target: '[data-tour="person-cards"]',
     title: 'Work in order',
     body: 'Start SOF #1, #2, and #3 as you observe each session. The Competency Review Form is last: it fills itself in from the observations you have saved, so start it once the three SOFs are done. The trash can in a card’s top right corner deletes that saved form for good.',
+  },
+  {
+    target: '[data-tour="person-skills"]',
+    title: 'Skills over time',
+    body: 'Every qualifier and behavior across five forms: the two Observation Triads the participant did before mentor coaching, then SOF #1 to #3. Green means demonstrated (Observed, Meets, or Exceeds) and orange means not yet. “Change” shows whether a behavior improved from its first rating to its latest. The triads are for reference only: the Competency Review Form never uses them.',
+  },
+  {
+    target: '[data-tour="person-triad-feedback"]',
+    title: 'What the triad assessors wrote',
+    body: 'The strengths, suggestions, and any ethical concerns from each Observation Triad, so you know what the participant was already working on.',
   },
   {
     target: '[data-tour="person-all"]',
@@ -300,5 +310,28 @@ export const SETTINGS_TOUR = [
     target: '[data-tour="settings-theme"]',
     title: 'Appearance',
     body: 'Choose Light or Dark. This browser remembers your choice. The moon or sun button in the top bar does the same thing.',
+  },
+]
+
+// Trends page (Trends.jsx): mentor coaches' participants compared with the whole cohort.
+export const TRENDS_TOUR = [
+  {
+    title: 'Trends',
+    body: 'See how often your participants demonstrated each skill at every step, from the two Observation Triads before mentor coaching through SOF #3, and how that compares with the whole cohort. Only totals are shown: no one in the cohort is named.',
+  },
+  {
+    target: '[data-tour="trends-controls"]',
+    title: 'Choose what to compare',
+    body: 'Pick a cohort if you work with more than one, and choose which behaviors the chart shows: all 20, or one competency.',
+  },
+  {
+    target: '[data-tour="trends-chart"]',
+    title: 'The chart',
+    body: 'The solid blue line is your participants; the dashed amber line is the whole cohort. Point at a step to see the exact numbers. The table under the chart shows how many forms each group has at each step, so you can tell when a number rests on only a few forms.',
+  },
+  {
+    target: '[data-tour="trends-table"]',
+    title: 'Every behavior',
+    body: 'Each cell shows your participants (top bar) and the cohort (bottom bar). The last column compares them at the latest step both have ratings for. Orange means your group is 15 points or more below the cohort, a good place to focus your mentor coaching.',
   },
 ]

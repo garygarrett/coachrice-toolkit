@@ -1,6 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
 import { requireAdmin, requireUser, requireCaller, lookupCode } from '../server/auth.js'
+import { ITEMS as TRIAD_ITEMS, tally } from '../server/progressStats.js'
+
+// Observation Triads: the qualifiers (q1-q3; q3 is on the triad form only) and the 20 behaviors.
+const TRIAD_ITEM_IDS = ['q3', ...TRIAD_ITEMS]
+const TRIAD_FIELDS = 'id, participant_id, triad_number, coach_name, assessor, session_date, ratings, strengths, suggestions, ethical_concerns, source_filename, created_at, updated_at'
+// A table that does not exist yet (its migration has not been run) reads as empty instead of failing the page.
+const isMissingTable = (error) => error?.code === '42P01' || error?.code === 'PGRST205' || /could not find the table|does not exist/i.test(error?.message || '')
 
 const API_KEY_NAMES = [
   'api_key_chatbot',
@@ -1047,7 +1054,7 @@ export default async function handler(req, res) {
   if (action === 'cohort-admin-load') {
     const auth = await requireAdmin(req, res, supabase)
     if (!auth) return
-    const [cohorts, participants, assignments, mentors, drafts, codes, codeAssignments, reviews] = await Promise.all([
+    const [cohorts, participants, assignments, mentors, drafts, codes, codeAssignments, reviews, triads] = await Promise.all([
       supabase.from('observation_cohorts').select('id, name, created_at').order('name'),
       supabase.from('observation_participants').select('id, cohort_id, full_name, mentor_id, mentor_code_id, created_at').order('full_name'),
       supabase.from('observation_cohort_mentors').select('cohort_id, user_id'),
@@ -1067,8 +1074,11 @@ export default async function handler(req, res) {
         .not('participant_id', 'is', null)
         .is('deleted_at', null)
         .limit(2000),
+      // Observation Triads #1 and #2 (uploaded PDFs). Missing table (migration not run yet) is treated as none.
+      supabase.from('observation_triads').select(TRIAD_FIELDS).limit(4000),
     ])
-    const failed = [cohorts, participants, assignments, mentors, drafts, codes, codeAssignments, reviews].find((r) => r.error)
+    if (triads.error && isMissingTable(triads.error)) { triads.data = []; triads.error = null }
+    const failed = [cohorts, participants, assignments, mentors, drafts, codes, codeAssignments, reviews, triads].find((r) => r.error)
     if (failed) return res.status(500).json({ error: failed.error.message })
     return res.status(200).json({
       cohorts: cohorts.data || [],
@@ -1077,6 +1087,7 @@ export default async function handler(req, res) {
       mentors: mentors.data || [],
       observations: drafts.data || [],
       reviews: reviews.data || [],
+      triads: triads.data || [],
       pendingCodes: (codes.data || [])
         .filter((c) => c.active !== false && !(c.expires_at && new Date(c.expires_at) < new Date()))
         .map((c) => ({ id: c.id, label: c.label, role: c.role })),
@@ -1297,6 +1308,154 @@ export default async function handler(req, res) {
             .map((p) => ({ id: p.id, name: p.full_name, forms: byParticipant[p.id] || [], review: reviewOf[p.id] || null })),
         })),
     })
+  }
+
+  // ---------- Observation Triads and progress (Dec 2026) ----------
+  // Each participant has up to two Observation Triads (#1, #2) before mentor coaching. Full admins upload the PDFs
+  // (Admin Tools > Participants > Observation Triads); the browser reads them and sends the results here.
+  // Triads are shown beside the SOFs and in Trends. They are never used by the Competency Review Form.
+
+  // Save one triad for one participant. A second save for the same participant and triad number needs replace: true.
+  if (action === 'triad-save') {
+    const auth = await requireAdmin(req, res, supabase)
+    if (!auth) return
+    const { participantId, triadNumber, replace, triad } = req.body || {}
+    const n = Number(triadNumber)
+    if (!participantId || ![1, 2].includes(n) || !triad || typeof triad !== 'object') {
+      return res.status(400).json({ error: 'participantId, triadNumber (1 or 2) and triad are required' })
+    }
+    const { data: person, error: personError } = await supabase.from('observation_participants').select('id').eq('id', participantId).maybeSingle()
+    if (personError) return res.status(500).json({ error: personError.message })
+    if (!person) return res.status(404).json({ error: 'Participant not found' })
+    const ratings = {}
+    Object.entries(triad.ratings || {}).forEach(([k, v]) => {
+      if (TRIAD_ITEM_IDS.includes(k) && (v === 'observed' || v === 'not_observed')) ratings[k] = v
+    })
+    const text = (v, max = 6000) => String(v || '').slice(0, max)
+    const row = {
+      participant_id: participantId,
+      triad_number: n,
+      coach_name: text(triad.coachName, 200),
+      assessor: text(triad.assessor, 200),
+      session_date: text(triad.date, 60),
+      ratings,
+      strengths: text(triad.strengths),
+      suggestions: text(triad.suggestions),
+      ethical_concerns: text(triad.ethicalConcerns),
+      source_filename: text(triad.filename, 300),
+      uploaded_by: auth.user.id,
+      updated_at: new Date().toISOString(),
+    }
+    const { data: existing, error: existingError } = await supabase
+      .from('observation_triads').select('id').eq('participant_id', participantId).eq('triad_number', n).maybeSingle()
+    if (existingError) return res.status(500).json({ error: existingError.message })
+    if (existing && !replace) return res.status(409).json({ error: `This participant already has Observation Triad #${n}.`, exists: true })
+    const query = existing
+      ? supabase.from('observation_triads').update(row).eq('id', existing.id)
+      : supabase.from('observation_triads').insert(row)
+    const { data, error } = await query.select(TRIAD_FIELDS).single()
+    if (error) return res.status(500).json({ error: error.message })
+    return res.status(200).json({ success: true, triad: data, replaced: !!existing })
+  }
+
+  if (action === 'triad-delete') {
+    const auth = await requireAdmin(req, res, supabase)
+    if (!auth) return
+    const { id } = req.body || {}
+    if (!id) return res.status(400).json({ error: 'id is required' })
+    const { error } = await supabase.from('observation_triads').delete().eq('id', id)
+    if (error) return res.status(500).json({ error: error.message })
+    return res.status(200).json({ success: true })
+  }
+
+  // One participant's progress for the participant page: Triad #1 and #2 (with the assessor's feedback) and the
+  // ratings of every saved SOF #1-#3 (by any mentor coach; ratings and qualifiers only). Same access rule as crf-sofs.
+  if (action === 'participant-progress') {
+    const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor'] })
+    if (!auth) return
+    const { participantId } = req.body || {}
+    if (!participantId) return res.status(400).json({ error: 'participantId is required' })
+    const resolved = await resolveReviewLink(supabase, auth, participantId)
+    if (resolved.error) return res.status(resolved.status).json({ error: resolved.error })
+    const [triads, drafts] = await Promise.all([
+      supabase.from('observation_triads').select(TRIAD_FIELDS).eq('participant_id', participantId),
+      supabase
+        .from('observation_drafts')
+        .select('form_number, updated_at, ratings:data->form->ratings, q:data->form->q')
+        .eq('participant_id', participantId)
+        .not('form_number', 'is', null)
+        .is('deleted_at', null),
+    ])
+    if (triads.error && !isMissingTable(triads.error)) return res.status(500).json({ error: triads.error.message })
+    if (drafts.error) return res.status(500).json({ error: drafts.error.message })
+    return res.status(200).json({
+      participantName: resolved.participant.full_name,
+      triads: triads.data || [],
+      observations: (drafts.data || []).map((d) => ({ form_number: d.form_number, updated_at: d.updated_at, form: { ratings: d.ratings || {}, q: d.q || {} } })),
+    })
+  }
+
+  // TRENDS - percent demonstrated per qualifier/behavior at each stage (Triad #1, #2, SOF #1, #2, #3), for
+  // "my participants" compared with the whole cohort. Counts only: no names, no form content.
+  // Mentor coaches and tool admins: only cohorts where they have participants; "mine" = their participants.
+  // Full admins: any cohort, and may pick a mentor coach to compare (mentorId); without one there is no "mine".
+  if (action === 'trends') {
+    const auth = await requireCaller(req, res, supabase, { accountRoles: ['admin', 'admin_tools', 'mentor'] })
+    if (!auth) return
+    const isFull = auth.role === 'admin'
+    const { cohortId, mentorId } = req.body || {}
+    let cohortIds
+    if (isFull) {
+      const { data, error } = await supabase.from('observation_cohorts').select('id')
+      if (error) return res.status(500).json({ error: error.message })
+      cohortIds = (data || []).map((c) => c.id)
+    } else {
+      const { data, error } = await supabase.from('observation_participants').select('cohort_id').eq('mentor_id', auth.user.id)
+      if (error) return res.status(500).json({ error: error.message })
+      cohortIds = [...new Set((data || []).map((p) => p.cohort_id))]
+    }
+    const { data: cohortRows, error: cohortError } = cohortIds.length
+      ? await supabase.from('observation_cohorts').select('id, name').in('id', cohortIds)
+      : { data: [], error: null }
+    if (cohortError) return res.status(500).json({ error: cohortError.message })
+    const cohorts = [...(cohortRows || [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+    if (cohortId && !cohortIds.includes(cohortId)) return res.status(403).json({ error: 'You do not have participants in that cohort.' })
+    const selected = cohortId ? [cohortId] : cohortIds
+    if (!selected.length) return res.status(200).json({ cohorts, mentors: [], mine: null, cohort: null })
+
+    const { data: people, error: peopleError } = await supabase.from('observation_participants').select('id, mentor_id').in('cohort_id', selected)
+    if (peopleError) return res.status(500).json({ error: peopleError.message })
+    const ids = (people || []).map((p) => p.id)
+    const [triads, drafts] = ids.length
+      ? await Promise.all([
+        supabase.from('observation_triads').select('participant_id, triad_number, ratings').in('participant_id', ids),
+        supabase
+          .from('observation_drafts')
+          .select('participant_id, form_number, ratings:data->form->ratings, q:data->form->q')
+          .in('participant_id', ids)
+          .not('form_number', 'is', null)
+          .is('deleted_at', null),
+      ])
+      : [{ data: [] }, { data: [] }]
+    if (triads.error && !isMissingTable(triads.error)) return res.status(500).json({ error: triads.error.message })
+    if (drafts.error) return res.status(500).json({ error: drafts.error.message })
+    const draftRows = (drafts.data || []).map((d) => ({ participant_id: d.participant_id, form_number: d.form_number, form: { ratings: d.ratings || {}, q: d.q || {} } }))
+    const triadRows = triads.error ? [] : triads.data || []
+
+    // Full admins can compare any mentor coach of the selected cohort(s) with the cohort.
+    let mentors = []
+    if (isFull) {
+      const mentorIds = [...new Set((people || []).map((p) => p.mentor_id).filter(Boolean))]
+      if (mentorIds.length) {
+        const { data, error } = await supabase.from('users').select('id, full_name, email').in('id', mentorIds)
+        if (error) return res.status(500).json({ error: error.message })
+        mentors = (data || []).map((m) => ({ id: m.id, name: m.full_name || m.email }))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+      }
+    }
+    const mineId = isFull ? (mentorId || null) : auth.user.id
+    const mine = mineId ? tally((people || []).filter((p) => p.mentor_id === mineId), triadRows, draftRows) : null
+    return res.status(200).json({ cohorts, mentors, mine, cohort: tally(people || [], triadRows, draftRows) })
   }
 
   // HISTORY SUMMARY - For Admin > History / Data (admin accounts only).
