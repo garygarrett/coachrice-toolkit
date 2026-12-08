@@ -46,6 +46,11 @@ export default function TriadUpload() {
   const [openKey, setOpenKey] = useState(null) // the row being checked / edited
   const [saving, setSaving] = useState(false)
   const [viewing, setViewing] = useState(null) // participant id whose saved triads are shown
+  // A saved triad being edited, or a new one typed in by hand: { participantId, name, triadNumber, parsed, isNew }
+  const [editing, setEditing] = useState(null)
+  const [editBusy, setEditBusy] = useState(false)
+  const [editError, setEditError] = useState('')
+  const editRef = useRef(null)
   const fileRef = useRef(null)
 
   const load = () => call('cohort-admin-load').then(setData).catch((e) => setError(e.message))
@@ -119,6 +124,31 @@ export default function TriadUpload() {
     }
     setSaving(false)
     load()
+  }
+
+  // Edit a saved triad, or start a blank one (no PDF) for an empty slot.
+  function startEdit(person, n, t) {
+    const parsed = t
+      ? { coachName: t.coach_name || '', assessor: t.assessor || '', date: t.session_date || '', ratings: { ...(t.ratings || {}) }, strengths: t.strengths || '', suggestions: t.suggestions || '', ethicalConcerns: t.ethical_concerns || '' }
+      : { coachName: person.full_name, assessor: '', date: '', ratings: {}, strengths: '', suggestions: '', ethicalConcerns: '' }
+    setEditing({ participantId: person.id, name: person.full_name, triadNumber: n, parsed, isNew: !t, filename: t?.source_filename || '' })
+    setEditError('')
+    setTimeout(() => editRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+
+  async function saveEdit() {
+    if (!editing) return
+    setEditBusy(true); setEditError('')
+    try {
+      const p = editing.parsed
+      await call('triad-save', {
+        participantId: editing.participantId, triadNumber: editing.triadNumber, replace: true,
+        triad: { coachName: p.coachName, assessor: p.assessor, date: p.date, ratings: p.ratings, strengths: p.strengths, suggestions: p.suggestions, ethicalConcerns: p.ethicalConcerns, filename: editing.filename || (editing.isNew ? 'Entered by hand' : '') },
+      })
+      setEditing(null)
+      load()
+    } catch (e) { setEditError(e.message) }
+    setEditBusy(false)
   }
 
   async function deleteTriad(t, name) {
@@ -271,9 +301,15 @@ export default function TriadUpload() {
                           <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                             <span style={{ color: 'var(--cr-success)', fontWeight: 700 }}>Saved</span>
                             <span style={{ fontSize: 12, color: C.muted }}>{[t.session_date, t.assessor].filter(Boolean).join(' · ')}</span>
+                            <button style={{ ...btn(false), padding: '0.2rem 0.55rem', fontSize: 12 }} onClick={() => startEdit(p, n, t)} aria-label={`Edit Triad #${n} for ${p.full_name}`}>Edit</button>
                             <button style={{ ...btn(false), padding: '0.2rem 0.55rem', fontSize: 12, color: 'var(--cr-danger)' }} onClick={() => deleteTriad(t, p.full_name)} aria-label={`Delete Triad #${n} for ${p.full_name}`}>Delete</button>
                           </span>
-                        ) : <span style={{ color: C.muted }}>Not uploaded</span>}
+                        ) : (
+                          <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                            <span style={{ color: C.muted }}>Not uploaded</span>
+                            <button style={{ ...btn(false), padding: '0.2rem 0.55rem', fontSize: 12 }} onClick={() => startEdit(p, n, null)} aria-label={`Enter Triad #${n} for ${p.full_name} by hand`}>Enter manually</button>
+                          </span>
+                        )}
                       </td>
                     )
                   })}
@@ -284,6 +320,23 @@ export default function TriadUpload() {
           </table>
         </div>
       </div>
+
+      {editing && (
+        <div ref={editRef}>
+          <TriadEditor
+            row={{ parsed: editing.parsed }}
+            title={`${editing.isNew ? 'Enter' : 'Edit'} Observation Triad #${editing.triadNumber} for ${editing.name}`}
+            onChange={(parsed) => setEditing((e) => ({ ...e, parsed }))}
+            actions={(
+              <span style={{ display: 'flex', gap: 8 }}>
+                <button style={btn(false, editBusy)} disabled={editBusy} onClick={() => setEditing(null)}>Cancel</button>
+                <button style={btn(true, editBusy)} disabled={editBusy} onClick={saveEdit}>{editBusy ? 'Saving…' : 'Save'}</button>
+              </span>
+            )}
+            footer={editError && <div style={{ color: 'var(--cr-error)', fontSize: 13, marginTop: 10 }}>{editError}</div>}
+          />
+        </div>
+      )}
 
       {viewPerson && (
         <div style={card}>
@@ -299,8 +352,8 @@ export default function TriadUpload() {
   )
 }
 
-// Check and fix what was read from one PDF before saving.
-function TriadEditor({ row, onChange, onClose }) {
+// Check and fix what was read from one PDF before saving, edit a saved triad, or type one in by hand.
+function TriadEditor({ row, onChange, onClose, title, actions, footer }) {
   const p = row.parsed
   const set = (change) => onChange({ ...p, ...change })
   const setRating = (id, v) => {
@@ -316,8 +369,8 @@ function TriadEditor({ row, onChange, onClose }) {
   return (
     <div style={{ ...card, borderColor: 'var(--cr-ink)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', marginBottom: 10 }}>
-        <h2 style={{ fontSize: 16, fontWeight: 800, color: C.navy, margin: 0 }}>Check: {row.filename}</h2>
-        <button style={btn(false)} onClick={onClose}>Done</button>
+        <h2 style={{ fontSize: 16, fontWeight: 800, color: C.navy, margin: 0 }}>{title || `Check: ${row.filename}`}</h2>
+        {actions || <button style={btn(false)} onClick={onClose}>Done</button>}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 14 }}>
         <label style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>Coach (as on the form)<input style={box} value={p.coachName} onChange={(e) => set({ coachName: e.target.value })} /></label>
@@ -353,6 +406,8 @@ function TriadEditor({ row, onChange, onClose }) {
           <textarea style={{ ...box, minHeight: 70, resize: 'vertical', marginTop: 4 }} value={p[key]} onChange={(e) => set({ [key]: e.target.value })} />
         </label>
       ))}
+      {footer}
+      {actions && <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>{actions}</div>}
     </div>
   )
 }
