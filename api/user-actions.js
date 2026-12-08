@@ -5,6 +5,7 @@ import { ITEMS as TRIAD_ITEMS, tally } from '../server/progressStats.js'
 
 // Observation Triads: the qualifiers (q1-q3; q3 is on the triad form only) and the 20 behaviors.
 const TRIAD_ITEM_IDS = ['q3', ...TRIAD_ITEMS]
+const SOF_STAGE_INDEXES = [2, 3, 4] // SOF #1-#3 in the trends stage order (Triad #1, Triad #2, SOF #1, #2, #3)
 const TRIAD_FIELDS = 'id, participant_id, triad_number, coach_name, assessor, session_date, ratings, strengths, suggestions, ethical_concerns, source_filename, created_at, updated_at'
 // A table that does not exist yet (its migration has not been run) reads as empty instead of failing the page.
 const isMissingTable = (error) => error?.code === '42P01' || error?.code === 'PGRST205' || /could not find the table|does not exist/i.test(error?.message || '')
@@ -1399,6 +1400,7 @@ export default async function handler(req, res) {
 
   // TRENDS - percent demonstrated per qualifier/behavior at each stage (Triad #1, #2, SOF #1, #2, #3), for
   // "my participants" compared with the whole cohort. Counts only: no names, no form content.
+  // For mentor coaches and tool admins the cohort's SOF columns are left out (see cohortSofHidden below).
   // Mentor coaches and tool admins: only cohorts where they have participants; "mine" = their participants.
   // Full admins: any cohort, and may pick a mentor coach to compare (mentorId); without one there is no "mine".
   if (action === 'trends') {
@@ -1457,7 +1459,15 @@ export default async function handler(req, res) {
     }
     const mineId = isFull ? (mentorId || null) : auth.user.id
     const mine = mineId ? tally((people || []).filter((p) => p.mentor_id === mineId), triadRows, draftRows) : null
-    return res.status(200).json({ cohorts, mentors, mine, cohort: tally(people || [], triadRows, draftRows) })
+    const cohort = tally(people || [], triadRows, draftRows)
+    // Mentor coaches and tool admins do not see how the cohort did on SOFs (other mentor coaches' ratings), so they
+    // are not influenced by them. They still see the cohort's Observation Triads (rated by assessors). Full admins see all.
+    const sofHidden = !isFull
+    if (sofHidden) {
+      SOF_STAGE_INDEXES.forEach((i) => { cohort.forms[i] = null })
+      Object.values(cohort.items).forEach((stages) => { SOF_STAGE_INDEXES.forEach((i) => { stages[i] = null }) })
+    }
+    return res.status(200).json({ cohorts, mentors, mine, cohort, cohortSofHidden: sofHidden })
   }
 
   // HISTORY SUMMARY - For Admin > History / Data (admin accounts only).

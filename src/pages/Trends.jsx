@@ -81,11 +81,13 @@ export default function Trends() {
       {tour && <GuidedTour steps={TRENDS_TOUR} onClose={() => setTour(false)} font={font} />}
       <div style={{ fontFamily: font, maxWidth: 1100, margin: '0 auto', padding: 32 }}>
         <div style={card} data-tour="trends-controls">
-          <h2 style={{ fontSize: 18, fontWeight: 800, color: C.navy, margin: '0 0 6px' }}>How {isFull ? 'a group' : 'your participants'} compare{isFull ? 's' : ''} with the cohort</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 800, color: C.navy, margin: '0 0 6px' }}>{isFull ? 'How a group compares with the cohort' : 'How your participants are progressing'}</h2>
           <p style={{ fontSize: 13, color: C.muted, margin: '0 0 14px', lineHeight: 1.6 }}>
             Percent of ratings that were <strong>demonstrated</strong> (Observed on a triad, Meets or Exceeds on an SOF) at each step, from the two
-            Observation Triads before mentor coaching through SOF #3. N/A is not counted. In-progress SOFs are included. The cohort numbers include
-            {isFull ? ' every participant in it' : ' your own participants'}, and no one is shown by name.
+            Observation Triads before mentor coaching through SOF #3. N/A is not counted. In-progress SOFs are included.
+            {isFull
+              ? ' The cohort numbers include every participant in it, and no one is shown by name.'
+              : ' The cohort comparison covers the two Observation Triads only, and no one is shown by name. For SOF #1 to #3 you see your own participants only, so each SOF reflects your own judgment.'}
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             {(data?.cohorts?.length || 0) > 1 && (
@@ -121,7 +123,7 @@ export default function Trends() {
                 <h3 style={{ fontSize: 16, fontWeight: 800, color: C.navy, margin: 0 }}>{SCOPES.find((s) => s.id === scope)?.label}: percent demonstrated</h3>
                 <Legend mine={mine && { label: mineLabel, n: mine.participants }} cohort={{ label: cohortLabel, n: cohort.participants }} />
               </div>
-              <LineChart mine={mine} cohort={cohort} ids={scopeIds} mineLabel={mineLabel} cohortLabel={cohortLabel} />
+              <LineChart mine={mine} cohort={cohort} ids={scopeIds} mineLabel={mineLabel} cohortLabel={cohortLabel} sofHidden={!!data.cohortSofHidden} />
               <FormCounts mine={mine} cohort={cohort} mineLabel={mineLabel} cohortLabel={cohortLabel} />
             </div>
 
@@ -129,10 +131,11 @@ export default function Trends() {
               <h3 style={{ fontSize: 16, fontWeight: 800, color: C.navy, margin: '0 0 6px' }}>Every qualifier and behavior</h3>
               <p style={{ fontSize: 12.5, color: C.muted, margin: '0 0 12px', lineHeight: 1.6 }}>
                 Each cell shows {mine ? <><span style={{ color: MINE, fontWeight: 800 }}>■</span> {mineLabel.toLowerCase()} above <span style={{ color: COHORT, fontWeight: 800 }}>■</span> {cohortLabel.toLowerCase()}</> : `the percent for ${cohortLabel === 'Whole cohort' ? 'the whole cohort' : cohortLabel.toLowerCase()}`}.
-                {mine && ' The last column compares them at the latest step both have ratings for: 15 points or more below the cohort is marked in orange.'}
+                {data.cohortSofHidden && ' The cohort is shown for the Observation Triads only.'}
+                {mine && ` The last column compares them at the latest ${data.cohortSofHidden ? 'triad' : 'step'} both have ratings for: 15 points or more below the cohort is marked in orange.`}
                 {' '}Hover a cell for the counts.
               </p>
-              <ItemTable mine={mine} cohort={cohort} mineLabel={mineLabel} cohortLabel={cohortLabel} />
+              <ItemTable mine={mine} cohort={cohort} mineLabel={mineLabel} cohortLabel={cohortLabel} sofHidden={!!data.cohortSofHidden} />
             </div>
           </>
         )}
@@ -157,7 +160,7 @@ function Legend({ mine, cohort }) {
 }
 
 // Two lines, one y-axis (0-100%). Mine: solid with circles. Cohort: dashed with squares. Labels at the line ends.
-function LineChart({ mine, cohort, ids, mineLabel, cohortLabel }) {
+function LineChart({ mine, cohort, ids, mineLabel, cohortLabel, sofHidden }) {
   const [hover, setHover] = useState(null)
   const W = 760, H = 280, L = 44, R = 150, T = 16, B = 46
   const x = (i) => L + (i * (W - L - R)) / (STAGES.length - 1)
@@ -235,7 +238,7 @@ function LineChart({ mine, cohort, ids, mineLabel, cohortLabel }) {
             return (
               <div key={s.key} style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--cr-text)' }}>
                 <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: s.dashed ? 2 : 5, background: s.color }} />
-                {s.label}: <strong>{p ? `${p.pct}%` : 'no ratings'}</strong>{p && <span style={{ color: C.muted }}>({p.yes} of {p.all} ratings)</span>}
+                {s.label}: <strong>{p ? `${p.pct}%` : sofHidden && s.key === 'cohort' && hover >= 2 ? 'not shown for SOFs' : 'no ratings'}</strong>{p && <span style={{ color: C.muted }}>({p.yes} of {p.all} ratings)</span>}
               </div>
             )
           })}
@@ -256,7 +259,7 @@ function FormCounts({ mine, cohort, mineLabel, cohortLabel }) {
           {rows.map((r) => (
             <tr key={r.label}>
               <td style={{ ...td, textAlign: 'left' }}>{r.label} <span style={{ color: C.muted }}>({r.t.participants})</span></td>
-              {r.t.forms.map((n, i) => <td key={i} style={{ ...td, ...(i === 2 ? split : {}), color: n ? 'var(--cr-text)' : 'var(--cr-faint)' }}>{n}</td>)}
+              {r.t.forms.map((n, i) => <td key={i} style={{ ...td, ...(i === 2 ? split : {}), color: n ? 'var(--cr-text)' : 'var(--cr-faint)' }}>{n === null ? '—' : n}</td>)}
             </tr>
           ))}
         </tbody>
@@ -276,7 +279,7 @@ function Bar({ value, color }) {
   )
 }
 
-function ItemTable({ mine, cohort, mineLabel, cohortLabel }) {
+function ItemTable({ mine, cohort, mineLabel, cohortLabel, sofHidden }) {
   const rows = useMemo(() => [
     { group: 'Competency 1. Demonstrates Ethical Practice', items: QUALIFIERS.map((q) => ({ id: q.id, label: q.text })) },
     ...COMPETENCIES.map((c) => ({ group: `Competency ${c.n}. ${c.name}`, items: BEHAVIORS.filter((b) => b.comp === c.n).map((b) => ({ id: b.id, label: <><strong style={{ color: C.navy }}>{b.id}</strong> {b.text}</> })) })),
@@ -313,11 +316,11 @@ function ItemTable({ mine, cohort, mineLabel, cohortLabel }) {
                   {STAGES.map((s, i) => {
                     const a = mine ? pct(mine, [it.id], i) : null
                     const b = pct(cohort, [it.id], i)
-                    const tip = [mine && `${mineLabel}: ${a ? `${a.yes} of ${a.all}` : 'no ratings'}`, `${cohortLabel}: ${b ? `${b.yes} of ${b.all}` : 'no ratings'}`].filter(Boolean).join('\n')
+                    const tip = [mine && `${mineLabel}: ${a ? `${a.yes} of ${a.all}` : 'no ratings'}`, !(sofHidden && i >= 2) && `${cohortLabel}: ${b ? `${b.yes} of ${b.all}` : 'no ratings'}`].filter(Boolean).join('\n')
                     return (
                       <td key={s.id} style={{ ...td, ...(i === 2 ? split : {}) }} title={tip}>
                         {mine && <Bar value={a} color={MINE} />}
-                        <div style={{ marginTop: mine ? 3 : 0 }}><Bar value={b} color={COHORT} /></div>
+                        {!(sofHidden && i >= 2) && <div style={{ marginTop: mine ? 3 : 0 }}><Bar value={b} color={COHORT} /></div>}
                       </td>
                     )
                   })}

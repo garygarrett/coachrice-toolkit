@@ -317,7 +317,7 @@ export const SETTINGS_TOUR = [
 export const TRENDS_TOUR = [
   {
     title: 'Trends',
-    body: 'See how often your participants demonstrated each skill at every step, from the two Observation Triads before mentor coaching through SOF #3, and how that compares with the whole cohort. Only totals are shown: no one in the cohort is named.',
+    body: 'See how often your participants demonstrated each skill at every step, from the two Observation Triads before mentor coaching through SOF #3. For the triads you can also compare with the whole cohort (totals only, no one is named). For the SOFs you see only your own participants, so each SOF reflects your own judgment.',
   },
   {
     target: '[data-tour="trends-controls"]',
@@ -327,11 +327,11 @@ export const TRENDS_TOUR = [
   {
     target: '[data-tour="trends-chart"]',
     title: 'The chart',
-    body: 'The solid blue line is your participants; the dashed amber line is the whole cohort. Point at a step to see the exact numbers. The table under the chart shows how many forms each group has at each step, so you can tell when a number rests on only a few forms.',
+    body: 'The solid blue line is your participants; the dashed amber line is the whole cohort, shown for the two triads only. Point at a step to see the exact numbers. The table under the chart shows how many forms each group has at each step, so you can tell when a number rests on only a few forms.',
   },
   {
     target: '[data-tour="trends-table"]',
     title: 'Every behavior',
-    body: 'Each cell shows your participants (top bar) and the cohort (bottom bar). The last column compares them at the latest step both have ratings for. Orange means your group is 15 points or more below the cohort, a good place to focus your mentor coaching.',
+    body: 'Each cell shows your participants (top bar) and, for the triads, the cohort (bottom bar). The last column compares them at the latest triad both have ratings for. Orange means your group is 15 points or more below the cohort, a good place to focus your mentor coaching.',
   },
 ]
