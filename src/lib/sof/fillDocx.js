@@ -14,7 +14,7 @@ const W14 = 'http://schemas.microsoft.com/office/word/2010/wordml'
 const XML_SPACE = 'http://www.w3.org/XML/1998/namespace'
 
 // Position of each control inside the template (document order).
-const SDT = {
+export const SDT = {
   level: 0, // ACC, PCC, MCC
   selfReview: 3, // three boxes
   q1: 6, // Observed, Not Observed (q2 follows at 8, 9)
@@ -24,7 +24,7 @@ const SDT = {
 // The first six behaviors have 5 rating boxes + 1 evidence box each, starting at 12.
 // A4.3 (index 6) is different in ICF's file: its rating boxes are plain symbols and
 // only its evidence box is a control (48). The rest start again at 49.
-function behaviorControls(i) {
+export function behaviorControls(i) {
   if (i < 6) return { rating: 12 + i * 6, evidence: 17 + i * 6 }
   if (i === 6) return { rating: null, evidence: 48 }
   const base = 49 + (i - 7) * 6

@@ -33,6 +33,8 @@ async function load() {
       const steps = [1, 2, 3].map((n) => {
         const mine = drafts.find((d) => d.participant_id === p.id && d.form_number === n)
         if (mine) return missingItems({ ...emptyForm(), ...(mine.form || {}) }).length === 0 ? 'done' : 'prog'
+        const added = p.forms.find((f) => f.formNumber === n && f.byAdmin)
+        if (added) return missingItems({ ...emptyForm(), ...(added.form || {}) }).length === 0 ? 'done' : 'prog'
         return p.forms.some((f) => f.formNumber === n) ? 'other' : 'none'
       })
       const myReview = reviews.find((r) => r.participant_id === p.id)

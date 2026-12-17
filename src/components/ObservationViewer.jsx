@@ -24,7 +24,9 @@ function Field({ name, value }) {
 
 // embedded: used in the side panel of the Competency Review Form (no back button, no downloads, no owner line).
 // focusId: a behavior code (such as A3.1) to scroll to when it opens.
-export default function ObservationViewer({ record, onBack, embedded = false, focusId = '' }) {
+// ownerLine / backLabel: replace "Mentor coach: <name>" and the back button text (a mentor coach viewing an SOF a
+// CoachRICE admin added for their participant sees "Added by a CoachRICE admin").
+export default function ObservationViewer({ record, onBack, embedded = false, focusId = '', ownerLine = '', backLabel = '' }) {
   const d = record.data || {}
   const form = { ...emptyForm(), ...(d.form || {}) }
   const turns = d.turns || []
@@ -57,11 +59,11 @@ export default function ObservationViewer({ record, onBack, embedded = false, fo
 
   return (
     <div style={{ fontFamily: font }}>
-      {!embedded && <button style={{ ...btn, marginBottom: 12 }} onClick={onBack}>← Back to the list</button>}
+      {!embedded && <button style={{ ...btn, marginBottom: 12 }} onClick={onBack}>{backLabel || '← Back to the list'}</button>}
       <div style={{ ...box, background: C.soft }}>
         <div style={{ fontSize: 17, fontWeight: 800, color: C.navy }}>{observationTitle(form)}</div>
         <div style={{ fontSize: 12, color: C.muted, margin: '4px 0 10px' }}>
-          {embedded ? '' : `Mentor coach: ${record.owner?.full_name || record.owner?.email || 'Unknown'} · `}Started {fmt(record.created_at)} · Last saved {fmt(record.updated_at)}
+          {embedded ? '' : ownerLine ? `${ownerLine} · ` : `Mentor coach: ${record.owner?.full_name || record.owner?.email || 'Unknown'} · `}Started {fmt(record.created_at)} · Last saved {fmt(record.updated_at)}
         </div>
         <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: missing.length ? 'var(--cr-tint-orange)' : 'var(--cr-tint-success)', color: missing.length ? 'var(--cr-text-orange)' : 'var(--cr-success)' }}>
           {missing.length ? `In progress · ${missing.length} item${missing.length === 1 ? '' : 's'} still blank` : 'Complete'}
