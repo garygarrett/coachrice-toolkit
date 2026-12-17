@@ -225,7 +225,7 @@ export const PERSON_TOUR = [
   {
     target: '[data-tour="person-cards"]',
     title: 'Their four forms',
-    body: 'Each card shows one form and its status: green Complete, orange In progress, or gray Not started. Select Start to begin a form, or Continue to keep working on a saved one. “Saved by another mentor coach” means someone else has that form, so there is no button.',
+    body: 'Each card shows one form and its status: green Complete, orange In progress, or gray Not started. Select Start to begin a form, or Continue to keep working on a saved one. “Saved by another mentor coach” means someone else has that form, so there is no button. “Added by a CoachRICE admin” means an admin entered that SOF for you: select View to read it (you cannot change it).',
   },
   {
     target: '[data-tour="person-cards"]',

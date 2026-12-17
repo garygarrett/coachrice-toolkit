@@ -541,6 +541,9 @@ export default async function handler(req, res) {
     const { id, title, data, link } = req.body || {}
     if (!data || typeof data !== 'object') return res.status(400).json({ error: 'data is required' })
     if (JSON.stringify(data).length > 3000000) return res.status(400).json({ error: 'This observation is too large to save' })
+    // "Added by a CoachRICE admin" (an SOF a full admin uploaded or filled in for a participant). Only full admins may
+    // set it, because it lets the participant's mentor coach open the form read only.
+    if (data.addedByAdmin && auth.role !== 'admin') delete data.addedByAdmin
     const cleanTitle = String(title || 'Untitled observation').slice(0, 200)
     if (id) {
       // Saves never change the participant link. To change it, use obs-link.
@@ -1062,7 +1065,7 @@ export default async function handler(req, res) {
       supabase.from('users').select('id, full_name, email, role, is_active').in('role', COHORT_MENTOR_ROLES).order('full_name'),
       supabase
         .from('observation_drafts')
-        .select('id, user_id, participant_id, form_number, title, created_at, updated_at, form:data->form')
+        .select('id, user_id, participant_id, form_number, title, created_at, updated_at, form:data->form, added:data->addedByAdmin')
         .not('participant_id', 'is', null)
         .is('deleted_at', null)
         .limit(2000),
@@ -1272,7 +1275,7 @@ export default async function handler(req, res) {
     if (cohortError) return res.status(500).json({ error: cohortError.message })
     const { data: draftRows, error: draftError } = await supabase
       .from('observation_drafts')
-      .select('id, user_id, participant_id, form_number')
+      .select('id, user_id, participant_id, form_number, added:data->addedByAdmin')
       .in('participant_id', people.map((p) => p.id))
       .is('deleted_at', null)
     if (draftError) return res.status(500).json({ error: draftError.message })
@@ -1287,13 +1290,24 @@ export default async function handler(req, res) {
       const mineReview = r.user_id === auth.user.id
       reviewOf[r.participant_id] = { mine: mineReview, id: mineReview ? r.id : null }
     })
+    // A form a full admin added for the participant (uploaded or filled in) is shared with the assigned mentor
+    // coach: its id (opened read only through crf-sof-get) and its answers (for Complete / In progress).
+    // Another mentor coach's form still returns no id and no content.
+    const addedIds = (draftRows || []).filter((d) => d.added && d.user_id !== auth.user.id).map((d) => d.id)
+    const addedForms = {}
+    if (addedIds.length) {
+      const { data: rows } = await supabase.from('observation_drafts').select('id, updated_at, form:data->form').in('id', addedIds)
+      ;(rows || []).forEach((r) => { addedForms[r.id] = r })
+    }
     const byParticipant = {}
     ;(draftRows || []).forEach((d) => {
       const mineDraft = d.user_id === auth.user.id
+      const added = !mineDraft && addedForms[d.id]
       ;(byParticipant[d.participant_id] = byParticipant[d.participant_id] || []).push({
         formNumber: d.form_number,
         mine: mineDraft,
         id: mineDraft ? d.id : null,
+        ...(added ? { byAdmin: true, viewId: d.id, form: added.form || null, updatedAt: added.updated_at } : {}),
       })
     })
     const az = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })

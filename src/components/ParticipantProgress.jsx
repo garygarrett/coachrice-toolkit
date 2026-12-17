@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { emptyReview, missingReviewItems } from '../lib/crf/crfSpec'
 import { participantProgress, VERDICT } from '../lib/crf/readiness'
 import ProgressGrid, { TriadFeedback } from './ProgressGrid'
+import { useNavigate } from 'react-router-dom'
+import AdminSofAdd from './AdminSofAdd'
 
 // Admin > Participants > one participant: how many SOFs their mentor coach has done, every behavior's
 // rating on each SOF, and whether a Competency Review Form would pass with what is saved today.
@@ -21,7 +23,10 @@ function ResultCell({ value }) {
   return <Chip bg={C.soft} fg={C.muted}>Not rated</Chip>
 }
 
-export default function ParticipantProgress({ person, cohortName, mentorLabel, observations, triads, review, mentorName, onBack, onOpenObservation, onOpenReview, busy }) {
+// mentor: { name, email } of the assigned mentor coach (goes on SOFs an admin adds). myId: the signed-in admin, who can
+// edit the SOFs they added.
+export default function ParticipantProgress({ person, cohortName, mentorLabel, observations, triads, review, mentorName, onBack, onOpenObservation, onOpenReview, busy, mentor, myId }) {
+  const navigate = useNavigate()
   const p = useMemo(() => participantProgress(observations), [observations])
   const bySlot = Object.fromEntries(p.sofs.map((s) => [s.formNumber, s]))
   const v = VERDICT[p.verdict]
@@ -75,10 +80,22 @@ export default function ParticipantProgress({ person, cohortName, mentorLabel, o
               {s ? (
                 <>
                   <div style={{ margin: '6px 0' }}>{s.complete ? <Chip bg="var(--cr-tint-success)" fg="var(--cr-success)">Complete</Chip> : <Chip bg="var(--cr-tint-orange)" fg="var(--cr-text-orange)">In progress</Chip>}</div>
-                  <div style={{ fontSize: 12, color: C.muted }}>{mentorName[s.record.user_id] || 'Unknown mentor'} · {fmt(s.record.updated_at)}</div>
-                  <button style={{ ...ghost, marginTop: 10, padding: '0.3rem 0.7rem' }} disabled={busy === `open-${s.record.id}`} onClick={() => onOpenObservation(s.record.id)}>Open</button>
+                  <div style={{ fontSize: 12, color: C.muted }}>
+                    {s.record.added ? `Added by ${mentorName[s.record.user_id] || 'an admin'}${s.record.added.kind === 'blank' ? '' : ` from ${s.record.added.kind === 'pdf' ? 'a PDF' : 'a Word file'}`}` : mentorName[s.record.user_id] || 'Unknown mentor'} · {fmt(s.record.updated_at)}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+                    <button style={{ ...ghost, padding: '0.3rem 0.7rem' }} disabled={busy === `open-${s.record.id}`} onClick={() => onOpenObservation(s.record.id)}>Open</button>
+                    {s.record.added && s.record.user_id === myId && (
+                      <button style={{ ...ghost, padding: '0.3rem 0.7rem' }} onClick={() => navigate(`/tools/session-observation?open=${encodeURIComponent(s.record.id)}`)}>Edit</button>
+                    )}
+                  </div>
                 </>
-              ) : <div style={{ margin: '6px 0', fontSize: 13, color: C.muted }}>Not started</div>}
+              ) : (
+                <>
+                  <div style={{ margin: '6px 0', fontSize: 13, color: C.muted }}>Not started</div>
+                  <AdminSofAdd person={person} formNumber={n} mentor={mentor} />
+                </>
+              )}
             </div>
           )
         })}

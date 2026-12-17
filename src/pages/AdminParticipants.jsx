@@ -7,6 +7,7 @@ import ObservationViewer from '../components/ObservationViewer'
 import ReviewViewer from '../components/ReviewViewer'
 import TriadUpload from '../components/TriadUpload'
 import { authFetch } from '../lib/authFetch'
+import { useAuth } from '../context/AuthContext'
 import { participantProgress, VERDICT } from '../lib/crf/readiness'
 
 // Admin Tools > Participants (full admins). Three tabs:
@@ -82,7 +83,9 @@ function CohortParticipants() {
   const [error, setError] = useState('')
   const [cohortId, setCohortId] = useState(() => { try { return sessionStorage.getItem(COHORT_KEY) || '' } catch { return '' } })
   const [search, setSearch] = useState('')
-  const [personId, setPersonId] = useState(null)
+  // ?person=<id> (coming back from an SOF an admin added) opens that participant.
+  const [personId, setPersonId] = useState(() => new URLSearchParams(window.location.search).get('person') || null)
+  const { profile } = useAuth()
   const [record, setRecord] = useState(null)
   const [reviewRecord, setReviewRecord] = useState(null)
   const [busy, setBusy] = useState('')
@@ -144,8 +147,10 @@ function CohortParticipants() {
           triads={current.triads}
           review={current.review}
           mentorName={mentorName}
+          mentor={(() => { const m = (data?.mentors || []).find((x) => x.id === current.person.mentor_id); return m ? { name: m.full_name || '', email: m.email || '' } : null })()}
+          myId={profile?.id}
           busy={busy}
-          onBack={() => setPersonId(null)}
+          onBack={() => { setPersonId(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname) }}
           onOpenObservation={(id) => open('obs', id)}
           onOpenReview={(id) => open('crf', id)}
         />

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { announceParticipantsChanged } from '../../lib/useMentorParticipants'
 import CompetencyReview from './CompetencyReview'
 import ParticipantSkills from '../../components/ParticipantSkills'
+import ObservationViewer from '../../components/ObservationViewer'
 import GuidedTour from '../../components/GuidedTour'
 import { usePageTour } from '../../lib/helpTour'
 import { HOME_TOUR, PERSON_TOUR, FORM_TOUR } from '../../lib/tourSteps'
@@ -117,6 +118,11 @@ export default function SessionObservation() {
   const [playFile, setPlayFile] = useState(null) // optional recording to play next to a transcript
   const [progress, setProgress] = useState({ label: '', pct: 0 })
   const [error, setError] = useState('')
+  // { kind, file, at, by }: this SOF was uploaded or filled in by a full admin for a participant (Admin > Participants).
+  // Kept on every save, so the mentor coach keeps seeing it as "Added by a CoachRICE admin".
+  const [addedByAdmin, setAddedByAdmin] = useState(null)
+  const [viewing, setViewing] = useState(null) // an admin-added SOF a mentor coach opened read only
+  const [readNote, setReadNote] = useState(null) // { summary, warnings } after an admin upload, shown above the form
 
   const [turns, setTurns] = useState([])
   const [roles, setRoles] = useState({}) // speakerId -> coach | client | other
@@ -185,11 +191,22 @@ export default function SessionObservation() {
   useEffect(() => () => { xhrRef.current?.abort() }, [])
   useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl) }, [audioUrl])
   useEffect(() => { loadDrafts(); loadCohorts() }, [])
+  // ?open=<id> (from Admin > Participants): open that saved SOF straight away. An upload leaves what was read
+  // in sessionStorage ('sofReadNote'), shown above the form once.
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('open')
+    if (!id) return
+    let note = null
+    try { note = JSON.parse(sessionStorage.getItem('sofReadNote') || 'null'); sessionStorage.removeItem('sofReadNote') } catch { /* ignore */ }
+    window.history.replaceState(null, '', window.location.pathname)
+    openDraft(id).then(() => { if (note && note.id === id) setReadNote(note) })
+  }, [location.search]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fill in what we already know: the mentor coach's own name and email, and the participant's name as the client.
   // Only empty boxes are filled, so anything typed (or saved earlier) is never overwritten.
   useEffect(() => {
     if (stage !== 'setup' && stage !== 'form') return
+    if (addedByAdmin) return // an admin's upload or entry carries the mentor coach's own name and email
     setForm((f) => {
       const a = f.admin || {}
       const next = { ...a }
@@ -199,7 +216,7 @@ export default function SessionObservation() {
       const same = next.name === a.name && next.email === a.email && next.clientName === a.clientName
       return same ? f : { ...f, admin: next }
     })
-  }, [stage, profile, link])
+  }, [stage, profile, link, addedByAdmin])
 
   // Side bar: highlight the form section that is on screen.
   useEffect(() => {
@@ -615,7 +632,7 @@ export default function SessionObservation() {
     try {
       const res = await authFetch('/api/user-actions?action=obs-save', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: draftId, title: draftTitle(), data: { form: savedForm, turns, roles, ai, active }, link }),
+        body: JSON.stringify({ id: draftId, title: draftTitle(), data: { form: savedForm, turns, roles, ai, active, ...(addedByAdmin ? { addedByAdmin } : {}) }, link }),
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || `status ${res.status}`)
@@ -632,6 +649,23 @@ export default function SessionObservation() {
     }
   }
 
+  // A mentor coach opens an SOF a CoachRICE admin added for their participant: read only (crf-sof-get, which only
+  // works for a participant assigned to them and leaves out the AI's suggestions).
+  async function viewAdded(id) {
+    setError('')
+    try {
+      const res = await authFetch('/api/user-actions?action=crf-sof-get', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
+      })
+      const row = await res.json()
+      if (!res.ok) throw new Error(row.error || 'Could not open that form')
+      setViewing(row)
+      window.scrollTo(0, 0)
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
   async function openDraft(id) {
     setError('')
     try {
@@ -642,6 +676,7 @@ export default function SessionObservation() {
       if (!res.ok) throw new Error(row.error || 'Could not open that observation')
       const d = row.data || {}
       const f = { ...emptyForm(), ...d.form }
+      setAddedByAdmin(d.addedByAdmin || null)
       setTurns(d.turns || [])
       setRoles(d.roles || {})
       setAi(isAdmin ? (d.ai || null) : withoutSuggestions(d.ai || null))
@@ -709,6 +744,12 @@ export default function SessionObservation() {
         if (!saved && !(await appConfirm({ title: 'Could not save', message: 'Your latest changes could not be saved. Leave this observation anyway?', confirmLabel: 'Leave anyway', danger: true }))) return
       }
     }
+    if (addedByAdmin && profile?.role === 'admin' && link?.participantId) {
+      const pid = link.participantId
+      resetAll()
+      navigate(`/admin/participants?person=${encodeURIComponent(pid)}`)
+      return
+    }
     closeForm()
   }
   function closeForm() {
@@ -726,6 +767,7 @@ export default function SessionObservation() {
     setPasted(''); setNotice(''); setError('')
     setDraftId(null); setSavedAt(null); lastSaved.current = ''; autoCreated.current = false
     setLink(null); setPick((p) => ({ cohortId: p.cohortId, participantId: '', formNumber: 0 }))
+    setAddedByAdmin(null); setReadNote(null)
     loadCohorts()
   }
 
@@ -802,6 +844,15 @@ export default function SessionObservation() {
   }
 
   // ---------- Screens ----------
+  if (stage === 'input' && viewing) {
+    return (
+      <Layout themed active="observation" pageTitle={`SOF #${viewing.form_number || ''} (view only)`}>
+        <div style={{ fontFamily: font, maxWidth: 960, margin: '0 auto', padding: 32 }}>
+          <ObservationViewer record={viewing} onBack={() => setViewing(null)} ownerLine="Added by a CoachRICE admin" backLabel="← Back to the forms" />
+        </div>
+      </Layout>
+    )
+  }
   if (stage === 'input') {
     const ready = (manual || file || pasted.trim().length > 20) && pickReady
     const crfForm = mode === 'review' && crfStage === 'form' // an open review takes over the page, like an open observation
@@ -813,8 +864,11 @@ export default function SessionObservation() {
                     const mine = isCrf ? reviews.find((r) => r.participant_id === person.id)
                       : drafts.find((d) => d.participant_id === person.id && d.form_number === n)
                     const elsewhere = !mine && (isCrf ? !!person.review : person.forms.some((f) => f.formNumber === n))
-                    const done = mine ? (isCrf ? missingReviewItems({ ...emptyReview(), ...(mine.review || {}) }).length === 0 : isCompleteDraft(mine)) : false
-                    const status = mine ? (done ? 'Complete' : 'In progress') : elsewhere ? 'Saved by another mentor coach' : 'Not started'
+                    // An SOF a CoachRICE admin uploaded or filled in for this participant: the mentor coach may view it.
+                    const added = !mine && !isCrf ? person.forms.find((f) => f.formNumber === n && f.byAdmin && f.viewId) : null
+                    const addedDone = added ? missingItems({ ...emptyForm(), ...(added.form || {}) }).length === 0 : false
+                    const done = mine ? (isCrf ? missingReviewItems({ ...emptyReview(), ...(mine.review || {}) }).length === 0 : isCompleteDraft(mine)) : addedDone
+                    const status = mine ? (done ? 'Complete' : 'In progress') : added ? (addedDone ? 'Complete' : 'In progress') : elsewhere ? 'Saved by another mentor coach' : 'Not started'
                     const dot = mine ? (done ? 'var(--cr-success)' : C.orange) : 'var(--cr-faint)'
                     const active = isCrf ? mode === 'review' : mode === 'sof' && focusStart && pick.formNumber === n
                     const go = () => {
@@ -827,7 +881,7 @@ export default function SessionObservation() {
                     }
                     // Look per status: accent bar and icon color, plus a soft pill (green Complete, orange In progress, gray otherwise).
                     const tone = done ? { bar: 'var(--cr-success)', tint: 'var(--cr-tint-success)', text: 'var(--cr-success)' }
-                      : mine ? { bar: C.orange, tint: 'var(--cr-tint-orange)', text: 'var(--cr-text-orange)' }
+                      : mine || added ? { bar: C.orange, tint: 'var(--cr-tint-orange)', text: 'var(--cr-text-orange)' }
                       : { bar: 'var(--cr-border-strong)', tint: 'var(--cr-soft)', text: 'var(--cr-muted)' }
                     return (
                       <div key={n} className="sof-card" style={{
@@ -859,6 +913,10 @@ export default function SessionObservation() {
                         </div>
                         <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: tone.tint, color: tone.text }}>{status}</span>
                         {mine && <div style={{ ...small, fontSize: 11 }}>Saved {new Date(mine.updated_at).toLocaleDateString()}</div>}
+                        {added && <div style={{ ...small, fontSize: 11 }}>Added by a CoachRICE admin{added.updatedAt ? ` · ${new Date(added.updatedAt).toLocaleDateString()}` : ''}</div>}
+                        {added && (
+                          <button style={{ ...btn(false), padding: '9px 22px', marginTop: 2 }} onClick={() => viewAdded(added.viewId)}>View</button>
+                        )}
                         {!elsewhere && (
                           <button style={{ ...btn(!mine), padding: '9px 22px', marginTop: 2 }} onClick={go}>
                             {mine ? (done ? 'Open' : 'Continue') : 'Start'}
@@ -1192,7 +1250,7 @@ export default function SessionObservation() {
             onChange={(e) => set({ title: e.target.value })} placeholder="For example: Jordan R. – Session 2" maxLength={120} />
         )}
       </div>
-      {(cohorts.length > 0 || link) && (
+      {!addedByAdmin && (cohorts.length > 0 || link) && (
         <div style={{ border: `1px solid ${C.border}`, borderRadius: 10, padding: 14, marginBottom: 14, background: C.soft }}>
           <div style={{ fontWeight: 800, color: C.navy, fontSize: 14, marginBottom: 2 }}>Participant and form</div>
           <div style={{ ...small, marginBottom: 10 }}>
@@ -1246,7 +1304,7 @@ export default function SessionObservation() {
         </div>
       )}
       <div data-tour="form-toolbar" style={{ position: 'sticky', top: 0, zIndex: 30, background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: '10px 16px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', boxShadow: '0 0 0 14px var(--cr-canvas), 0 2px 8px rgba(0,32,91,0.08)' }}>
-        <button style={btn(false, savingDraft)} disabled={savingDraft} onClick={goBack}>&larr; Back to my observations</button>
+        <button style={btn(false, savingDraft)} disabled={savingDraft} onClick={goBack}>&larr; {addedByAdmin && profile?.role === 'admin' ? 'Back to Participants' : 'Back to my observations'}</button>
         <button style={btn(true, savingDraft)} disabled={savingDraft} onClick={() => saveDraft(false)}>{savingDraft ? 'Saving…' : 'Save progress'}</button>
         <button style={btn(false, saving)} disabled={saving} onClick={save}>{saving ? 'Building form…' : 'Download form (.docx)'}</button>
         {turns.length > 0 && <button style={btn(false, exporting)} disabled={exporting} onClick={downloadAnnotated}>{exporting ? 'Making PDF…' : 'Download annotated transcript (PDF)'}</button>}
@@ -1255,6 +1313,20 @@ export default function SessionObservation() {
         </span>
         {notice && <span style={{ fontSize: 12, color: C.navy, fontWeight: 600, flexBasis: '100%' }}>{notice}</span>}
       </div>
+      {addedByAdmin && (
+        <div style={{ border: '1px solid var(--cr-border-blue, var(--cr-border))', background: 'var(--cr-tint-blue)', borderRadius: 10, padding: '12px 16px', marginBottom: 14, fontSize: 13, lineHeight: 1.55, color: 'var(--cr-text)' }}>
+          <strong style={{ color: C.navy }}>
+            {addedByAdmin.kind === 'blank' ? 'Entered by a CoachRICE admin' : `Read from ${addedByAdmin.file || 'an uploaded file'}`}
+          </strong>
+          {' '}for {link?.participantName || 'this participant'}. Their mentor coach can open it read only; it counts toward the Competency Review Form like any other SOF.
+          {readNote && <div style={{ marginTop: 6 }}>{readNote.summary} Check every answer against the original before you rely on it.</div>}
+          {readNote?.warnings?.length > 0 && (
+            <ul style={{ margin: '6px 0 0', paddingLeft: 20, color: 'var(--cr-text-orange)' }}>
+              {readNote.warnings.map((w) => <li key={w}>{w}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 5fr) minmax(380px, 7fr) 64px', gap: 14, alignItems: 'start' }}>
 
         {/* Transcript */}
